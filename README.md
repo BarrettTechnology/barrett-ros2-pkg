@@ -18,7 +18,7 @@ git clone https://git.barrett.com/software/barrett-ros2-pkg
 Navigate to the wam_sim folder and build the package:
 ```sh
 cd ~/barrett-ros2-pkg/wam_sim
-colcon_build
+colcon build
 ```
 Source the WAM simulator:
 ```sh
