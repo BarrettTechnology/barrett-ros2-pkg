@@ -29,6 +29,6 @@ source ~/barrett-ros2-pkg/wam_sim/install/setup.bash
 ```sh
 ros2 launch wam_sim wam_rand_sim.launch.py
 ```
-The above launch file runs a node that generates a random joint position within the specified joint limits, and publishes it to the ```joint_pose``` topic. When RIVZ2 launches, click on file->open config and choose the ``wam_config.rviz``` file in the ```wam_sim``` folder.
+The above launch file runs a node that generates a random joint position within the specified joint limits, and publishes it to the ```joint_pose``` topic. When RIVZ2 launches, click on file->open config and choose the ```wam_config.rviz``` file in the ```wam_sim``` folder.
 
 
