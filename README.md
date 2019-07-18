@@ -22,13 +22,13 @@ colcon_build
 ```
 Source the WAM simulator:
 ```sh
-soruce ~/barrett-ros2-pkg/wam_sim/install/setup.bash
+source ~/barrett-ros2-pkg/wam_sim/install/setup.bash
 ```
 
 ### Running the simulation
 ```sh
 ros2 launch wam_sim wam_rand_sim.launch.py
 ```
-The above launch file generates a random joint position within the specified joint limits.
+The above launch file runs a node that generates a random joint position within the specified joint limits, and publishes it to the ```joint_pose``` topic.
 
 
