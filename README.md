@@ -5,7 +5,7 @@
 
 <!-- TOC depthFrom:1 depthTo:4 withLinks:1 updateOnSave:1 orderedList:0 -->
 
-- [barrett-ros2-pkg](#cookiecutterprojectslug)
+- [barrett-ros2-pkg](#barrett-ros2-pkg)
 	- [Overview](#overview)
 	- [Usage](#usage)
 	- [Contributing](#contributing)

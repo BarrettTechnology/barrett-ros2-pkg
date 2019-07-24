@@ -11,12 +11,8 @@
 
 ### Reviewers
 
-- [ ] @cw
 - [ ] @amyblank
-- [ ] @bz
-- [ ] @ps
-- [ ] @wd
-- [ ] @alexluleme
-- 
+- [ ] @ar
+
 ### Resources and Documentation
 > Links for resources and documentation go here.

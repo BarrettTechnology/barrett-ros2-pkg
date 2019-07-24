@@ -8,12 +8,8 @@ put content here
 
 ### Reviewers
 
-- [ ] @cw
 - [ ] @amyblank
-- [ ] @wd
-- [ ] @bz
-- [ ] @ps
-- [ ] @alexluleme
+- [ ] @ar
 
 ### Resources
 
