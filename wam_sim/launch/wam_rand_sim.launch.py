@@ -6,7 +6,7 @@ from launch_ros.actions import Node
 
 def generate_launch_description():
     urdf = os.path.join(get_package_share_directory('wam_sim'),
-                       'launch', 'wam.urdf')
+                       'launch', 'URDF','WAM_4DOF.urdf')
     return LaunchDescription([
         Node(package='robot_state_publisher', node_executable='robot_state_publisher',
              output='screen', arguments=[urdf]),
