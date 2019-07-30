@@ -56,82 +56,27 @@ Visualization Manager:
         Expand Link Details: false
         Expand Tree: false
         Link Tree Style: Links in Alphabetic Order
-        link0_passive:
+        base_link:
           Alpha: 1
           Show Axes: false
           Show Trail: false
           Value: true
-        link0_x_axis:
+        q1:
           Alpha: 1
           Show Axes: false
           Show Trail: false
           Value: true
-        link1:
-          Alpha: 1
-          Show Axes: false
-          Show Trail: false
-        link1_passive:
+        q2:
           Alpha: 1
           Show Axes: false
           Show Trail: false
           Value: true
-        link1_x_axis:
+        q3:
           Alpha: 1
           Show Axes: false
           Show Trail: false
           Value: true
-        link2:
-          Alpha: 1
-          Show Axes: false
-          Show Trail: false
-        link2_passive:
-          Alpha: 1
-          Show Axes: false
-          Show Trail: false
-          Value: true
-        link2_x_axis:
-          Alpha: 1
-          Show Axes: false
-          Show Trail: false
-          Value: true
-        link3:
-          Alpha: 1
-          Show Axes: false
-          Show Trail: false
-        link3_passive:
-          Alpha: 1
-          Show Axes: false
-          Show Trail: false
-          Value: true
-        link3_x_axis:
-          Alpha: 1
-          Show Axes: false
-          Show Trail: false
-          Value: true
-        link4:
-          Alpha: 1
-          Show Axes: false
-          Show Trail: false
-        link4_passive:
-          Alpha: 1
-          Show Axes: false
-          Show Trail: false
-          Value: true
-        link4_x_axis:
-          Alpha: 1
-          Show Axes: false
-          Show Trail: false
-          Value: true
-        link5:
-          Alpha: 1
-          Show Axes: false
-          Show Trail: false
-        link5_passive:
-          Alpha: 1
-          Show Axes: false
-          Show Trail: false
-          Value: true
-        link5_x_axis:
+        q4:
           Alpha: 1
           Show Axes: false
           Show Trail: false
@@ -145,7 +90,7 @@ Visualization Manager:
   Enabled: true
   Global Options:
     Background Color: 48; 48; 48
-    Fixed Frame: link0_passive
+    Fixed Frame: base_link
     Frame Rate: 30
   Name: root
   Tools:
@@ -168,7 +113,7 @@ Visualization Manager:
   Views:
     Current:
       Class: rviz_default_plugins/Orbit
-      Distance: 10
+      Distance: 5.996953964233398
       Enable Stereo Rendering:
         Stereo Eye Separation: 0.05999999865889549
         Stereo Focal Distance: 1
