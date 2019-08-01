@@ -72,6 +72,13 @@ To test the service, run the `wam_test` executable in another terminal:
 ros2 run wam_node wam_test
 ```
 This calls the `wam/moveHome` service once. You can run the WAM simulation or echo the `/jointpose` topic to monitor is the WAM successfully moved home.
+
+Source the ros1 package and run the `wam_pose` launch file for ros1 in another terminal 
+```sh
+source source_ros1.sh
+roslaunch wam_pose wam_pose
+```
+This launches the ros1 packages, and uses the ros1 bridge with moveit! to compute forward kinematics and get the end effector pose.
 ## Contributing
 
 Please see [CONTRIBUTING.md](CONTRIBUTING.md)
