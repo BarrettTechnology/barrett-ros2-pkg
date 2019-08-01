@@ -1,0 +1,4 @@
+<launch>
+  <node pkg="wam_pose" type="wam_pose" name="wam_pose" output="screen"/>
+  <include file="$(find wam_moveit)/launch/wam_test.launch"/>
+</launch>
