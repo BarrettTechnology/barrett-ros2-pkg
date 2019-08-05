@@ -6,7 +6,7 @@
 int main(int argc, char **argv) {
   rclcpp::init(argc, argv);
   auto node=rclcpp::Node::make_shared("testcallservice");
-  auto client=node->create_client <wam_srvs::srv::Movetohome>("wam/MoveToHome");
+  auto client=node->create_client <wam_srvs::srv::Movetohome>("wam/MoveHome");
   while (!client->wait_for_service(std::chrono::seconds(1))) {  //waits for service to appear
     if (!rclcpp::ok()) {  //error
       RCLCPP_ERROR(node->get_logger(), "Error! Client interrupted");
