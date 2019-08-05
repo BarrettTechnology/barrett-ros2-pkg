@@ -23,7 +23,7 @@ This repository includes the following components:
 
 To clone the repository:
 ```
-git clone https://git.barrett.com/software/barrett-ros2-pkg
+git clone https://git.barrett.com/software/barrett-ros2-pkg.git
 ```
 
 ### Pre-Requisites
@@ -36,30 +36,32 @@ You will also need colcon to build the package:
 ```sh
 sudo apt install python3-colcon-common-extensions
 ```
+Also, perform an install of [ROS Melodic](http://wiki.ros.org/melodic/Installation/Ubuntu) (needed for Moveit). You will also need the Moveit package:
+```sh
+sudo apt-get install ros-melodic-moveit
+```
+Do not source or add any of the ROS distros to `bashrc`.
 ### Installation instructions
 Clone the repo to your home directory:
 ```sh
 cd ~
-git clone https://git.barrett.com/software/barrett-ros2-pkg
+git clone https://git.barrett.com/software/barrett-ros2-pkg.git
 ```
 Navigate to the barrett-ros2-pkg folder and run the build script:
 ```sh
 cd ~/barrett-ros2-pkg/
 ./build.sh
 ```
-Source all the packages by running the source script:
+
+### Running the simulation
+Source ROS2 and all the packages by running the source script:
 ```sh
 source ./source.sh
 ```
+1. Launch the simulation: `ros2 launch wam_sim wam_rand_sim.launch.py`
+2. When RIVZ2 launches, click on file->open config and choose the `wam_config.rviz` file in the `wam_sim` folder.
 
-### Running the simulation
-```sh
-ros2 launch wam_sim wam_rand_sim.launch.py
-```
-The above launch file runs a node that generates a random joint position within
-the specified joint limits, and publishes it to the `joint_pose` topic. When
-RIVZ2 launches, click on file->open config and choose the `wam_config.rviz` file
-in the `wam_sim` folder.
+This runs a node that generates a random joint position within the specified joint limits, and publishes it to the `/joint_states` topic. 
 
 ### Running WAM Services
 Run the `wam_moveHome` home executable:
@@ -71,7 +73,7 @@ To test the service, run the `wam_test` executable in another terminal:
 ```sh
 ros2 run wam_node wam_test
 ```
-This calls the `wam/moveHome` service once. You can run the WAM simulation or echo the `/jointpose` topic to monitor is the WAM successfully moved home.
+This calls the `wam/moveHome` service once. You can run the WAM simulation or echo the `/joint_states` topic to monitor is the WAM successfully moved home.
 
 Source the ros1 package and run the `wam_pose` launch file for ros1 in another terminal 
 ```sh
@@ -84,4 +86,6 @@ This launches the ros1 packages, and uses the ros1 bridge with moveit! to comput
 Please see [CONTRIBUTING.md](CONTRIBUTING.md)
 
 ## Resources
+
+[moveit](http://wiki.ros.org/moveit)
 
