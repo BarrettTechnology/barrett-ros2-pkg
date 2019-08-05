@@ -58,8 +58,7 @@ Source ROS2 and all the packages by running the source script:
 ```sh
 source ./source.sh
 ```
-1. Launch the simulation: `ros2 launch wam_sim wam_rand_sim.launch.py`
-2. When RIVZ2 launches, click on file->open config and choose the `wam_config.rviz` file in the `wam_sim` folder.
+Launch the simulation: `ros2 launch wam_sim wam_rand_sim.launch.py`
 
 This runs a node that generates a random joint position within the specified joint limits, and publishes it to the `/joint_states` topic. 
 
