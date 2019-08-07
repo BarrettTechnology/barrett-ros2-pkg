@@ -20,9 +20,27 @@ find_package(ament_cmake REQUIRED)
 find_package(builtin_interfaces REQUIRED)
 find_package(rosidl_default_generators REQUIRED)
 
-rosidl_generate_interfaces(${PROJECT_NAME}
+set(srv_files
+  "srv/Gravitycompensate.srv"
   "srv/Movetohome.srv"
+  "srv/Idle.srv"
+)
+rosidl_generate_interfaces(${PROJECT_NAME} ${srv_files}
   DEPENDENCIES builtin_interfaces
 )
 
+
+if(BUILD_TESTING)
+  find_package(ament_cmake_gtest REQUIRED)
+  find_package(ament_lint_auto REQUIRED)
+  ament_lint_auto_find_test_dependencies()
+
+  include_directories(include)
+ 
+endif()
+
+ament_export_dependencies(rosidl_default_runtime)
+ament_export_include_directories(include)
+
 ament_package()
+

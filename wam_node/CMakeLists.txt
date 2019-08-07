@@ -21,6 +21,7 @@ find_package (sensor_msgs REQUIRED)
 find_package(builtin_interfaces REQUIRED)
 find_package (rclcpp REQUIRED)
 find_package(wam_srvs REQUIRED)
+find_package(geometry_msgs REQUIRED)
 
 find_package(Barrett REQUIRED)
 include_directories(${BARRETT_INCLUDE_DIRS})
@@ -28,18 +29,19 @@ link_directories(${BARRETT_LIBRARY_DIRS})
 add_definitions(${BARRETT_DEFINITIONS})
 
 ##add executables
-add_executable(wam_moveHome
-  src/wam_moveToHome.cpp
+add_executable(wam_node
+  src/wam_node.cpp
 )
-ament_target_dependencies(wam_moveHome
+ament_target_dependencies(wam_node
   "rclcpp"
   "sensor_msgs"
+  "geometry_msgs"
   "wam_srvs"
   "Barrett"
 )
 
 add_executable(wam_moveHome_sim
-  src/wam_moveToHome_sim.cpp
+  src/sim/wam_moveToHome_sim.cpp
 )
 
 ament_target_dependencies(wam_moveHome_sim
@@ -47,7 +49,7 @@ ament_target_dependencies(wam_moveHome_sim
   "sensor_msgs"
   "wam_srvs"
 )
-target_link_libraries(wam_moveHome ${BARRETT_LIBRARIES})
+target_link_libraries(wam_node ${BARRETT_LIBRARIES})
 
 add_executable(wam_test
   src/wam_testcallservice.cpp
@@ -59,7 +61,7 @@ ament_target_dependencies(wam_test
 )
 #install
 install(TARGETS
-  wam_moveHome
+  wam_node
 DESTINATION lib/${PROJECT_NAME}
 )
 install(TARGETS
@@ -88,3 +90,4 @@ if(BUILD_TESTING)
 endif()
 
 ament_package()
+

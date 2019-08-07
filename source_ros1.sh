@@ -1,4 +1,4 @@
 source /opt/ros/melodic/setup.bash
 catkin_make
-source devel/setup.bash
+source ~/barrett-ros2-pkg/devel/setup.bash
 
