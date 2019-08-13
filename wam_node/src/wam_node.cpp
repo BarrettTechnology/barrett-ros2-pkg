@@ -12,6 +12,8 @@
 #include "wam_srvs/srv/idle.hpp"
 #include "geometry_msgs/msg/point.hpp"
 #include "geometry_msgs/msg/quaternion.hpp"
+#include "trajectory_msgs/msg/joint_trajectory_point.hpp"
+#include "trajectory_msgs/msg/joint_trajectory.hpp"
 #include <chrono>
 using namespace std::chrono_literals;
 using namespace barrett;
@@ -92,7 +94,7 @@ class Wam_Publisher : public rclcpp::Node {
       cp_pub = this->create_publisher<geometry_msgs::msg::Point>( "/wam/ToolPosition",100);
       co_pub = this->create_publisher<geometry_msgs::msg::Quaternion>( "/wam/ToolOrientation",100);
       jp.name.resize(DOF);
-      for (int i = 0; i < DOF; i++) {
+      for (int i = 0; i < (int)DOF; i++) {
         jp.name.at(i) = "q" + std::to_string(i);
       }
       timer_jp = this->create_wall_timer(2ms, std::bind(&Wam_Publisher::publish_jp, this));
@@ -107,7 +109,7 @@ void Wam_Publisher<DOF>::publish_jp(){
   jp.position.resize(DOF);
   jp.velocity.resize(DOF);
   jv = wam.getJointVelocities();
-  for (int i = 0; i < DOF; i++) {
+  for (int i = 0; i < (int)DOF; i++) {
     jp.position.at(i) = js(i);
     jp.velocity.at(i) = jv(i);
   }
@@ -138,9 +140,11 @@ class Wam_Subscriber : public rclcpp::Node {
   rclcpp::Subscription<sensor_msgs::msg::JointState>::SharedPtr jp_sub;
   rclcpp::Subscription<geometry_msgs::msg::Point>::SharedPtr cp_sub;
   rclcpp::Subscription<geometry_msgs::msg::Quaternion>::SharedPtr co_sub;
+  rclcpp::Subscription<trajectory_msgs::msg::JointTrajectory>::SharedPtr jp_trajectory_sub;
   void subscribe_jp(const sensor_msgs::msg::JointState::SharedPtr msg);
   void subscribe_cp(const geometry_msgs::msg::Point::SharedPtr msg);
   void subscribe_co(const geometry_msgs::msg::Quaternion::SharedPtr msg);
+  void subscribe_jp_traj(const trajectory_msgs::msg::JointTrajectory::SharedPtr msg);
   systems::Wam<DOF>& wam;
   jp_type jp;
   cp_type cp;
@@ -150,13 +154,14 @@ class Wam_Subscriber : public rclcpp::Node {
       jp_sub = this->create_subscription<sensor_msgs::msg::JointState>("/wam/moveToJointPosition", 100, std::bind(&Wam_Subscriber::subscribe_jp, this, std::placeholders::_1));
       cp_sub = this->create_subscription<geometry_msgs::msg::Point>("/wam/moveToCartPosition", 100, std::bind(&Wam_Subscriber::subscribe_cp, this, std::placeholders::_1));
       co_sub = this->create_subscription<geometry_msgs::msg::Quaternion>("/wam/moveToCartOrientation", 100, std::bind(&Wam_Subscriber::subscribe_co, this, std::placeholders::_1));
+      jp_trajectory_sub = this->create_subscription<trajectory_msgs::msg::JointTrajectory>("/wam/jointTrajectory", 100, std::bind(&Wam_Subscriber::subscribe_jp_traj, this, std::placeholders::_1));
     } 
 };
 
 template<size_t DOF>
 void Wam_Subscriber<DOF>::subscribe_jp(const sensor_msgs::msg::JointState::SharedPtr msg) {
   if (msg->position.size() == DOF) {
-    for (int i = 0; i < DOF; i++) {
+    for (int i = 0; i < (int)DOF; i++) {
       jp(i) = msg->position.at(i);
     }
     std::cout << "Moving WAM To Joint Position " << jp << std::endl;
@@ -184,6 +189,22 @@ void Wam_Subscriber<DOF>::subscribe_co(const geometry_msgs::msg::Quaternion::Sha
   co.w() = msg->w;
   std::cout << "Moving WAM To Tool Orientation: [" << co.x() << ", " << co.y() << ", " << co.z() << ", " << co.w() <<  "]" << std::endl;
   wam.moveTo(co);
+}
+
+template<size_t DOF>
+void Wam_Subscriber<DOF>::subscribe_jp_traj(const trajectory_msgs::msg::JointTrajectory::SharedPtr msg) {
+  trajectory_msgs::msg::JointTrajectoryPoint point;
+  for (int p = 0; p < (int)msg->points.size(); p++) {
+    point = msg->points[p];
+    if (point.positions.size() == (int)DOF) {
+      for (int i = 0; i < (int)DOF; i++) {
+        jp(i) = point.positions[i];
+      }
+      wam.moveTo(jp);
+    } else {
+      RCLCPP_ERROR(this->get_logger(), "Error! Please use %d Joint Positions", DOF);
+    }
+  }
 }
 
 template<size_t DOF>

@@ -22,6 +22,7 @@ find_package(builtin_interfaces REQUIRED)
 find_package (rclcpp REQUIRED)
 find_package(wam_srvs REQUIRED)
 find_package(geometry_msgs REQUIRED)
+find_package(trajectory_msgs REQUIRED)
 
 find_package(Barrett REQUIRED)
 include_directories(${BARRETT_INCLUDE_DIRS})
@@ -36,6 +37,7 @@ ament_target_dependencies(wam_node
   "rclcpp"
   "sensor_msgs"
   "geometry_msgs"
+  "trajectory_msgs"
   "wam_srvs"
   "Barrett"
 )
@@ -47,6 +49,7 @@ add_executable(wam_moveHome_sim
 ament_target_dependencies(wam_moveHome_sim
   "rclcpp"
   "sensor_msgs"
+  "trajectory_msgs"
   "wam_srvs"
 )
 target_link_libraries(wam_node ${BARRETT_LIBRARIES})
@@ -57,6 +60,7 @@ add_executable(wam_test
 ament_target_dependencies(wam_test
   "rclcpp"
   "sensor_msgs"
+  "trajectory_msgs"
   "wam_srvs"
 )
 #install
