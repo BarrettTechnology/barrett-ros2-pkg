@@ -24,6 +24,10 @@ set(srv_files
   "srv/Gravitycompensate.srv"
   "srv/Movetohome.srv"
   "srv/Idle.srv"
+  "srv/Holdjp.srv"
+  "srv/Holdpose.srv"
+  "srv/Holdcp.srv"
+  "srv/Holdco.srv"
 )
 rosidl_generate_interfaces(${PROJECT_NAME} ${srv_files}
   DEPENDENCIES builtin_interfaces
