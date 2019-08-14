@@ -19,19 +19,13 @@ This repository includes the following components:
 - wam_sim - a WAM simulation
 - TBD
 
-## Usage
-
-To clone the repository:
-```
-git clone https://git.barrett.com/software/barrett-ros2-pkg.git
-```
-
 ### Pre-Requisites
-Perform an install of [ROS 2 Dashing Diademata](https://index.ros.org/doc/ros2/Installation/Dashing/).
-You will need the robot_state_publisher package (included in the full install) to run the wam simulator.
+Perform an install of [ROS 2 Dashing Diademata](https://index.ros.org/doc/ros2/Installation/Dashing/). You will need the `robot_state_publisher` and `ros1_bridge` packages (included in the full install) to run the wam simulator.
 ```sh
 sudo apt-get install ros-dashing-robot-state-publisher
+sudo apt-get install ros-dashing-ros1-bridge
 ```
+**Do not source or add the ROS distro to `bashrc`**.
 You will also need colcon to build the package:
 ```sh
 sudo apt install python3-colcon-common-extensions
@@ -40,7 +34,8 @@ Also, perform an install of [ROS Melodic](http://wiki.ros.org/melodic/Installati
 ```sh
 sudo apt-get install ros-melodic-moveit
 ```
-Do not source or add any of the ROS distros to `bashrc`.
+**Do not source or add any of the ROS distros to `bashrc`**.
+Also install [Libbarret](https://git.barrett.com/software/libbarrett), which is a real-time controls library written in C++ that runs the WAM Arm.
 ### Installation instructions
 Clone the repo to your home directory:
 ```sh
@@ -54,14 +49,17 @@ cd ~/barrett-ros2-pkg/
 ```
 
 ### Running the simulation
+Source ROS1 and build all the packages by sourcing the `source_ros1.sh`:
+```sh
+source source_ros1.sh
+```
 Source ROS2 and all the packages by running the source script:
 ```sh
-source ./source.sh
+source source.sh
 ```
-Launch the simulation: `ros2 launch wam_sim wam_rand_sim.launch.py`
+Launch the simulation: `ros2 launch wam_sim wam_sim.launch.py`
 
-This runs a node that generates a random joint position within the specified joint limits, and publishes it to the `/joint_states` topic. 
-
+Alternatively, you can choose to run a demo simulation, that moves the WAM to random joint positions within the it's joint limits: `ros2 launch wam_sim wam_rand_sim.launch.py`
 ### Running WAM Services
 Run the `wam_moveHome` home executable:
 ```sh
