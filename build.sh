@@ -1,5 +1,5 @@
 #!/bin/bash
-
+source /opt/ros/dashing/setup.bash
 cd wam_srvs
 colcon build
 source install/setup.bash
