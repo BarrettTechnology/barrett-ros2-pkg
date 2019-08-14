@@ -42,40 +42,30 @@ ament_target_dependencies(wam_node
   "Barrett"
 )
 
-add_executable(wam_moveHome_sim
-  src/sim/wam_moveToHome_sim.cpp
+add_executable(wam_4DOF
+  src/wam_sim_4DOF.cpp
 )
-
-ament_target_dependencies(wam_moveHome_sim
+ament_target_dependencies(wam_4DOF
   "rclcpp"
   "sensor_msgs"
+  "geometry_msgs"
   "trajectory_msgs"
   "wam_srvs"
+  "Barrett"
 )
 target_link_libraries(wam_node ${BARRETT_LIBRARIES})
 
-add_executable(wam_test
-  src/wam_testcallservice.cpp
-)
-ament_target_dependencies(wam_test
-  "rclcpp"
-  "sensor_msgs"
-  "trajectory_msgs"
-  "wam_srvs"
-)
 #install
 install(TARGETS
   wam_node
 DESTINATION lib/${PROJECT_NAME}
 )
 install(TARGETS
-  wam_moveHome_sim
+  wam_4DOF
 DESTINATION lib/${PROJECT_NAME}
 )
-install(TARGETS
-  wam_test
-DESTINATION lib/${PROJECT_NAME}
-)
+
+
 ###Define launch file
 #install(DIRECTORY
  # launch

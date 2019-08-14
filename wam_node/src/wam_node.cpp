@@ -192,7 +192,7 @@ public:
         "/wam/ToolOrientation", 100);
     jp.name.resize(DOF);
     for (int i = 0; i < (int)DOF; i++) {
-      jp.name.at(i) = "q" + std::to_string(i);
+      jp.name.at(i) = "q" + std::to_string(i+1);
     }
     timer_jp = this->create_wall_timer(
         2ms, std::bind(&Wam_Publisher::publish_jp, this));

@@ -57,21 +57,19 @@ Source ROS2 and all the packages by running the source script:
 ```sh
 source source.sh
 ```
-Launch the simulation: `ros2 launch wam_sim wam_sim.launch.py`
+Launch the simulation: `ros2 launch wam_sim wam_4DOF_sim.launch.py`
 
-Alternatively, you can choose to run a demo simulation, that moves the WAM to random joint positions within the it's joint limits: `ros2 launch wam_sim wam_rand_sim.launch.py`
-### Running WAM Services
-Run the `wam_moveHome` home executable:
+Alternatively, you can choose to run a demo simulation, that moves the WAM to random joint positions within it's joint limits: `ros2 launch wam_sim wam_rand_sim_4DOF.launch.py`
+### Running WAM Node
+Run the `wam_node` executable:
 ```sh
-ros2 run wam_node wam_moveHome
+ros2 run wam_node wam_node
 ```
-This allows you to command the WAM to move to its home position. 
-To test the service, run the `wam_test` executable in another terminal:
-```sh
-ros2 run wam_node wam_test
-```
-This calls the `wam/moveHome` service once. You can run the WAM simulation or echo the `/joint_states` topic to monitor is the WAM successfully moved home.
+**Note: Running the simulation launch files described in the section above will cause conflicts with WAM Node. If you wish to run the simulation alongside WAM Node, run the empty simulation**
 
+```sh
+ros2 launch wam_sim wam_empty_4DOF_sim.launch.py
+```
 Source the ros1 package and run the `wam_pose` launch file for ros1 in another terminal 
 ```sh
 source source_ros1.sh
