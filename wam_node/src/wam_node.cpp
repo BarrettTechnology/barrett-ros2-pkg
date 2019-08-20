@@ -7,13 +7,13 @@
 #include "sensor_msgs/msg/joint_state.hpp"
 #include "trajectory_msgs/msg/joint_trajectory.hpp"
 #include "trajectory_msgs/msg/joint_trajectory_point.hpp"
-#include "wam_srvs/srv/gravitycompensate.hpp"
+#include "wam_srvs/srv/gravity_compensate.hpp"
 #include "wam_srvs/srv/idle.hpp"
-#include "wam_srvs/srv/movetohome.hpp"
-#include "wam_srvs/srv/holdjp.hpp"
-#include "wam_srvs/srv/holdco.hpp"
-#include "wam_srvs/srv/holdcp.hpp"
-#include "wam_srvs/srv/holdpose.hpp"
+#include "wam_srvs/srv/move_to_home.hpp"
+#include "wam_srvs/srv/hold_joint_position.hpp"
+#include "wam_srvs/srv/hold_cart_orientation.hpp"
+#include "wam_srvs/srv/hold_cart_position.hpp"
+#include "wam_srvs/srv/hold_cart_pose.hpp"
 
 #include <barrett/products/product_manager.h>
 #include <barrett/standard_main_function.h>
@@ -26,13 +26,13 @@ using namespace barrett;
 template <size_t DOF>
 class Wam_Services : public rclcpp::Node {
 protected:
-  rclcpp::Service<wam_srvs::srv::Movetohome>::SharedPtr mv_home_srv;
-  rclcpp::Service<wam_srvs::srv::Gravitycompensate>::SharedPtr gravity_comp_srv;
+  rclcpp::Service<wam_srvs::srv::MoveToHome>::SharedPtr mv_home_srv;
+  rclcpp::Service<wam_srvs::srv::GravityCompensate>::SharedPtr gravity_comp_srv;
   rclcpp::Service<wam_srvs::srv::Idle>::SharedPtr idle_srv;
-  rclcpp::Service<wam_srvs::srv::Holdjp>::SharedPtr hold_jp_srv;
-  rclcpp::Service<wam_srvs::srv::Holdcp>::SharedPtr hold_cp_srv;
-  rclcpp::Service<wam_srvs::srv::Holdco>::SharedPtr hold_co_srv;
-  rclcpp::Service<wam_srvs::srv::Holdpose>::SharedPtr hold_pose_srv;
+  rclcpp::Service<wam_srvs::srv::HoldJointPosition>::SharedPtr hold_jp_srv;
+  rclcpp::Service<wam_srvs::srv::HoldCartPosition>::SharedPtr hold_cp_srv;
+  rclcpp::Service<wam_srvs::srv::HoldCartOrientation>::SharedPtr hold_co_srv;
+  rclcpp::Service<wam_srvs::srv::HoldCartPose>::SharedPtr hold_pose_srv;
   systems::Wam<DOF> &wam;
 
 public:
@@ -44,10 +44,10 @@ public:
     auto moveHomeCB =
         [this](
             const std::shared_ptr<rmw_request_id_t> request_header,
-            const std::shared_ptr<wam_srvs::srv::Movetohome::Request> req,
-            std::shared_ptr<wam_srvs::srv::Movetohome::Response> resp) -> void {
+            const std::shared_ptr<wam_srvs::srv::MoveToHome::Request> req,
+            std::shared_ptr<wam_srvs::srv::MoveToHome::Response> resp) -> void {
       (void)request_header;
-      if (req->request == true) {
+      if (req->move_home == true) {
         RCLCPP_INFO(this->get_logger(), "Moving WAM Home");
         this->wam.moveHome();
         resp->response = true;
@@ -55,12 +55,12 @@ public:
     };
     auto gravityCompCB =
         [this](const std::shared_ptr<rmw_request_id_t> request_header,
-               const std::shared_ptr<wam_srvs::srv::Gravitycompensate::Request>
+               const std::shared_ptr<wam_srvs::srv::GravityCompensate::Request>
                    req,
-               std::shared_ptr<wam_srvs::srv::Gravitycompensate::Response> resp)
+               std::shared_ptr<wam_srvs::srv::GravityCompensate::Response> resp)
         -> void {
       (void)request_header;
-      if (req->request == true) {
+      if (req->gravity_comp == true) {
         RCLCPP_INFO(this->get_logger(), "Gravity Compensation turned on");
         this->wam.gravityCompensate();
         resp->response = true;
@@ -75,7 +75,7 @@ public:
                const std::shared_ptr<wam_srvs::srv::Idle::Request> req,
                std::shared_ptr<wam_srvs::srv::Idle::Response> resp) -> void {
       (void)request_header;
-      if (req->request == true) {
+      if (req->idle == true) {
         RCLCPP_INFO(this->get_logger(), "Idling WAM");
         this->wam.idle();
         resp->response = true;
@@ -83,10 +83,10 @@ public:
     };
     auto holdCP =
         [this](const std::shared_ptr<rmw_request_id_t> request_header,
-               const std::shared_ptr<wam_srvs::srv::Holdcp::Request> req,
-               std::shared_ptr<wam_srvs::srv::Holdcp::Response> resp) -> void {
+               const std::shared_ptr<wam_srvs::srv::HoldCartPosition::Request> req,
+               std::shared_ptr<wam_srvs::srv::HoldCartPosition::Response> resp) -> void {
       (void)request_header;
-      if (req->request == true) {
+      if (req->hold == true) {
         RCLCPP_INFO(this->get_logger(), "Holding WAM Tool Position");
         this->wam.moveTo(wam.getToolPosition());
         resp->response = true;
@@ -98,10 +98,10 @@ public:
     };
     auto holdJP =
         [this](const std::shared_ptr<rmw_request_id_t> request_header,
-               const std::shared_ptr<wam_srvs::srv::Holdjp::Request> req,
-               std::shared_ptr<wam_srvs::srv::Holdjp::Response> resp) -> void {
+               const std::shared_ptr<wam_srvs::srv::HoldJointPosition::Request> req,
+               std::shared_ptr<wam_srvs::srv::HoldJointPosition::Response> resp) -> void {
       (void)request_header;
-      if (req->request == true) {
+      if (req->hold == true) {
         RCLCPP_INFO(this->get_logger(), "Holding WAM Joint Positions");
         this->wam.moveTo(wam.getJointPositions());
         resp->response = true;
@@ -113,10 +113,10 @@ public:
     };
     auto holdCO =
         [this](const std::shared_ptr<rmw_request_id_t> request_header,
-               const std::shared_ptr<wam_srvs::srv::Holdco::Request> req,
-               std::shared_ptr<wam_srvs::srv::Holdco::Response> resp) -> void {
+               const std::shared_ptr<wam_srvs::srv::HoldCartOrientation::Request> req,
+               std::shared_ptr<wam_srvs::srv::HoldCartOrientation::Response> resp) -> void {
       (void)request_header;
-      if (req->request == true) {
+      if (req->hold == true) {
         RCLCPP_INFO(this->get_logger(), "Holding WAM Tool Orientation");
         this->wam.moveTo(wam.getToolOrientation());
         resp->response = true;
@@ -129,10 +129,10 @@ public:
     auto holdPose =
         [this](
             const std::shared_ptr<rmw_request_id_t> request_header,
-            const std::shared_ptr<wam_srvs::srv::Holdpose::Request> req,
-            std::shared_ptr<wam_srvs::srv::Holdpose::Response> resp) -> void {
+            const std::shared_ptr<wam_srvs::srv::HoldCartPose::Request> req,
+            std::shared_ptr<wam_srvs::srv::HoldCartPose::Response> resp) -> void {
       (void)request_header;
-      if (req->request == true) {
+      if (req->hold == true) {
         RCLCPP_INFO(this->get_logger(), "Holding WAM Tool Pose");
         this->wam.moveTo(wam.getToolPose());
         resp->response = true;
@@ -143,18 +143,18 @@ public:
       }
     };
     mv_home_srv =
-        create_service<wam_srvs::srv::Movetohome>(mv_home_name, moveHomeCB);
-    gravity_comp_srv = create_service<wam_srvs::srv::Gravitycompensate>(
+        create_service<wam_srvs::srv::MoveToHome>(mv_home_name, moveHomeCB);
+    gravity_comp_srv = create_service<wam_srvs::srv::GravityCompensate>(
         gravity_comp_name, gravityCompCB);
     idle_srv = create_service<wam_srvs::srv::Idle>(idle_name, idleCB);
     hold_cp_srv =
-        create_service<wam_srvs::srv::Holdcp>("/wam/HoldCartPosition", holdCP);
+        create_service<wam_srvs::srv::HoldCartPosition>("/wam/HoldCartPosition", holdCP);
     hold_jp_srv =
-        create_service<wam_srvs::srv::Holdjp>("/wam/HoldJointPosition", holdJP);
-    hold_co_srv = create_service<wam_srvs::srv::Holdco>(
+        create_service<wam_srvs::srv::HoldJointPosition>("/wam/HoldJointPosition", holdJP);
+    hold_co_srv = create_service<wam_srvs::srv::HoldCartOrientation>(
         "/wam/HoldCartOrientation", holdCO);
     hold_pose_srv =
-        create_service<wam_srvs::srv::Holdpose>("/wam/HoldPose", holdPose);
+        create_service<wam_srvs::srv::HoldCartPose>("/wam/HoldPose", holdPose);
   }
 };
 

@@ -1,4 +1,4 @@
-bool request
+bool move_home
 ---
 bool response
 

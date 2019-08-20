@@ -59,15 +59,12 @@ include_directories(
   ${catkin_INCLUDE_DIRS}
 )
 
-
 add_definitions(
    -std=c++11
  )
 
-
-
 add_executable(wam_pose  
     src/wam_getPose.cpp
 )
-target_link_libraries(wam_pose ${catkin_LIBRARIES})
 
+target_link_libraries(wam_pose ${catkin_LIBRARIES})

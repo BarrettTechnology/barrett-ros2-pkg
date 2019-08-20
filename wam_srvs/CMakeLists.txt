@@ -21,13 +21,13 @@ find_package(builtin_interfaces REQUIRED)
 find_package(rosidl_default_generators REQUIRED)
 
 set(srv_files
-  "srv/Gravitycompensate.srv"
-  "srv/Movetohome.srv"
+  "srv/GravityCompensate.srv"
+  "srv/MoveToHome.srv"
   "srv/Idle.srv"
-  "srv/Holdjp.srv"
-  "srv/Holdpose.srv"
-  "srv/Holdcp.srv"
-  "srv/Holdco.srv"
+  "srv/HoldJointPosition.srv"
+  "srv/HoldCartPose.srv"
+  "srv/HoldCartPosition.srv"
+  "srv/HoldCartOrientation.srv"
 )
 rosidl_generate_interfaces(${PROJECT_NAME} ${srv_files}
   DEPENDENCIES builtin_interfaces

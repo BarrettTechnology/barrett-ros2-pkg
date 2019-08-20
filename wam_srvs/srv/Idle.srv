@@ -1,4 +1,4 @@
-bool request
+bool idle
 ---
 bool response
 

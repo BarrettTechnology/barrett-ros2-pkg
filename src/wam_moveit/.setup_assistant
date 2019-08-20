@@ -6,6 +6,6 @@ moveit_setup_assistant_config:
   SRDF:
     relative_path: config/Shelled_4DOF.srdf
   CONFIG:
-    author_name: aa
-    author_email: aa@test.com
+    author_name: barrett
+    author_email: support@barrett.com
     generated_timestamp: 1564518189
