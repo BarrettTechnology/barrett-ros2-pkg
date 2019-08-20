@@ -19,50 +19,68 @@ This repository includes the following components:
 - wam_sim - a WAM simulation
 - TBD
 
-## Usage
-
-To clone the repository:
-```
-git clone https://git.barrett.com/software/barrett-ros2-pkg
-```
-
 ### Pre-Requisites
-Perform an install of [ROS 2 Dashing Diademata](https://index.ros.org/doc/ros2/Installation/Dashing/).
-You will need the robot_state_publisher package (included in the full install) to run the wam simulator.
+Perform an install of [ROS 2 Dashing Diademata](https://index.ros.org/doc/ros2/Installation/Dashing/). You will need the `robot_state_publisher` and `ros1_bridge` packages (included in the full install) to run the wam simulator.
 ```sh
 sudo apt-get install ros-dashing-robot-state-publisher
+sudo apt-get install ros-dashing-ros1-bridge
 ```
+**Do not source or add the ROS distro to `bashrc`**.
 You will also need colcon to build the package:
 ```sh
 sudo apt install python3-colcon-common-extensions
 ```
+Also, perform an install of [ROS Melodic](http://wiki.ros.org/melodic/Installation/Ubuntu) (needed for Moveit). You will also need the Moveit package:
+```sh
+sudo apt-get install ros-melodic-moveit
+```
+**Do not source or add any of the ROS distros to `bashrc`**.
+Also install [Libbarret](https://git.barrett.com/software/libbarrett), which is a real-time controls library written in C++ that runs the WAM Arm.
 ### Installation instructions
 Clone the repo to your home directory:
 ```sh
 cd ~
-git clone https://git.barrett.com/software/barrett-ros2-pkg
+git clone https://git.barrett.com/software/barrett-ros2-pkg.git
 ```
-Navigate to the wam_sim folder and build the package:
+Navigate to the barrett-ros2-pkg folder and run the build script:
 ```sh
-cd ~/barrett-ros2-pkg/wam_sim
-colcon build
-```
-Source the WAM simulator:
-```sh
-source ~/barrett-ros2-pkg/wam_sim/install/setup.bash
+cd ~/barrett-ros2-pkg/
+./build.sh
 ```
 
 ### Running the simulation
+Source ROS1 and build all the packages by sourcing the `source_ros1.sh`:
 ```sh
-ros2 launch wam_sim wam_rand_sim.launch.py
+source source_ros1.sh
 ```
-The above launch file runs a node that generates a random joint position within
-the specified joint limits, and publishes it to the `joint_pose` topic. When
-RIVZ2 launches, click on file->open config and choose the `wam_config.rviz` file
-in the `wam_sim` folder.
+Source ROS2 and all the packages by running the source script:
+```sh
+source source.sh
+```
+Launch the simulation: `ros2 launch wam_sim wam_4DOF_sim.launch.py`
 
+Alternatively, you can choose to run a demo simulation, that moves the WAM to random joint positions within it's joint limits: `ros2 launch wam_sim wam_rand_sim_4DOF.launch.py`
+### Running WAM Node
+Run the `wam_node` executable:
+```sh
+ros2 run wam_node wam_node
+```
+**Note: Running the simulation launch files described in the section above will cause conflicts with WAM Node. If you wish to run the simulation alongside WAM Node, run the empty simulation**
+
+```sh
+ros2 launch wam_sim wam_empty_4DOF_sim.launch.py
+```
+Source the ros1 package and run the `wam_pose` launch file for ros1 in another terminal 
+```sh
+source source_ros1.sh
+roslaunch wam_pose wam_pose
+```
+This launches the ros1 packages, and uses the ros1 bridge with moveit! to compute forward kinematics and get the end effector pose.
 ## Contributing
 
 Please see [CONTRIBUTING.md](CONTRIBUTING.md)
 
 ## Resources
+
+[moveit](http://wiki.ros.org/moveit)
+
