@@ -17,13 +17,25 @@
 #include "wam_srvs/srv/hold_cart_pose.hpp"
 
 using namespace std::chrono_literals;
-const char zeroCalConfig[] = "/etc/barrett/calibration_data/wam4/zerocal.conf";
-int DOF = 4;
+const char zeroCalConfig4[] = "/etc/barrett/calibration_data/wam4/zerocal.conf";
+const char zeroCalConfig7g[] = "/etc/barrett/calibration_data/wam7g/zerocal.conf";
+const char zeroCalConfig7w[] = "/etc/barrett/calibration_data/wam7w/zerocal.conf";
+bool gimbal;
 
+template <size_t DOF>
 std::vector<double> parseHomeData() {
-  std::ifstream file(zeroCalConfig);
+  std::ifstream file;
+  if ((int)DOF == 7) {
+    if (gimbal) {
+      file.open(zeroCalConfig7g);
+    } else {
+      file.open(zeroCalConfig7w);
+    }
+  } else {
+    file.open(zeroCalConfig4);
+  }
   std::vector<double> jpHome;
-  jpHome.resize(4);
+  jpHome.resize(DOF);
   if (file.is_open()) {
     std::string line;
     getline(file, line);
@@ -33,7 +45,7 @@ std::vector<double> parseHomeData() {
                    [](char ch) { return ch == ',' ? ' ' : ch; });
     const char *cur = line.c_str();
     const char *next = cur;
-    for (int i = 0; i < DOF; ++i) {
+    for (int i = 0; i < (int)DOF; ++i) {
       jpHome[i] = strtod(cur, (char **)&next);
       if (cur == next) {
         std::cout << "Error reading zerocal.conf file!" << std::endl;
@@ -46,6 +58,8 @@ std::vector<double> parseHomeData() {
   }
   return jpHome;
 }
+
+template <size_t DOF>
 class Wam_Services : public rclcpp::Node {
 protected:
   rclcpp::Service<wam_srvs::srv::MoveToHome>::SharedPtr move_home_srv;
@@ -75,8 +89,8 @@ protected:
     homeJointPos.position.resize(DOF);
     currentJointPos.position.resize(DOF);
     currentJointPos.name.resize(DOF);
-    std::vector<double> home = parseHomeData();
-    for (int i = 0; i < DOF; i++) {
+    std::vector<double> home = parseHomeData<DOF>();
+    for (int i = 0; i < (int)DOF; i++) {
       jp_msg.name[i] = "q" + std::to_string(i+1);
       homeJointPos.name[i] = jp_msg.name[i];
       homeJointPos.position[i] = home[i];
@@ -126,29 +140,122 @@ protected:
         resp->response = true;
       }
     };
+   auto holdCP =
+        [this](const std::shared_ptr<rmw_request_id_t> request_header,
+               const std::shared_ptr<wam_srvs::srv::HoldCartPosition::Request> req,
+               std::shared_ptr<wam_srvs::srv::HoldCartPosition::Response> resp) -> void {
+      (void)request_header;
+      if (req->hold == true) {
+        RCLCPP_INFO(this->get_logger(), "Holding WAM Tool Position");
+        jp_pub->publish(currentJointPos);  //idling
+        resp->response = true;
+      } else {
+        RCLCPP_INFO(this->get_logger(), "Releasing WAM Tool Position hold");
+       //do nothing
+        resp->response = true;
+      }
+    };
+    auto holdJP =
+        [this](const std::shared_ptr<rmw_request_id_t> request_header,
+               const std::shared_ptr<wam_srvs::srv::HoldJointPosition::Request> req,
+               std::shared_ptr<wam_srvs::srv::HoldJointPosition::Response> resp) -> void {
+      (void)request_header;
+      if (req->hold == true) {
+        RCLCPP_INFO(this->get_logger(), "Holding WAM Joint Positions");
+        jp_pub->publish(currentJointPos); //idling
+        resp->response = true;
+      } else {
+        RCLCPP_INFO(this->get_logger(), "Releasing WAM Joint Positions hold");
+        //do nothing
+        resp->response = true;
+      }
+    };
+    auto holdCO =
+        [this](
+            const std::shared_ptr<rmw_request_id_t> request_header,
+            const std::shared_ptr<wam_srvs::srv::HoldCartOrientation::Request>
+                req,
+            std::shared_ptr<wam_srvs::srv::HoldCartOrientation::Response> resp)
+        -> void {
+      (void)request_header;
+      if (req->hold == true) {
+        RCLCPP_INFO(this->get_logger(), "Holding WAM Tool Orientation");
+        jp_pub->publish(currentJointPos); //idling
+        resp->response = true;
+      } else {
+        RCLCPP_INFO(this->get_logger(), "Releasing WAM Tool Orientation hold");
+        //do nothing
+        resp->response = true;
+      }
+    };
+    auto holdPose =
+        [this](const std::shared_ptr<rmw_request_id_t> request_header,
+               const std::shared_ptr<wam_srvs::srv::HoldCartPose::Request> req,
+               std::shared_ptr<wam_srvs::srv::HoldCartPose::Response> resp)
+        -> void {
+      (void)request_header;
+      if (req->hold == true) {
+        RCLCPP_INFO(this->get_logger(), "Holding WAM Tool Pose");
+        jp_pub->publish(currentJointPos); //idling
+        resp->response = true;
+      } else {
+        RCLCPP_INFO(this->get_logger(), "Releasing WAM Tool Pose hold");
+        //do nothing
+        resp->response = true;
+      }
+    };
     move_home_srv =
         create_service<wam_srvs::srv::MoveToHome>(mv_home_name, moveHomeCB);
     gravity_comp_srv = create_service<wam_srvs::srv::GravityCompensate>(
         gravity_comp_name, gravityCompCB);
     idle_srv = create_service<wam_srvs::srv::Idle>(idle_name, idleCB);
+    hold_cart_pos_srv = create_service<wam_srvs::srv::HoldCartPosition>(
+        "/wam/holdCartPosition", holdCP);
+    hold_joint_pos_srv = create_service<wam_srvs::srv::HoldJointPosition>(
+        "/wam/holdJointPosition", holdJP);
+    hold_cart_orientation_srv = create_service<wam_srvs::srv::HoldCartOrientation>(
+        "/wam/HoldCartOrientation", holdCO);
+    hold_pose_srv = create_service<wam_srvs::srv::HoldCartPose>(
+        "/wam/holdToolPose", holdPose);
   }
 };
 
-void Wam_Services::subscribe_jp(
+template <size_t DOF>
+void Wam_Services<DOF>::subscribe_jp(
     const sensor_msgs::msg::JointState::SharedPtr msg) {
-  for (int i = 0; i < DOF; i++) {
+  for (int i = 0; i < (int)DOF; i++) {
       currentJointPos.name[i] = msg->name[i];
       currentJointPos.position[i] = msg->position[i];
   }
   
 }
-int main(int argc, char **argv) {
-  rclcpp::init(argc, argv);
-  auto node_srv = std::make_shared<Wam_Services>(
+template <size_t DOF>
+int wam_main() {
+  auto node_srv = std::make_shared<Wam_Services<DOF>>(
       "/wam/moveHome", "/wam/gravityCompensate", "/wam/idle");
   while (rclcpp::ok()) {
     rclcpp::spin_some(node_srv);
   }
   rclcpp::shutdown();
+  return 0;
+}
+
+int main(int argc, char **argv) {
+  rclcpp::init(argc, argv);
+ // const int DOF = 4;
+  if (argc == 2) {
+    gimbal = false;
+     if (atoi(argv[1]) == 4) {
+       std::cout << "Starting WAM Node with 4DOF Link" << std::endl;
+       return wam_main<4>();
+     } else {
+       std::cout << "Starting WAM Node with 7DOF Link" << std::endl;
+       return wam_main<7>();
+     }
+  } else {
+    gimbal = true;
+    std::cout << "Starting WAM Node with Gimbals" << std::endl;
+    return wam_main<7>();
+  }
   return 0;
 }
