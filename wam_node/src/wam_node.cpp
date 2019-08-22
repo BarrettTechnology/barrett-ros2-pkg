@@ -29,9 +29,9 @@ protected:
   rclcpp::Service<wam_srvs::srv::MoveToHome>::SharedPtr mv_home_srv;
   rclcpp::Service<wam_srvs::srv::GravityCompensate>::SharedPtr gravity_comp_srv;
   rclcpp::Service<wam_srvs::srv::Idle>::SharedPtr idle_srv;
-  rclcpp::Service<wam_srvs::srv::HoldJointPosition>::SharedPtr hold_jp_srv;
-  rclcpp::Service<wam_srvs::srv::HoldCartPosition>::SharedPtr hold_cp_srv;
-  rclcpp::Service<wam_srvs::srv::HoldCartOrientation>::SharedPtr hold_co_srv;
+  rclcpp::Service<wam_srvs::srv::HoldJointPosition>::SharedPtr hold_joint_pos_srv;
+  rclcpp::Service<wam_srvs::srv::HoldCartPosition>::SharedPtr hold_cart_pos_srv;
+  rclcpp::Service<wam_srvs::srv::HoldCartOrientation>::SharedPtr hold_cart_orientation_srv;
   rclcpp::Service<wam_srvs::srv::HoldCartPose>::SharedPtr hold_pose_srv;
   systems::Wam<DOF> &wam;
 
@@ -127,10 +127,10 @@ public:
       }
     };
     auto holdPose =
-        [this](
-            const std::shared_ptr<rmw_request_id_t> request_header,
-            const std::shared_ptr<wam_srvs::srv::HoldCartPose::Request> req,
-            std::shared_ptr<wam_srvs::srv::HoldCartPose::Response> resp) -> void {
+        [this](const std::shared_ptr<rmw_request_id_t> request_header,
+               const std::shared_ptr<wam_srvs::srv::HoldCartPose::Request> req,
+               std::shared_ptr<wam_srvs::srv::HoldCartPose::Response> resp)
+        -> void {
       (void)request_header;
       if (req->hold == true) {
         RCLCPP_INFO(this->get_logger(), "Holding WAM Tool Pose");
@@ -147,14 +147,15 @@ public:
     gravity_comp_srv = create_service<wam_srvs::srv::GravityCompensate>(
         gravity_comp_name, gravityCompCB);
     idle_srv = create_service<wam_srvs::srv::Idle>(idle_name, idleCB);
-    hold_cp_srv =
-        create_service<wam_srvs::srv::HoldCartPosition>("/wam/HoldCartPosition", holdCP);
-    hold_jp_srv =
-        create_service<wam_srvs::srv::HoldJointPosition>("/wam/HoldJointPosition", holdJP);
-    hold_co_srv = create_service<wam_srvs::srv::HoldCartOrientation>(
-        "/wam/HoldCartOrientation", holdCO);
-    hold_pose_srv =
-        create_service<wam_srvs::srv::HoldCartPose>("/wam/HoldPose", holdPose);
+    hold_cart_pos_srv = create_service<wam_srvs::srv::HoldCartPosition>(
+        "/wam/holdCartPosition", holdCP);
+    hold_joint_pos_srv = create_service<wam_srvs::srv::HoldJointPosition>(
+        "/wam/holdJointPosition", holdJP);
+    hold_cart_orientation_srv =
+        create_service<wam_srvs::srv::HoldCartOrientation>(
+            "/wam/HoldCartOrientation", holdCO);
+    hold_pose_srv = create_service<wam_srvs::srv::HoldCartPose>(
+        "/wam/holdToolPose", holdPose);
   }
 };
 

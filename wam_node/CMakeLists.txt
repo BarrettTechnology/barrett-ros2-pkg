@@ -42,10 +42,10 @@ ament_target_dependencies(wam_node
   "Barrett"
 )
 
-add_executable(wam_4DOF
-  src/wam_sim_4DOF.cpp
+add_executable(wam_node_sim
+  src/wam_node_sim.cpp
 )
-ament_target_dependencies(wam_4DOF
+ament_target_dependencies(wam_node_sim
   "rclcpp"
   "sensor_msgs"
   "geometry_msgs"
@@ -61,7 +61,7 @@ install(TARGETS
 DESTINATION lib/${PROJECT_NAME}
 )
 install(TARGETS
-  wam_4DOF
+  wam_node_sim
 DESTINATION lib/${PROJECT_NAME}
 )
 

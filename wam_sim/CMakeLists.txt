@@ -23,34 +23,6 @@ find_package (sensor_msgs REQUIRED)
 # further dependencies manually.
 # find_package(<dependency> REQUIRED)
 
-add_executable(wam_sim
-  src/wam_sim.cpp
-)
-
-ament_target_dependencies(wam_sim
-  "rclcpp"
-)
-ament_target_dependencies(wam_sim "sensor_msgs")
-
-#second executable
-add_executable(wam_sim_rand
-  src/wam_sim_rand.cpp
-)
-
-ament_target_dependencies(wam_sim_rand
-  "rclcpp"
-)
-ament_target_dependencies(wam_sim_rand "sensor_msgs")
-
-# Install cpp executables
-install(TARGETS
-  wam_sim
-DESTINATION lib/${PROJECT_NAME}
-)
-install(TARGETS
-  wam_sim_rand
-DESTINATION lib/${PROJECT_NAME}
-)
 install(DIRECTORY
   launch
   DESTINATION share/${PROJECT_NAME}
