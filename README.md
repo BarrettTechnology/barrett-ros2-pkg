@@ -49,6 +49,7 @@ cd ~/barrett-ros2-pkg/
 ```
 
 ### Running the simulation
+**Note: The simulation requires a new terminal with ROS1 sourced first, and then ROS2. This is a requirement to run the ROS1 bridge.**.
 Source ROS1 and build all the packages by sourcing the `source_ros1.sh`:
 ```sh
 source source_ros1.sh
