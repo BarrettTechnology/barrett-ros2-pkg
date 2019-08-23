@@ -74,7 +74,9 @@ protected:
   sensor_msgs::msg::JointState jp_msg;
   sensor_msgs::msg::JointState homeJointPos;
   sensor_msgs::msg::JointState currentJointPos;
+  rclcpp::Clock::SharedPtr clock;
   void subscribe_jp(const sensor_msgs::msg::JointState::SharedPtr msg);
+
  public:
   explicit Wam_Services(const std::string &mv_home_name,
                         const std::string &gravity_comp_name,
@@ -241,21 +243,21 @@ int wam_main() {
 }
 
 int main(int argc, char **argv) {
-  rclcpp::init(argc, argv);
  // const int DOF = 4;
+  rclcpp::init(argc, argv);
   if (argc == 2) {
     gimbal = false;
      if (atoi(argv[1]) == 4) {
        std::cout << "Starting WAM Node with 4DOF Link" << std::endl;
-       return wam_main<4>();
+       return wam_main<4>(argc, argv);
      } else {
        std::cout << "Starting WAM Node with 7DOF Link" << std::endl;
-       return wam_main<7>();
+       wam_main<7>(argc, argv);
      }
   } else {
     gimbal = true;
     std::cout << "Starting WAM Node with Gimbals" << std::endl;
-    return wam_main<7>();
+    return wam_main<7>(argc, argv);
   }
   return 0;
 }

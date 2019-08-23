@@ -1,6 +1,6 @@
 cmake_minimum_required(VERSION 2.8.3)
 
-project(Shelled_4DOF)
+project(wam_4dof)
 
 find_package(catkin REQUIRED)
 

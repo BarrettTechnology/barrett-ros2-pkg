@@ -18,6 +18,7 @@ endif()
 # find dependencies
 find_package(ament_cmake REQUIRED)
 find_package (sensor_msgs REQUIRED)
+find_package (std_srvs REQUIRED)
 find_package(builtin_interfaces REQUIRED)
 find_package (rclcpp REQUIRED)
 find_package(wam_srvs REQUIRED)
@@ -40,6 +41,7 @@ ament_target_dependencies(wam_node
   "trajectory_msgs"
   "wam_srvs"
   "Barrett"
+  "std_srvs"
 )
 
 add_executable(wam_node_sim
@@ -52,6 +54,7 @@ ament_target_dependencies(wam_node_sim
   "trajectory_msgs"
   "wam_srvs"
   "Barrett"
+  "std_srvs"
 )
 target_link_libraries(wam_node ${BARRETT_LIBRARIES})
 

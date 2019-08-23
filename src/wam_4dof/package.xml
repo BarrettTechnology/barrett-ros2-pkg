@@ -1,5 +1,5 @@
 <package>
-  <name>Shelled_4DOF</name>
+  <name>wam_4dof</name>
   <version>1.0.0</version>
   <description>
     <p>URDF Description package for Shelled_4DOF</p>
