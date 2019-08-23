@@ -20,10 +20,16 @@ This repository includes the following components:
 - TBD
 
 ### Pre-Requisites
-Perform an install of [ROS 2 Dashing Diademata](https://index.ros.org/doc/ros2/Installation/Dashing/). You will need the `robot_state_publisher` and `ros1_bridge` packages (included in the full install) to run the wam simulator.
+Perform an install of [ROS 2 Dashing Diademata](https://index.ros.org/doc/ros2/Installation/Dashing/). You will need the `robot_state_publisher` package (included in the full install) to run the wam simulator.
 ```sh
 sudo apt-get install ros-dashing-robot-state-publisher
-sudo apt-get install ros-dashing-ros1-bridge
+```
+You will also need the `ros1_bridge` package. In order to use custom `msg` and `srv` files with the ROS1 bridge, it needs to be built from source. Clone the git repository in a new workspace (it will be built after building the custom `msg` and `srv` files).
+```sh
+cd ~
+mkdir -p ros1-bridge-ws
+cd ~/ros1-bridge-ws
+git clone https://github.com/ros2/ros1_bridge.git
 ```
 **Do not source or add the ROS distro to `bashrc`**.
 You will also need colcon to build the package:
@@ -42,12 +48,15 @@ Clone the repo to your home directory:
 cd ~
 git clone https://git.barrett.com/software/barrett-ros2-pkg.git
 ```
-Navigate to the barrett-ros2-pkg folder and run the build script:
+Build the `barrett-ros2-pkg` and the `ros1_bridge ` packages.
 ```sh
 cd ~/barrett-ros2-pkg/
+source source_ros1.sh
 ./build.sh
+source source.sh
+cd ~/ros1-bridge-ws
+colcon build --symlink-install --packages-select ros1_bridge --cmake-force-configure
 ```
-
 ### Running the simulation
 **Note: The simulation requires a new terminal with ROS1 sourced first, and then ROS2. This is a requirement to run the ROS1 bridge.**
 
@@ -61,7 +70,12 @@ source source.sh
 ```
 Launch the simulation: `ros2 launch wam_sim wam_4DOF_sim.launch.py`
 
-Alternatively, you can choose to run a demo simulation, that moves the WAM to random joint positions within it's joint limits: `ros2 launch wam_sim wam_rand_sim_4DOF.launch.py`
+Source the ros1 package and run the `wam_pose` launch file for ros1 in another terminal 
+```sh
+source source_ros1.sh
+roslaunch wam_pose wam_pose
+```
+This launches the ros1 packages, and uses the ros1 bridge with moveit! to compute forward kinematics and get the end effector pose.
 ### Running WAM Node
 Run the `wam_node` executable:
 ```sh
@@ -72,12 +86,6 @@ ros2 run wam_node wam_node
 ```sh
 ros2 launch wam_sim wam_empty_4DOF_sim.launch.py
 ```
-Source the ros1 package and run the `wam_pose` launch file for ros1 in another terminal 
-```sh
-source source_ros1.sh
-roslaunch wam_pose wam_pose
-```
-This launches the ros1 packages, and uses the ros1 bridge with moveit! to compute forward kinematics and get the end effector pose.
 ## Contributing
 
 Please see [CONTRIBUTING.md](CONTRIBUTING.md)
