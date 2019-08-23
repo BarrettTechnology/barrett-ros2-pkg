@@ -57,6 +57,10 @@ source source.sh
 cd ~/ros1-bridge-ws
 colcon build --symlink-install --packages-select ros1_bridge --cmake-force-configure
 ```
+Source the `ros1_bridge` before running any of the launch files, or add it to `bashrc`:
+```sh
+source ~/ros1-bridge-ws/install/local_setup.bash
+```
 ### Running the simulation
 **Note: The simulation requires a new terminal with ROS1 sourced first, and then ROS2. This is a requirement to run the ROS1 bridge.**
 
