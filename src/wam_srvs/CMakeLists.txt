@@ -4,7 +4,8 @@ project(wam_srvs)
 find_package(catkin REQUIRED COMPONENTS
   roscpp
   rospy
-  std_msgs
+  sensor_msgs
+  geometry_msgs
   message_generation
 )
 
@@ -17,11 +18,15 @@ add_service_files(
   HoldCartPose.srv
   HoldCartPosition.srv
   HoldCartOrientation.srv
-
+  CartOrientationMove.srv
+  CartPoseMove.srv
+  CartPositionMove.srv
+  JointMove.srv
 )
 generate_messages(
   DEPENDENCIES
-  std_msgs
+  sensor_msgs
+  geometry_msgs
 )
 
 catkin_package(
