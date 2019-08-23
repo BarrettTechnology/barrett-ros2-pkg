@@ -1,5 +1,5 @@
  cmake_minimum_required(VERSION 2.8.3)
- project(wam_pose)
+ project(wam_moveit_node)
 
 find_package(catkin REQUIRED COMPONENTS
   moveit_core
@@ -64,8 +64,8 @@ add_definitions(
    -std=c++11
  )
 
-add_executable(wam_pose  
-    src/wam_getPose.cpp
+add_executable(wam_moveit_node  
+    src/wam_moveit_node.cpp
 )
 
-target_link_libraries(wam_pose ${catkin_LIBRARIES})
+target_link_libraries(wam_moveit_node ${catkin_LIBRARIES})
