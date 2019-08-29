@@ -64,7 +64,6 @@ class Wam_Services : public rclcpp::Node {
 protected:
   rclcpp::Service<wam_srvs::srv::MoveToHome>::SharedPtr move_home_srv;
   rclcpp::Service<wam_srvs::srv::GravityCompensate>::SharedPtr gravity_comp_srv;
-  rclcpp::Service<wam_srvs::srv::Idle>::SharedPtr idle_srv;
   rclcpp::Service<wam_srvs::srv::HoldJointPosition>::SharedPtr hold_joint_pos_srv;
   rclcpp::Service<wam_srvs::srv::HoldCartPosition>::SharedPtr hold_cart_pos_srv;
   rclcpp::Service<wam_srvs::srv::HoldCartOrientation>::SharedPtr hold_cart_orientation_srv;
@@ -79,8 +78,7 @@ protected:
 
  public:
   explicit Wam_Services(const std::string &mv_home_name,
-                        const std::string &gravity_comp_name,
-                        const std::string &idle_name)
+                        const std::string &gravity_comp_name)
       : Node("wam_node") {
     jp_sub = this->create_subscription<sensor_msgs::msg::JointState>(
         "/joint_states", 100,
@@ -128,17 +126,6 @@ protected:
       } else {
         RCLCPP_INFO(this->get_logger(), "Gravity Compensation turned off");
         // do nothing
-        resp->response = true;
-      }
-    };
-    auto idleCB =
-        [this](const std::shared_ptr<rmw_request_id_t> request_header,
-               const std::shared_ptr<wam_srvs::srv::Idle::Request> req,
-               std::shared_ptr<wam_srvs::srv::Idle::Response> resp) -> void {
-      (void)request_header;
-      if (req->idle == true) {
-        RCLCPP_INFO(this->get_logger(), "Idling WAM");
-        jp_pub->publish(currentJointPos);
         resp->response = true;
       }
     };
@@ -210,7 +197,6 @@ protected:
         create_service<wam_srvs::srv::MoveToHome>(mv_home_name, moveHomeCB);
     gravity_comp_srv = create_service<wam_srvs::srv::GravityCompensate>(
         gravity_comp_name, gravityCompCB);
-    idle_srv = create_service<wam_srvs::srv::Idle>(idle_name, idleCB);
     hold_cart_pos_srv = create_service<wam_srvs::srv::HoldCartPosition>(
         "/wam/holdCartPosition", holdCP);
     hold_joint_pos_srv = create_service<wam_srvs::srv::HoldJointPosition>(
@@ -234,7 +220,7 @@ void Wam_Services<DOF>::subscribe_jp(
 template <size_t DOF>
 int wam_main() {
   auto node_srv = std::make_shared<Wam_Services<DOF>>(
-      "/wam/moveHome", "/wam/gravityCompensate", "/wam/idle");
+      "/wam/moveHome", "/wam/gravityCompensate");
   while (rclcpp::ok()) {
     rclcpp::spin_some(node_srv);
   }
@@ -249,15 +235,15 @@ int main(int argc, char **argv) {
     gimbal = false;
      if (atoi(argv[1]) == 4) {
        std::cout << "Starting WAM Node with 4DOF Link" << std::endl;
-       return wam_main<4>(argc, argv);
+       return wam_main<4>();
      } else {
        std::cout << "Starting WAM Node with 7DOF Link" << std::endl;
-       wam_main<7>(argc, argv);
+       wam_main<7>();
      }
   } else {
     gimbal = true;
     std::cout << "Starting WAM Node with Gimbals" << std::endl;
-    return wam_main<7>(argc, argv);
+    return wam_main<7>();
   }
   return 0;
 }

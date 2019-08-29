@@ -21,6 +21,7 @@ find_package(catkin REQUIRED COMPONENTS
   moveit_setup_assistant
   moveit_simple_controller_manager
   rqt_moveit
+  trajectory_msgs
   tf
   tf_conversions
   eigen_conversions

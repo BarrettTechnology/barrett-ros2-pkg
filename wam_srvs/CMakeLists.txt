@@ -21,6 +21,7 @@ find_package(builtin_interfaces REQUIRED)
 find_package(rosidl_default_generators REQUIRED)
 find_package(geometry_msgs REQUIRED)
 find_package(sensor_msgs REQUIRED)
+find_package(trajectory_msgs REQUIRED)
 set(srv_files
   "srv/GravityCompensate.srv"
   "srv/MoveToHome.srv"
@@ -28,13 +29,15 @@ set(srv_files
   "srv/HoldJointPosition.srv"
   "srv/HoldCartPose.srv"
   "srv/HoldCartPosition.srv"
+  "srv/HoldCartOrientation.srv"
   "srv/CartOrientationMove.srv"
   "srv/JointMove.srv"
   "srv/CartPositionMove.srv"
   "srv/CartPoseMove.srv"
+  "srv/JointTrajectoryMove.srv"
 )
 rosidl_generate_interfaces(${PROJECT_NAME} ${srv_files}
-  DEPENDENCIES builtin_interfaces
+  DEPENDENCIES builtin_interfaces sensor_msgs geometry_msgs trajectory_msgs
 )
 
 

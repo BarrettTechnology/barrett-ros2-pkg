@@ -3,10 +3,10 @@
   <name>wam_moveit</name>
   <version>0.3.0</version>
   <description>
-     An automatically generated package with all the configuration and launch files for using the Shelled_4DOF with the MoveIt! Motion Planning Framework
+     An automatically generated package with all the configuration and launch files for using the wam4dof with the MoveIt! Motion Planning Framework
   </description>
-  <author email="support@barrett.com">barrett</author>
-  <maintainer email="support@barrett.com">barrett</maintainer>
+  <author email="support@barrett.com">support@barrett.com</author>
+  <maintainer email="support@barrett.com">support@barrett.com</maintainer>
 
   <license>BSD</license>
 
@@ -28,8 +28,8 @@
   <run_depend>xacro</run_depend>
   <!-- This package is referenced in the warehouse launch files, but does not build out of the box at the moment. Commented the dependency until this works. -->
   <!-- <run_depend>warehouse_ros_mongo</run_depend> -->
-  <build_depend>Shelled_4DOF</build_depend>
-  <run_depend>Shelled_4DOF</run_depend>
+  <build_depend>wam4dof</build_depend>
+  <run_depend>wam4dof</run_depend>
 
 
 </package>

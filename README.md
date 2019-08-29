@@ -62,34 +62,28 @@ Source the `ros1_bridge` before running any of the launch files, or add it to `b
 source ~/ros1-bridge-ws/install/local_setup.bash
 ```
 ### Running the simulation
-**Note: The simulation requires a new terminal with ROS1 sourced first, and then ROS2. This is a requirement to run the ROS1 bridge.**
-
-Source ROS1 and build all the packages by sourcing the `source_ros1.sh`:
-```sh
-source source_ros1.sh
-```
+**Note: The simulation requires a new terminal with ROS2 sourced first, and then ROS1. This is a requirement to run the ROS1 bridge.**
 Source ROS2 and all the packages by running the source script:
 ```sh
 source source.sh
 ```
-Launch the simulation: `ros2 launch wam_sim wam_4DOF_sim.launch.py`
-
-Source the ros1 package and run the `wam_pose` launch file for ros1 in another terminal 
+Source ROS1 and build all the packages by sourcing the `source_ros1.sh`:
 ```sh
 source source_ros1.sh
-roslaunch wam_pose wam_pose
 ```
-This launches the ros1 packages, and uses the ros1 bridge with moveit! to compute forward kinematics and get the end effector pose.
+Launch the simulation: `ros2 launch wam_sim wam_4DOF_sim.launch.py`
+**Note: The simulation will not work with the WAM Arm attached. If you wish to run the simulation in conjunction with `wam_node`, run the empty simulation:**
+```sh
+source source_ros1.sh
+source source.sh
+ros2 launch wam_sim wam_empty_4DOF_sim.launch.py
+```
 ### Running WAM Node
-Run the `wam_node` executable:
+Run the `wam_node` executable **with the WAM Arm connected**:
 ```sh
 ros2 run wam_node wam_node
 ```
-**Note: Running the simulation launch files described in the section above will cause conflicts with WAM Node. If you wish to run the simulation alongside WAM Node, run the empty simulation**
 
-```sh
-ros2 launch wam_sim wam_empty_4DOF_sim.launch.py
-```
 ## Contributing
 
 Please see [CONTRIBUTING.md](CONTRIBUTING.md)

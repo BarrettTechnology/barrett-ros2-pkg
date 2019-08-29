@@ -7,6 +7,7 @@ find_package(catkin REQUIRED COMPONENTS
   sensor_msgs
   geometry_msgs
   message_generation
+  trajectory_msgs
 )
 
 add_service_files(
@@ -20,6 +21,7 @@ add_service_files(
   HoldCartOrientation.srv
   CartOrientationMove.srv
   CartPoseMove.srv
+  JointTrajectoryMove.srv
   CartPositionMove.srv
   JointMove.srv
 )
@@ -27,6 +29,7 @@ generate_messages(
   DEPENDENCIES
   sensor_msgs
   geometry_msgs
+  trajectory_msgs
 )
 
 catkin_package(

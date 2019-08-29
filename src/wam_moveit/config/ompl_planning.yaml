@@ -146,5 +146,3 @@ wam:
     - LazyPRMstar
     - SPARS
     - SPARStwo
-  projection_evaluator: joints(J1,J2)
-  longest_valid_segment_fraction: 0.005

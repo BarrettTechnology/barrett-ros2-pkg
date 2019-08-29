@@ -14,7 +14,6 @@
 #include "wam_srvs/srv/hold_cart_orientation.hpp"
 #include "wam_srvs/srv/hold_cart_position.hpp"
 #include "wam_srvs/srv/hold_cart_pose.hpp"
-
 #include <barrett/products/product_manager.h>
 #include <barrett/standard_main_function.h>
 #include <barrett/systems.h>

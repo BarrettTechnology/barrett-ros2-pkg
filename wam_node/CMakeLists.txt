@@ -53,7 +53,6 @@ ament_target_dependencies(wam_node_sim
   "geometry_msgs"
   "trajectory_msgs"
   "wam_srvs"
-  "Barrett"
   "std_srvs"
 )
 target_link_libraries(wam_node ${BARRETT_LIBRARIES})

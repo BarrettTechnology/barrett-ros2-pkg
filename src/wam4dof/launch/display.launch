@@ -6,7 +6,7 @@
     default="False" />
   <param
     name="robot_description"
-    textfile="$(find Shelled_4DOF)/robots/Shelled_4DOF.urdf" />
+    textfile="$(find wam4dof)/urdf/wam4dof.urdf" />
   <param
     name="use_gui"
     value="$(arg gui)" />
@@ -22,5 +22,5 @@
     name="rviz"
     pkg="rviz"
     type="rviz"
-    args="-d $(find Shelled_4DOF)/urdf.rviz" />
+    args="-d $(find wam4dof)/urdf.rviz" />
 </launch>

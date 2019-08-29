@@ -1,4 +1,4 @@
 <launch>
   <node pkg="wam_moveit_node" type="wam_moveit_node" name="wam_moveit_node" output="screen"/>
-  <include file="$(find wam_moveit)/launch/wam_test.launch"/>
+  <include file="$(find wam_moveit)/launch/wam_moveit.launch"/>
 </launch>
