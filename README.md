@@ -63,6 +63,7 @@ source ~/ros1-bridge-ws/install/local_setup.bash
 ```
 ### Running the simulation
 **Note: The simulation requires a new terminal with ROS2 sourced first, and then ROS1. This is a requirement to run the ROS1 bridge.**
+
 Source ROS2 and all the packages by running the source script:
 ```sh
 source source.sh
@@ -72,6 +73,7 @@ Source ROS1 and build all the packages by sourcing the `source_ros1.sh`:
 source source_ros1.sh
 ```
 Launch the simulation: `ros2 launch wam_sim wam_4DOF_sim.launch.py`
+
 **Note: The simulation will not work with the WAM Arm attached. If you wish to run the simulation in conjunction with `wam_node`, run the empty simulation:**
 ```sh
 source source_ros1.sh
