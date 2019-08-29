@@ -48,10 +48,10 @@ Clone the repo to your home directory:
 cd ~
 git clone https://git.barrett.com/software/barrett-ros2-pkg.git
 ```
-Build the `barrett-ros2-pkg` and the `ros1_bridge ` packages.
+Build the `barrett-ros2-pkg` and the `ros1_bridge ` packages:
 ```sh
 cd ~/barrett-ros2-pkg/
-source source_ros1.sh
+source source_ros1.sh && source source_ros1.sh
 ./build.sh
 source source.sh
 cd ~/ros1-bridge-ws
@@ -81,8 +81,10 @@ source source.sh
 ros2 launch wam_sim wam_empty_4DOF_sim.launch.py
 ```
 ### Running WAM Node
-Run the `wam_node` executable **with the WAM Arm connected**:
+Source ROS1 and ROS2 and run the `wam_node` executable **with the WAM Arm connected**:
 ```sh
+source source_ros1.sh
+source source.sh
 ros2 run wam_node wam_node
 ```
 
