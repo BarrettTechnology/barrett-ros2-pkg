@@ -1,2 +1,5 @@
-src/Shelled_4DOF/CMakeCache.txt
-src/Shelled_4DOF/CMakeFiles/
+src/wam4dof/export.log
+build/
+devel/
+install/
+.catkin_workspace
