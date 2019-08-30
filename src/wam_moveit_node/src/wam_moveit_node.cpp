@@ -457,7 +457,7 @@ int main(int argc, char** argv) {
   ros::init(argc, argv, "wam_node_sim");
   if (argc == 2) {
     if (atoi(argv[1]) == 4) {
-      ROS_INFO("Starting node with 7DOF Link");
+      ROS_INFO("Starting node with 4DOF Link");
       return wam_main<4>();
     } else if (atoi(argv[1]) == 7) {
       ROS_INFO("Starting node with 7DOF Link");

@@ -26,7 +26,7 @@
         rpy="0 0 0" />
       <geometry>
         <mesh
-          filename="package://wam_sim/launch/meshes/base_link.STL" />
+          filename="package://wam_sim/launch/wam4dof/meshes/base_link.STL" />
       </geometry>
       <material
         name="">
@@ -40,7 +40,7 @@
         rpy="0 0 0" />
       <geometry>
         <mesh
-          filename="package://wam_sim/launch/meshes/base_link.STL" />
+          filename="package://wam_sim/launch/wam4dof/meshes/base_link.STL" />
       </geometry>
     </collision>
   </link>
@@ -66,7 +66,7 @@
         rpy="0 0 0" />
       <geometry>
         <mesh
-          filename="package://wam_sim/launch/meshes/FirstLink.STL" />
+          filename="package://wam_sim/launch/wam4dof/meshes/FirstLink.STL" />
       </geometry>
       <material
         name="">
@@ -80,7 +80,7 @@
         rpy="0 0 0" />
       <geometry>
         <mesh
-          filename="package://wam_sim/launch/meshes/FirstLink.STL" />
+          filename="package://wam_sim/launch/wam4dof/meshes/FirstLink.STL" />
       </geometry>
     </collision>
   </link>
@@ -124,7 +124,7 @@
         rpy="0 0 0" />
       <geometry>
         <mesh
-          filename="package://wam_sim/launch/meshes/SecondLink.STL" />
+          filename="package://wam_sim/launch/wam4dof/meshes/SecondLink.STL" />
       </geometry>
       <material
         name="">
@@ -138,7 +138,7 @@
         rpy="0 0 0" />
       <geometry>
         <mesh
-          filename="package://wam_sim/launch/meshes/SecondLink.STL" />
+          filename="package://wam_sim/launch/wam4dof/meshes/SecondLink.STL" />
       </geometry>
     </collision>
   </link>
@@ -182,7 +182,7 @@
         rpy="0 0 0" />
       <geometry>
         <mesh
-          filename="package://wam_sim/launch/meshes/ThirdLink.STL" />
+          filename="package://wam_sim/launch/wam4dof/meshes/ThirdLink.STL" />
       </geometry>
       <material
         name="">
@@ -196,7 +196,7 @@
         rpy="0 0 0" />
       <geometry>
         <mesh
-          filename="package://wam_sim/launch/meshes/ThirdLink.STL" />
+          filename="package://wam_sim/launch/wam4dof/meshes/ThirdLink.STL" />
       </geometry>
     </collision>
   </link>
@@ -240,7 +240,7 @@
         rpy="0 0 0" />
       <geometry>
         <mesh
-          filename="package://wam_sim/launch/meshes/FourthLink.STL" />
+          filename="package://wam_sim/launch/wam4dof/meshes/FourthLink.STL" />
       </geometry>
       <material
         name="">
@@ -254,7 +254,7 @@
         rpy="0 0 0" />
       <geometry>
         <mesh
-          filename="package://wam_sim/launch/meshes/FourthLink.STL" />
+          filename="package://wam_sim/launch/wam4dof/meshes/FourthLink.STL" />
       </geometry>
     </collision>
   </link>
