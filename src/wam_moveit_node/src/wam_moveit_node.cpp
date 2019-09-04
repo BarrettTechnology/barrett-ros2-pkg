@@ -28,7 +28,7 @@
 #include "std_srvs/Empty.h" //for Random Pose Move service
 
 double goal_tolerance = 0.01; //defines goal tolerance for moveit control
-double max_velocity_scaling_factor = 1;  //Set a scaling factor for optionally reducing the maximum joint velocity in moveit
+double max_velocity_scaling_factor = 0.1;  //Set a scaling factor for optionally reducing the maximum joint velocity in moveit
 const char zeroCalConfig4[] = "/etc/barrett/calibration_data/wam4/zerocal.conf";
 const char zeroCalConfig7w[] = "/etc/barrett/calibration_data/wam7w/zerocal.conf";
 
@@ -49,7 +49,7 @@ class Wam_Node {
   bool pose_move_cb(wam_srvs::CartPoseMove::Request& req, wam_srvs::CartPoseMove::Response& res);
   bool rand_move_cb(std_srvs::Empty::Request& req, std_srvs::Empty::Response& res);
   bool idle_cb(wam_srvs::Idle::Request& req, wam_srvs::Idle::Response& res);
-  bool joint_tracj_cb(wam_srvs::JointTrajectoryMove::Request& req, wam_srvs::JointTrajectoryMove::Response& res);
+  bool joint_traj_cb(wam_srvs::JointTrajectoryMove::Request& req, wam_srvs::JointTrajectoryMove::Response& res);
   bool hold_cart_position_cb(wam_srvs::HoldCartPosition::Request& req, wam_srvs::HoldCartPosition::Response& res);
   bool hold_cart_pose_cb(wam_srvs::HoldCartPose::Request& req, wam_srvs::HoldCartPose::Response& res);
   bool hold_joint_position_cb(wam_srvs::HoldJointPosition::Request& req, wam_srvs::HoldJointPosition::Response& res);
@@ -196,20 +196,20 @@ bool Wam_Node<DOF>::pose_move_cb(wam_srvs::CartPoseMove::Request& req,
 }
 
 template <size_t DOF>
-bool Wam_Node<DOF>::joint_tracj_cb(wam_srvs::JointTrajectoryMove::Request& req, wam_srvs::JointTrajectoryMove::Response& res) {
+bool Wam_Node<DOF>::joint_traj_cb(wam_srvs::JointTrajectoryMove::Request& req, wam_srvs::JointTrajectoryMove::Response& res) {
   ros::AsyncSpinner spinner(2);
   spinner.start();
-  for (int i = 0; i < req.joint_tracjectory.points.size(); i++) {
+  for (int i = 0; i < req.joint_trajectory.points.size(); i++) {
   wam_interface.setStartStateToCurrentState();
-  wam_interface.setJointValueTarget(req.joint_tracjectory.points[i].positions);
+  wam_interface.setJointValueTarget(req.joint_trajectory.points[i].positions);
   moveit::planning_interface::MoveGroupInterface::Plan wam_plan;
   bool success = (wam_interface.plan(wam_plan) == moveit::planning_interface::MoveItErrorCode::SUCCESS);
   if (success) {
-    ROS_INFO_STREAM("Moving WAM to Joint Position: \n" << req.joint_tracjectory.points[i]);
+    ROS_INFO_STREAM("Moving WAM to Joint Position: \n" << req.joint_trajectory.points[i]);
     wam_interface.asyncExecute(wam_plan);  //execute plan in a non blocking manner. Allows for stopping trajectory
     res.response = true;
   } else {
-    ROS_INFO_STREAM("Could not move WAM to Joint Position: \n" << req.joint_tracjectory.points[i]);
+    ROS_INFO_STREAM("Could not move WAM to Joint Position: \n" << req.joint_trajectory.points[i]);
     ROS_ERROR("Aborting Trajectory");
     res.response = false;
     spinner.stop();
@@ -435,7 +435,7 @@ int wam_main() {
   ros::ServiceServer cart_ortn_move_srv = n.advertiseService("/wam/moveToCartOrientation", &Wam_Node<DOF>::cart_ortn_move_cb, &wam_node);
   ros::ServiceServer cart_position_move_srv = n.advertiseService("/wam/moveToCartPosition", &Wam_Node<DOF>::cart_pos_move_cb, &wam_node);
   ros::ServiceServer pose_move_srv = n.advertiseService("/wam/moveToCartPose", &Wam_Node<DOF>::pose_move_cb, &wam_node);
-  ros::ServiceServer joint_traj_srv = n.advertiseService("/wam/moveToJointTrajectory", &Wam_Node<DOF>::joint_tracj_cb, &wam_node);
+  ros::ServiceServer joint_traj_srv = n.advertiseService("/wam/moveToJointTrajectory", &Wam_Node<DOF>::joint_traj_cb, &wam_node);
   ros::ServiceServer home_srv = n.advertiseService("/wam/moveHome", &Wam_Node<DOF>::move_home_cb, &wam_node); 
   ros::ServiceServer idle_srv = n.advertiseService("/wam/Idle", &Wam_Node<DOF>::idle_cb, &wam_node);  
   ros::ServiceServer hold_cart_position_srv = n.advertiseService("/wam/holdCartPosition", &Wam_Node<DOF>::hold_cart_position_cb, &wam_node);  
