@@ -1,5 +1,5 @@
 <launch>
-
+  <remap from="move_group/fake_controller_joint_states" to="joint_states"/>
   <!-- specify the planning pipeline -->
   <arg name="pipeline" default="ompl" />
 
