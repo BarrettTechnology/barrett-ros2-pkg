@@ -22,6 +22,17 @@ find_package(rosidl_default_generators REQUIRED)
 find_package(geometry_msgs REQUIRED)
 find_package(sensor_msgs REQUIRED)
 find_package(trajectory_msgs REQUIRED)
+find_package(std_msgs REQUIRED)
+set(msg_files
+  "msg/RTJointPositions.msg"
+  "msg/RTCartPose.msg"
+  "msg/RTCartOrientation.msg"
+  "msg/RTCartPosition.msg"
+  "msg/RTAngularVelocity.msg"
+  "msg/RTLinearVelocity.msg"
+  "msg/RTPoseVelocity.msg"
+  "msg/RTJointVelocities.msg"
+)
 set(srv_files
   "srv/GravityCompensate.srv"
   "srv/MoveToHome.srv"
@@ -36,10 +47,11 @@ set(srv_files
   "srv/CartPoseMove.srv"
   "srv/JointTrajectoryMove.srv"
 )
-rosidl_generate_interfaces(${PROJECT_NAME} ${srv_files}
-  DEPENDENCIES builtin_interfaces sensor_msgs geometry_msgs trajectory_msgs
+rosidl_generate_interfaces(${PROJECT_NAME} 
+  ${msg_files}
+  ${srv_files}
+  DEPENDENCIES builtin_interfaces std_msgs sensor_msgs geometry_msgs trajectory_msgs
 )
-
 
 if(BUILD_TESTING)
   find_package(ament_cmake_gtest REQUIRED)

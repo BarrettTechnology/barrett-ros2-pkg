@@ -7,6 +7,7 @@
 #include "sensor_msgs/msg/joint_state.hpp"
 #include "trajectory_msgs/msg/joint_trajectory.hpp"
 #include "trajectory_msgs/msg/joint_trajectory_point.hpp"
+//WAM srvs
 #include "wam_srvs/srv/gravity_compensate.hpp"
 #include "wam_srvs/srv/idle.hpp"
 #include "wam_srvs/srv/move_to_home.hpp"
@@ -19,13 +20,39 @@
 #include "wam_srvs/srv/joint_trajectory_move.hpp"
 #include "wam_srvs/srv/cart_pose_move.hpp"
 #include "wam_srvs/srv/cart_orientation_move.hpp"
+//WAM msgs
+#include "wam_srvs/msg/rt_joint_positions.hpp"
+#include "wam_srvs/msg/rt_joint_velocities.hpp"
+#include "wam_srvs/msg/rt_cart_position.hpp"
+#include "wam_srvs/msg/rt_cart_orientation.hpp"
+#include "wam_srvs/msg/rt_cart_pose.hpp"
+#include "wam_srvs/msg/rt_angular_velocity.hpp"
+#include "wam_srvs/msg/rt_linear_velocity.hpp"
+#include "wam_srvs/msg/rt_pose_velocity.hpp"
+
 #include <barrett/products/product_manager.h>
 #include <barrett/standard_main_function.h>
 #include <barrett/systems.h>
+#include <barrett/units.h>
 #include <barrett/systems/wam.h>
+#include <barrett/detail/stl_utils.h>
+#include "tf2/LinearMath/Matrix3x3.h"
 #include <chrono>
+#include "CustomSystems.h"
 using namespace std::chrono_literals;
 using namespace barrett;
+static const int PUBLISH_FREQ = 500;
+rclcpp::Time rt_msg_timeout(0.3,0);  //Timeout for RT messages: 0.3 seconds, 0 nanoseconds
+static const double SPEED = 0.03; // Default Cartesian Velocity
+//Simple Function for converting Quaternion to RPY
+math::Vector<3>::type toRPY(Eigen::Quaterniond inquat)
+{
+  math::Vector<3>::type newRPY;
+  tf2::Quaternion q(inquat.x(), inquat.y(), inquat.z(), inquat.w());
+  tf2::Matrix3x3(q).getRPY(newRPY[0], newRPY[1], newRPY[2]);
+  return newRPY;
+}
+
 
 template <size_t DOF>
 class Wam_Services : public rclcpp::Node {
@@ -273,7 +300,7 @@ public:
 };
 
 template <size_t DOF>
-class Wam_Publisher : public rclcpp::Node {
+class Wam_Publishers : public rclcpp::Node {
   BARRETT_UNITS_TEMPLATE_TYPEDEFS(DOF);
 
 protected:
@@ -293,8 +320,8 @@ protected:
   void publish_pose();
 
 public:
-  explicit Wam_Publisher(systems::Wam<DOF> &wam_)
-      : Node("wam_publisher"), wam(wam_) {
+  explicit Wam_Publishers(systems::Wam<DOF> &wam_)
+      : Node("Wam_Publishers"), wam(wam_) {
     jp_pub = this->create_publisher<sensor_msgs::msg::JointState>(
         "/joint_states", 100);
     pose_pub = this->create_publisher<geometry_msgs::msg::Pose>("/wam/ToolPose", 100);
@@ -303,14 +330,14 @@ public:
       jp.name.at(i) = "q" + std::to_string(i+1);
     }
     timer_jp = this->create_wall_timer(
-        2ms, std::bind(&Wam_Publisher::publish_jp, this));
+        2ms, std::bind(&Wam_Publishers::publish_jp, this));
     timer_pose = this->create_wall_timer(
-        2ms, std::bind(&Wam_Publisher::publish_pose, this));
+        2ms, std::bind(&Wam_Publishers::publish_pose, this));
   }
 };
 
 template<size_t DOF>
-void Wam_Publisher<DOF>::publish_jp() {
+void Wam_Publishers<DOF>::publish_jp() {
   js = wam.getJointPositions();
   jp.position.resize(DOF);
   jp.velocity.resize(DOF);
@@ -323,7 +350,7 @@ void Wam_Publisher<DOF>::publish_jp() {
 }
 
 template<size_t DOF>
-void Wam_Publisher<DOF>::publish_pose() {
+void Wam_Publishers<DOF>::publish_pose() {
   wam_tool_pose = wam.getToolPose();
   pose.position.x = wam_tool_pose.get<0>()(0);
   pose.position.y = wam_tool_pose.get<0>()(1);
@@ -335,22 +362,445 @@ void Wam_Publisher<DOF>::publish_pose() {
   pose_pub->publish(pose);
 }
 
-template<size_t DOF>
+template <size_t DOF>
+class Wam_Subscribers : public rclcpp::Node {
+  BARRETT_UNITS_TEMPLATE_TYPEDEFS(DOF);
+ 
+ protected:
+  rclcpp::Subscription<wam_srvs::msg::RTJointPositions>::SharedPtr
+      rt_joint_positions_sub;
+  rclcpp::Subscription<wam_srvs::msg::RTPoseVelocity>::SharedPtr
+      rt_pose_velocity_sub;
+  rclcpp::Subscription<wam_srvs::msg::RTAngularVelocity>::SharedPtr
+      rt_angular_velocity_sub;
+  rclcpp::Subscription<wam_srvs::msg::RTLinearVelocity>::SharedPtr
+      rt_linear_velocity_sub;
+  rclcpp::Subscription<wam_srvs::msg::RTCartPosition>::SharedPtr
+      rt_cart_position_sub;
+  rclcpp::Subscription<wam_srvs::msg::RTCartPose>::SharedPtr rt_cart_pose_sub;
+  rclcpp::Subscription<wam_srvs::msg::RTCartOrientation>::SharedPtr
+      rt_cart_orientation_sub;
+  rclcpp::Subscription<wam_srvs::msg::RTJointVelocities>::SharedPtr
+      rt_joint_velocity_sub;
+  systems::Wam<DOF> &wam;
+  ProductManager& pm;
+  //RT Status indicators
+  bool rt_joint_position_status; 
+  bool rt_pose_velocity_status; 
+  bool rt_linear_velocity_status;
+  bool rt_angular_velocity_status;
+  bool rt_pose_cmd_status; 
+  bool rt_cart_position_cmd_status; 
+  bool rt_cart_orientation_cmd_status; 
+  bool rt_joint_velocity_status; 
+  bool new_rt_cmd; //Indicator for new command
+  double linear_velocity_mag, angular_velocity_mag;
+  //Message Times
+  rclcpp::Time rt_joint_position_msg_time; 
+  rclcpp::Time rt_pose_velocity_msg_time; 
+  rclcpp::Time rt_linear_velocity_msg_time;
+  rclcpp::Time rt_angular_velocity_msg_time;
+  rclcpp::Time rt_pose_cmd_msg_time; 
+  rclcpp::Time rt_cart_position_cmd_msg_time; 
+  rclcpp::Time rt_cart_orientation_cmd_msg_time; 
+  rclcpp::Time rt_joint_velocity_msg_time;
+  //Wam Commands 
+  jp_type jp_cmd, jp_rl_cmd;
+  cp_type rt_linear_velocity_cmd, rt_cartesian_position_cmd, rt_cartesian_position_rl;
+  jv_type rt_jv_cmd;
+  math::Vector<3>::type rt_angular_velocity_cmd;
+  Eigen::Quaterniond rt_cartesian_orientation_cmd, rt_cartesian_orientation_rl;
+  //Libbarrett Systems
+  Multiplier<double, cp_type, cp_type> mult_linear;
+  Multiplier<double, math::Vector<3>::type, math::Vector<3>::type> mult_angular;
+  systems::TupleGrouper<cp_type, Eigen::Quaterniond> rt_pose_cmd;
+  systems::ExposedOutput<jp_type> jp_track;
+  systems::RateLimiter<jp_type> jp_rl;
+  systems::RateLimiter<cp_type> cp_rl;
+  //systems::RateLimiter<Eigen::Quaterniond> co_rl;
+  systems::Ramp ramp, ramp1;
+  systems::Summer<cp_type> cart_position_sum;
+  systems::Summer<math::Vector<3>::type> cart_orientation_sum;
+  systems::ExposedOutput<pose_type> pose_track; //system for RT Cartesian Pose command
+  systems::ExposedOutput<cp_type> cp_track, curr_cp; //system for RT Cartesian Position command
+  systems::ExposedOutput<math::Vector<3>::type> co_track, curr_co; //system for RT Cartesian Orientation command
+  systems::ExposedOutput<Eigen::Quaterniond> curr_co_quat, co_track_quat;
+  systems::ExposedOutput<jv_type> jv_track; //system for RT Joint Velocity command
+  systems::ExposedOutput<cv_type> linear_vel_track; //system for RT Linear Velocity command
+  systems::ExposedOutput<math::Vector<3>::type> angular_vel_track; //system for RT Angular Velocity Command
+  ToQuaternion to_quat;
+  //subscription callbacks
+  void rt_joint_position_cb(const wam_srvs::msg::RTJointPositions::SharedPtr msg);
+  void rt_pose_velocity_cb(const wam_srvs::msg::RTPoseVelocity::SharedPtr msg);
+  void rt_angular_velocity_cb(const wam_srvs::msg::RTAngularVelocity::SharedPtr msg);
+  void rt_linear_velocity_cb(const wam_srvs::msg::RTLinearVelocity::SharedPtr msg);
+  void rt_cart_position_cb(const wam_srvs::msg::RTCartPosition::SharedPtr msg);
+  void rt_cart_pose_cb(const wam_srvs::msg::RTCartPose::SharedPtr msg);
+  void rt_cart_orientation_cb(const wam_srvs::msg::RTCartOrientation::SharedPtr msg);
+  void rt_joint_velocity_cb(const wam_srvs::msg::RTJointVelocities::SharedPtr msg);
+
+ public:
+  void UpdateRT();
+  explicit Wam_Subscribers(systems::Wam<DOF>& wam_, ProductManager& pm_)
+      : Node("wam_subscribers"), wam(wam_), pm(pm_), ramp(NULL, SPEED), ramp1(NULL, SPEED) {
+    linear_velocity_mag = SPEED;
+    angular_velocity_mag = SPEED;
+    pm.getExecutionManager()->startManaging(ramp); //starting ramp manager
+    pm.getExecutionManager()->startManaging(ramp1); //starting ramp manager
+    rt_joint_position_status = false;
+    rt_pose_velocity_status = false;
+    rt_linear_velocity_status = false;
+    rt_angular_velocity_status = false;
+    rt_pose_cmd_status = false;
+    rt_cart_position_cmd_status = false;
+    rt_cart_orientation_cmd_status = false;
+    rt_joint_velocity_status = false;
+    new_rt_cmd = false;
+    rt_joint_positions_sub = this->create_subscription<wam_srvs::msg::RTJointPositions>(
+        "/wam/RTJointPositionCMD", 100,
+        std::bind(&Wam_Subscribers::rt_joint_position_cb, this, std::placeholders::_1));
+    rt_pose_velocity_sub = this->create_subscription<wam_srvs::msg::RTPoseVelocity>(
+        "/wam/RTPoseVelocityCMD", 100,
+        std::bind(&Wam_Subscribers::rt_pose_velocity_cb, this, std::placeholders::_1));
+    rt_angular_velocity_sub = this->create_subscription<wam_srvs::msg::RTAngularVelocity>(
+        "/wam/RTAngularVelocityCMD", 100,
+        std::bind(&Wam_Subscribers::rt_angular_velocity_cb, this, std::placeholders::_1));
+    rt_linear_velocity_sub = this->create_subscription<wam_srvs::msg::RTLinearVelocity>(
+        "/wam/RTLinearVelocityCMD", 100,
+        std::bind(&Wam_Subscribers::rt_linear_velocity_cb, this, std::placeholders::_1));
+    rt_cart_position_sub = this->create_subscription<wam_srvs::msg::RTCartPosition>(
+        "/wam/RTCartPositionCMD", 100,
+        std::bind(&Wam_Subscribers::rt_cart_position_cb, this, std::placeholders::_1));
+    rt_cart_pose_sub = this->create_subscription<wam_srvs::msg::RTCartPose>(
+        "/wam/RTCartPoseCMD", 100,
+        std::bind(&Wam_Subscribers::rt_cart_pose_cb, this, std::placeholders::_1));
+    rt_cart_orientation_sub =
+        this->create_subscription<wam_srvs::msg::RTCartOrientation>(
+            "/wam/RTCartOrientationCMD", 100,
+            std::bind(&Wam_Subscribers::rt_cart_orientation_cb, this,
+                      std::placeholders::_1));
+    rt_joint_velocity_sub =
+        this->create_subscription<wam_srvs::msg::RTJointVelocities>(
+            "/wam/RTJointVelocityCMD", 100,
+            std::bind(&Wam_Subscribers::rt_joint_velocity_cb, this,
+                      std::placeholders::_1));
+  }
+};
+template <size_t DOF>
+void Wam_Subscribers<DOF>::rt_joint_position_cb(
+    const wam_srvs::msg::RTJointPositions::SharedPtr msg) {
+  if (msg->joint_states.size() != DOF || msg->rate_limits.size() != DOF) {
+    RCLCPP_ERROR(this->get_logger(), "Invalid Joint Position Command received. Please enter %d Joint Positions and Rate Limits", DOF);
+    return;
+  }
+  if (rt_joint_position_status) {
+    for (int i = 0; i < (int)DOF; i++) {
+      jp_cmd[i] = msg->joint_states[i];
+      jp_rl_cmd[i] = msg->rate_limits[i];
+    }
+    new_rt_cmd = true;
+  }
+  rt_joint_position_msg_time = msg->header.stamp;
+}
+
+template <size_t DOF>
+void Wam_Subscribers<DOF>::rt_pose_velocity_cb(
+    const wam_srvs::msg::RTPoseVelocity::SharedPtr msg) {
+  if (rt_pose_velocity_status) {
+    for (int i = 0; i < 3; i++) {
+      rt_linear_velocity_cmd[i] = msg->linear_velocity_direction[i];
+      rt_angular_velocity_cmd[i] = msg->angular_velocity_direction[i];
+    }
+    new_rt_cmd = true;
+    if (msg->linear_velocity_magnitude != 0) {
+      linear_velocity_mag = msg->linear_velocity_magnitude;
+    }
+    if (msg->angular_velocity_magnitude != 0) {
+      angular_velocity_mag = msg->angular_velocity_magnitude;
+    }
+  }
+  rt_pose_velocity_msg_time = msg->header.stamp;
+}
+
+template <size_t DOF>
+void Wam_Subscribers<DOF>::rt_angular_velocity_cb(
+    const wam_srvs::msg::RTAngularVelocity::SharedPtr msg) {
+  if (rt_angular_velocity_status) {
+    for (int i = 0; i < 3; i++) {
+      rt_angular_velocity_cmd[i] = msg->direction[i];
+    }
+    new_rt_cmd = true;
+    if (msg->magnitude != 0) {
+      angular_velocity_mag = msg->magnitude;
+    }
+  }
+  rt_angular_velocity_msg_time = msg->header.stamp;
+}
+
+template <size_t DOF>
+void Wam_Subscribers<DOF>::rt_linear_velocity_cb(
+    const wam_srvs::msg::RTLinearVelocity::SharedPtr msg) {
+  if (rt_linear_velocity_status) {
+    for (int i = 0; i < 3; i++) {
+      rt_linear_velocity_cmd[i] = msg->direction[i];
+    }
+    new_rt_cmd = true;
+    if (msg->magnitude != 0) {
+      linear_velocity_mag = msg->magnitude;
+    }
+  }
+  rt_linear_velocity_msg_time = msg->header.stamp;
+}
+
+template <size_t DOF>
+void Wam_Subscribers<DOF>::rt_cart_position_cb(
+    const wam_srvs::msg::RTCartPosition::SharedPtr msg) {
+  if (rt_cart_position_cmd_status) {
+    for (int i = 0; i < 3; i++) {
+      rt_cartesian_position_rl[i] = msg->rate_limits[i];
+    }
+    rt_cartesian_position_cmd << msg->point.x, msg->point.y, msg->point.z;
+    new_rt_cmd = true;
+  }
+  rt_cart_position_cmd_msg_time = msg->header.stamp;
+}
+
+template <size_t DOF>
+void Wam_Subscribers<DOF>::rt_cart_pose_cb(
+    const wam_srvs::msg::RTCartPose::SharedPtr msg) {
+  if (rt_pose_cmd_status) {
+    for (int i = 0; i < 3; i++) {
+      rt_cartesian_position_rl[i] = msg->position_rate_limits[i];
+    }
+    rt_cartesian_position_cmd << msg->point.x, msg->point.y, msg->point.z;
+    rt_cartesian_orientation_cmd.x() =  msg->orientation.x;
+    rt_cartesian_orientation_cmd.y() = msg->orientation.y;
+    rt_cartesian_orientation_cmd.z() = msg->orientation.z;
+    rt_cartesian_orientation_cmd.w() = msg->orientation.w;
+
+    rt_cartesian_orientation_rl.x() =  msg->orientation_rate_limits[0];
+    rt_cartesian_orientation_rl.y() = msg->orientation_rate_limits[1];
+    rt_cartesian_orientation_rl.z() = msg->orientation_rate_limits[2];
+    rt_cartesian_orientation_rl.w() = msg->orientation_rate_limits[3];
+    new_rt_cmd = true;
+  }
+  rt_pose_cmd_msg_time = msg->header.stamp;
+}
+
+template <size_t DOF>
+void Wam_Subscribers<DOF>::rt_cart_orientation_cb(
+    const wam_srvs::msg::RTCartOrientation::SharedPtr msg) {
+  if (rt_cart_orientation_cmd_status) {
+    rt_cartesian_orientation_rl.x() =  msg->rate_limits[0];
+    rt_cartesian_orientation_rl.y() = msg->rate_limits[1];
+    rt_cartesian_orientation_rl.z() = msg->rate_limits[2];
+    rt_cartesian_orientation_rl.w() = msg->rate_limits[3];
+
+    rt_cartesian_orientation_cmd.x() =  msg->orientation.x;
+    rt_cartesian_orientation_cmd.y() = msg->orientation.y;
+    rt_cartesian_orientation_cmd.z() = msg->orientation.z;
+    rt_cartesian_orientation_cmd.w() = msg->orientation.w;
+    new_rt_cmd = true;
+  }
+  rt_cart_orientation_cmd_msg_time = msg->header.stamp;
+}
+
+template <size_t DOF>
+void Wam_Subscribers<DOF>::rt_joint_velocity_cb(
+    const wam_srvs::msg::RTJointVelocities::SharedPtr msg) {
+  if (msg->velocities.size() != DOF) {
+    RCLCPP_ERROR(this->get_logger(), "Invalid Joint Velocity command. Please enter %d velocities", DOF);
+    return;
+  }
+  if (rt_joint_velocity_status) {
+    new_rt_cmd = true;
+    for (int i = 0; i < (int)DOF; i++) {
+      rt_jv_cmd[i] = msg->velocities[i];
+    }
+    new_rt_cmd = true;
+  }
+  rt_joint_velocity_msg_time = msg->header.stamp;
+}
+
+template <size_t DOF>
+void Wam_Subscribers<DOF>::UpdateRT() {
+  if (rclcpp::Time(rt_joint_position_msg_time.nanoseconds() + rt_msg_timeout.nanoseconds())  > rclcpp::Clock().now()) {
+    if (!rt_joint_position_status) {
+      jp_track.setValue(wam.getJointPositions());
+      jp_rl.setLimit(jp_rl_cmd);
+      systems::forceConnect(jp_track.output, jp_rl.input);
+      wam.trackReferenceSignal(jp_rl.output);
+    } else if (new_rt_cmd) {
+      jp_track.setValue(jp_cmd);
+      jp_rl.setLimit(jp_rl_cmd);
+    }
+    rt_joint_position_status = true;
+    new_rt_cmd = false;
+  } else if (rclcpp::Time(rt_pose_velocity_msg_time.nanoseconds() + rt_msg_timeout.nanoseconds())  > rclcpp::Clock().now()) {
+    if (!rt_pose_velocity_status) {
+      cp_track.setValue(cp_type(0, 0, 0));
+      co_track.setValue(math::Vector<3>::type(0, 0, 0));
+      curr_cp.setValue(wam.getToolPosition());
+      curr_co.setValue(toRPY(wam.getToolOrientation()));
+      systems::forceConnect(ramp.output, mult_linear.input1);
+      systems::forceConnect(ramp1.output, mult_angular.input1);
+      systems::forceConnect(cp_track.output, mult_linear.input2);
+      systems::forceConnect(co_track.output, mult_angular.input2);
+      systems::forceConnect(mult_linear.output, cart_position_sum.getInput(0));
+      systems::forceConnect(curr_cp.output, cart_position_sum.getInput(1));
+      systems::forceConnect(mult_angular.output, cart_orientation_sum.getInput(0));
+      systems::forceConnect(curr_co.output, cart_orientation_sum.getInput(1));
+      systems::forceConnect(cart_position_sum.output, rt_pose_cmd.getInput<0>());
+      systems::forceConnect(cart_orientation_sum.output, to_quat.input);
+      systems::forceConnect(to_quat.output, rt_pose_cmd.getInput<1>());
+      ramp.setSlope(linear_velocity_mag);
+      ramp1.setSlope(angular_velocity_mag);
+      ramp.stop();
+      ramp1.stop();
+      ramp.setOutput(0.0);
+      ramp1.setOutput(0.0);
+      ramp.start();
+      ramp1.start();
+      wam.trackReferenceSignal(rt_pose_cmd.output);
+    } else if(new_rt_cmd) {
+      ramp.reset();
+      ramp1.reset();
+      ramp.setSlope(linear_velocity_mag);
+      ramp1.setSlope(angular_velocity_mag);
+      cp_track.setValue(rt_linear_velocity_cmd);
+      co_track.setValue(rt_angular_velocity_cmd);
+      curr_cp.setValue(wam.tpoTpController.referenceInput.getValue());
+      curr_co.setValue(toRPY(wam.tpoToController.referenceInput.getValue()));
+    }
+    rt_pose_velocity_status = true;
+    new_rt_cmd = false;
+  } else if (rclcpp::Time(rt_angular_velocity_msg_time.nanoseconds() + rt_msg_timeout.nanoseconds())  > rclcpp::Clock().now()) {
+    if (rt_angular_velocity_status) {
+      co_track.setValue(math::Vector<3>::type(0, 0, 0));
+      curr_co.setValue(toRPY(wam.getToolOrientation()));
+      curr_cp.setValue(wam.getToolPosition());
+      systems::forceConnect(ramp.output, mult_angular.input1);
+      systems::forceConnect(co_track.output, mult_angular.input2);
+      systems::forceConnect(mult_angular.output, cart_orientation_sum.getInput(0));
+      systems::forceConnect(curr_co.output, cart_orientation_sum.getInput(1));
+      systems::forceConnect(cart_orientation_sum.output, to_quat.input);
+      systems::forceConnect(curr_cp.output, rt_pose_cmd.getInput<0>());
+      systems::forceConnect(to_quat.output, rt_pose_cmd.getInput<1>());
+      ramp.setSlope(angular_velocity_mag);
+      ramp.stop();
+      ramp.setOutput(0.0);
+      ramp.start();
+      wam.trackReferenceSignal(rt_pose_cmd.output);
+    } else if(new_rt_cmd) {
+      ramp.reset();
+      ramp.setSlope(angular_velocity_mag);
+      co_track.setValue(rt_angular_velocity_cmd);
+      curr_co.setValue(toRPY(wam.tpoToController.referenceInput.getValue()));
+    }
+    rt_angular_velocity_status = true;
+    new_rt_cmd = false;
+  } else if (rclcpp::Time(rt_linear_velocity_msg_time.nanoseconds() + rt_msg_timeout.nanoseconds())  > rclcpp::Clock().now()) {
+    if (rt_linear_velocity_status) {
+      cp_track.setValue(cp_type(0, 0, 0));
+      curr_cp.setValue(wam.getToolPosition());
+      curr_co_quat.setValue(wam.getToolOrientation());
+      systems::forceConnect(ramp.output, mult_linear.input1);
+      systems::forceConnect(cp_track.output, mult_linear.input2);
+      systems::forceConnect(mult_linear.output, cart_position_sum.getInput(0));
+      systems::forceConnect(curr_cp.output, cart_position_sum.getInput(1));
+      systems::forceConnect(cart_position_sum.output, rt_pose_cmd.getInput<0>());;
+      systems::forceConnect(curr_co_quat.output, rt_pose_cmd.getInput<1>());
+      ramp.setSlope(linear_velocity_mag);
+      ramp.stop();
+      ramp.setOutput(0.0);
+      ramp.start();
+      wam.trackReferenceSignal(rt_pose_cmd.output);
+    } else if(new_rt_cmd) {
+      ramp.reset();
+      ramp.setSlope(linear_velocity_mag);
+      cp_track.setValue(rt_linear_velocity_cmd);
+      curr_cp.setValue(wam.tpoTpController.referenceInput.getValue());
+    }
+    rt_linear_velocity_status = true;
+    new_rt_cmd = false;
+  } else if (rclcpp::Time(rt_cart_position_cmd_msg_time.nanoseconds() + rt_msg_timeout.nanoseconds())  > rclcpp::Clock().now()) {
+    if (rt_cart_position_cmd_status) {
+      cp_track.setValue(wam.getToolPosition());
+      curr_co_quat.setValue(wam.getToolOrientation());
+      systems::forceConnect(cp_track.output, cp_rl.input);
+      systems::forceConnect(cp_rl.output, rt_pose_cmd.getInput<0>());
+      systems::forceConnect(curr_co_quat.output, rt_pose_cmd.getInput<1>());
+      wam.trackReferenceSignal(rt_pose_cmd.output);
+    } else if(new_rt_cmd) {
+      cp_track.setValue(rt_cartesian_position_cmd);
+      cp_rl.setLimit(rt_cartesian_position_rl);
+    }
+    rt_cart_position_cmd_status = true;
+    new_rt_cmd = false;
+  } else if (rclcpp::Time(rt_pose_cmd_msg_time.nanoseconds() + rt_msg_timeout.nanoseconds())  > rclcpp::Clock().now()) {
+    if (rt_pose_cmd_status) {
+      cp_track.setValue(wam.getToolPosition());
+      co_track_quat.setValue(wam.getToolOrientation());
+      systems::forceConnect(cp_track.output, cp_rl.input);
+      systems::forceConnect(cp_rl.output, rt_pose_cmd.getInput<0>());
+      systems::forceConnect(co_track_quat.output, rt_pose_cmd.getInput<1>()); //no connection to RL 
+      wam.trackReferenceSignal(rt_pose_cmd.output);
+    } else if(new_rt_cmd) {
+      cp_track.setValue(rt_cartesian_position_cmd);
+      co_track_quat.setValue(rt_cartesian_orientation_cmd);
+    }
+    rt_pose_cmd_status = true;
+    new_rt_cmd = false;
+  } else if (rclcpp::Time(rt_cart_orientation_cmd_msg_time.nanoseconds() + rt_msg_timeout.nanoseconds())  > rclcpp::Clock().now()) {
+    if (rt_cart_orientation_cmd_status) {
+      co_track_quat.setValue(wam.getToolOrientation());
+      curr_cp.setValue(wam.getToolPosition());
+      systems::forceConnect(curr_cp.output, rt_pose_cmd.getInput<0>());
+      systems::forceConnect(co_track_quat.output, rt_pose_cmd.getInput<1>()); //no connection to RL
+      wam.trackReferenceSignal(rt_pose_cmd.output);
+    } else if(new_rt_cmd) {
+      co_track_quat.setValue(rt_cartesian_orientation_cmd);
+    }
+    rt_cart_orientation_cmd_status = true;
+    new_rt_cmd = false;
+  } else if (rclcpp::Time(rt_joint_velocity_msg_time.nanoseconds() + rt_msg_timeout.nanoseconds())  > rclcpp::Clock().now()) {
+    if (rt_joint_velocity_status) {
+      jv_track.setValue(jv_type(0));
+      wam.trackReferenceSignal(jv_track.output);
+    } else if(new_rt_cmd) {
+      jv_track.setValue(rt_jv_cmd);
+    }
+    rt_joint_velocity_status = true;
+    new_rt_cmd = false;
+  } else if (rt_joint_position_status | rt_pose_velocity_status |
+             rt_linear_velocity_status | rt_angular_velocity_status |
+             rt_pose_cmd_status | rt_cart_position_cmd_status |
+             rt_cart_orientation_cmd_status | rt_joint_velocity_status) {
+    rt_joint_position_status = rt_pose_velocity_status = rt_linear_velocity_status = 
+    rt_angular_velocity_status = rt_pose_cmd_status = rt_cart_position_cmd_status = 
+    rt_cart_orientation_cmd_status = rt_joint_velocity_status = false;
+    wam.moveTo(wam.getJointPositions()); //holds if out of timeout
+  }
+}
+template <size_t DOF>
 int wam_main(int argc, char **argv, ProductManager &pm,
              systems::Wam<DOF> &wam) {
   BARRETT_UNITS_TEMPLATE_TYPEDEFS(DOF);
   rclcpp::init(argc, argv);
-  auto node_pub = std::make_shared<Wam_Publisher<DOF>>(wam);
+  auto node_pub = std::make_shared<Wam_Publishers<DOF>>(wam);
   auto node_srv = std::make_shared<Wam_Services<DOF>>(
       wam, "/wam/moveHome", "/wam/gravityCompensate", "/wam/idle");
-  //auto node_sub = std::make_shared<Wam_Subscriber<DOF>>(wam);
+  auto node_sub = std::make_shared<Wam_Subscribers<DOF>>(wam, pm);
+  rclcpp::Rate pub_rate(PUBLISH_FREQ);
   while (rclcpp::ok() &&
          pm.getSafetyModule()->getMode() == SafetyModule::ACTIVE) {
     rclcpp::spin_some(node_pub);
     rclcpp::spin_some(node_srv);
-  //  rclcpp::spin_some(node_sub);
+    rclcpp::spin_some(node_sub);
+    node_sub->UpdateRT();
+    pub_rate.sleep();
   }
   pm.getSafetyModule()->waitForMode(SafetyModule::IDLE);
   rclcpp::shutdown();
   return 0;
-}
+  }

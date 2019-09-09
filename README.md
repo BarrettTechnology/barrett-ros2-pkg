@@ -41,7 +41,7 @@ Also, perform an install of [ROS Melodic](http://wiki.ros.org/melodic/Installati
 sudo apt-get install ros-melodic-moveit
 ```
 **Do not source or add any of the ROS distros to `bashrc`**.
-Also install [Libbarret](https://git.barrett.com/software/libbarrett), which is a real-time controls library written in C++ that runs the WAM Arm.
+Also install [Libbarret](https://git.barrett.com/software/libbarrett)(Installation Intructions WIP), which is a real-time controls library written in C++ that runs the WAM Arm.
 ### Installation instructions
 Clone the repo to your home directory:
 ```sh
