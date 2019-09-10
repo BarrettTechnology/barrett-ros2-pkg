@@ -51,7 +51,7 @@ git clone https://git.barrett.com/software/barrett-ros2-pkg.git
 Build the `barrett-ros2-pkg` and the `ros1_bridge ` packages:
 ```sh
 cd ~/barrett-ros2-pkg/
-source source_ros1.sh && source source_ros1.sh
+source source_ros1.sh
 ./build.sh
 source source.sh
 cd ~/ros1-bridge-ws
