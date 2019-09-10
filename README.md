@@ -61,7 +61,7 @@ Source the `ros1_bridge` before running any of the launch files, or add it to `b
 ```sh
 source ~/ros1-bridge-ws/install/local_setup.bash
 ```
-### Running the simulation
+### Running the Simulation
 **Note: The simulation requires a new terminal with ROS2 sourced first, and then ROS1. This is a requirement to run the ROS1 bridge.**
 
 Source ROS2 and all the packages by running the source script:
@@ -72,13 +72,21 @@ Source ROS1 and build all the packages by sourcing the `source_ros1.sh`:
 ```sh
 source source_ros1.sh
 ```
+##### WAM Simulation with 4DOF link: 
 Launch the simulation: `ros2 launch wam_sim wam_4DOF_sim.launch.py`
-
 **Note: The simulation will not work with the WAM Arm attached. If you wish to run the simulation in conjunction with `wam_node`, run the empty simulation:**
 ```sh
 source source_ros1.sh
 source source.sh
 ros2 launch wam_sim wam_empty_4DOF_sim.launch.py
+```
+##### WAM Simulation with 7DOF link: 
+Launch the simulation: `ros2 launch wam_sim wam_7DOF_sim.launch.py`
+**Note: The simulation will not work with the WAM Arm attached. If you wish to run the simulation in conjunction with `wam_node`, run the empty simulation:**
+```sh
+source source_ros1.sh
+source source.sh
+ros2 launch wam_sim wam_empty_7DOF_sim.launch.py
 ```
 ### Running WAM Node
 Source ROS1 and ROS2 and run the `wam_node` executable **with the WAM Arm connected**:
