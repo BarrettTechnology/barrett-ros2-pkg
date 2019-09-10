@@ -437,7 +437,7 @@ int wam_main() {
   ros::ServiceServer pose_move_srv = n.advertiseService("/wam/moveToCartPose", &Wam_Node<DOF>::pose_move_cb, &wam_node);
   ros::ServiceServer joint_traj_srv = n.advertiseService("/wam/moveToJointTrajectory", &Wam_Node<DOF>::joint_traj_cb, &wam_node);
   ros::ServiceServer home_srv = n.advertiseService("/wam/moveHome", &Wam_Node<DOF>::move_home_cb, &wam_node); 
-  ros::ServiceServer idle_srv = n.advertiseService("/wam/Idle", &Wam_Node<DOF>::idle_cb, &wam_node);  
+  ros::ServiceServer idle_srv = n.advertiseService("/wam/idle", &Wam_Node<DOF>::idle_cb, &wam_node);  
   ros::ServiceServer hold_cart_position_srv = n.advertiseService("/wam/holdCartPosition", &Wam_Node<DOF>::hold_cart_position_cb, &wam_node);  
   ros::ServiceServer hold_joint_pos_srv = n.advertiseService("/wam/holdJointPosition", &Wam_Node<DOF>::hold_joint_position_cb, &wam_node);  
   ros::ServiceServer hold_cart_orientation_srv = n.advertiseService("/wam/holdCartOrientation", &Wam_Node<DOF>::hold_cart_orientation_cb, &wam_node);  
