@@ -74,6 +74,7 @@ source source_ros1.sh
 ```
 ##### WAM Simulation with 4DOF link: 
 Launch the simulation: `ros2 launch wam_sim wam_4DOF_sim.launch.py`
+
 **Note: The simulation will not work with the WAM Arm attached. If you wish to run the simulation in conjunction with `wam_node`, run the empty simulation:**
 ```sh
 source source_ros1.sh
@@ -82,6 +83,7 @@ ros2 launch wam_sim wam_empty_4DOF_sim.launch.py
 ```
 ##### WAM Simulation with 7DOF link: 
 Launch the simulation: `ros2 launch wam_sim wam_7DOF_sim.launch.py`
+
 **Note: The simulation will not work with the WAM Arm attached. If you wish to run the simulation in conjunction with `wam_node`, run the empty simulation:**
 ```sh
 source source_ros1.sh
