@@ -95,7 +95,7 @@ Source ROS1 and ROS2 and run the `wam_node` executable **with the WAM Arm connec
 ```sh
 source source_ros1.sh
 source source.sh
-ros2 run wam_node wam_node
+ros2 launch wam_node wam_node.launch.py
 ```
 
 ## Contributing
