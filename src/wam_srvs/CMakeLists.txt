@@ -25,17 +25,7 @@ add_service_files(
   CartPositionMove.srv
   JointMove.srv
 )
-add_message_files(
-  FILES
-  RTJointPositions.msg
-  RTCartPosition.msg
-  RTCartOrientation.msg
-  RTCartPose.msg
-  RTLinearVelocity.msg
-  RTAngularVelocity.msg
-  RTPoseVelocity.msg
-  RTJointVelocities.msg
-)
+
 generate_messages(
   DEPENDENCIES
   sensor_msgs
