@@ -1,5 +1,7 @@
 src/wam4dof/export.log
+src/wam7dof/export.log
 build/
 devel/
 install/
+log/
 .catkin_workspace

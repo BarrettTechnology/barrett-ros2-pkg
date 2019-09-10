@@ -22,6 +22,7 @@ find_package (std_srvs REQUIRED)
 find_package(builtin_interfaces REQUIRED)
 find_package (rclcpp REQUIRED)
 find_package(wam_srvs REQUIRED)
+find_package(wam_msgs REQUIRED)
 find_package(geometry_msgs REQUIRED)
 find_package(trajectory_msgs REQUIRED)
 
@@ -42,6 +43,7 @@ ament_target_dependencies(wam_node
   "wam_srvs"
   "Barrett"
   "std_srvs"
+  "wam_msgs"
 )
 
 add_executable(wam_node_sim
