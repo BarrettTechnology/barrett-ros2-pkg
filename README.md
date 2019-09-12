@@ -114,11 +114,13 @@ Topic to command continuous End-Effector Cartesian Positions to the WAM.
  Topic to command continuous End-Effector Cartesian Orientations to the WAM.
 * **`/wam/RTJointVelocityCMD`** **Type**: *wam_msgs/RTJointVelocities*
 Topic to command continuous Joint Velocities to the WAM.
+
 ### Published Topics:
 * **`/wam/ToolPose`** **Type**: *geometry_msgs/PoseStamped*
 Current End-Effector Pose of the WAM 
 * **`/joint_states`** **Type**: *sensor_msgs/JointState*
 Current Joint Positions of the WAM
+
 ### Services:
 * **`/wam/moveToJointPosition`** **Type**: *wam_srvs/JointMove*
 Service to command a single goal joint position to the WAM. Returns `true` on success and `false` on failure.
