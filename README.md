@@ -41,7 +41,7 @@ Also, perform an install of [ROS Melodic](http://wiki.ros.org/melodic/Installati
 sudo apt-get install ros-melodic-moveit
 ```
 **Do not source or add any of the ROS distros to `bashrc`**.
-Also install [Libbarret](https://git.barrett.com/software/libbarrett)(Installation Intructions WIP), which is a real-time controls library written in C++ that runs the WAM Arm.
+Also install [Libbarret 2.0.0](https://git.barrett.com/software/libbarrett), which is a real-time controls library written in C++ that runs the WAM Arm.
 ### Installation instructions
 Clone the repo to your home directory:
 ```sh
@@ -97,9 +97,54 @@ source source_ros1.sh
 source source.sh
 ros2 launch wam_node wam_node.launch.py
 ```
-
+### Subscribed Topics:
+* **`/wam/RTJointPositionCMD`** **Type**: *wam_msgs/RTJointPositions*
+Topic to command continuous Joint Positions to the WAM. 
+* **`/wam/RTLinearandAngularVelocityCMD`** **Type**: *wam_msgs/RTLinearandAngularVelocity*
+Topic to command continuous Linear and Angular Velocities to the end-effector of the WAM. 
+* **`/wam/RTAngularVelocityCMD`** **Type**: *wam_msgs/RTAngularVelocity*
+Topic to command continuous Angular Velocities to the end-effector of the WAM.
+* **`/wam/RTLinearVelocityCMD`** **Type**:wam_msgs/RTLinearVelocity*
+Topic to command continuous Linear Velocities to the End-Effector of the WAM.
+* **`/wam/RTCartPositionCMD`** **Type**: *wam_msgs/RTCartPosition*
+Topic to command continuous End-Effector Cartesian Positions to the WAM. 
+* **`/wam/RTCartPoseCMD`** **Type**: *wam_msgs/RTCartPose*
+ Topic to command continuous End-Effector Cartesian Poses to the WAM.
+* **`/wam/RTCartOrientationCMD`** **Type**: *wam_msgs/RTCartOrientation*
+ Topic to command continuous End-Effector Cartesian Orientations to the WAM.
+* **`/wam/RTJointVelocityCMD`** **Type**: *wam_msgs/RTJointVelocities*
+Topic to command continuous Joint Velocities to the WAM.
+### Published Topics:
+* **`/wam/ToolPose`** **Type**: *geometry_msgs/PoseStamped*
+Current End-Effector Pose of the WAM 
+* **`/joint_states`** **Type**: *sensor_msgs/JointState*
+Current Joint Positions of the WAM
+### Services:
+* **`/wam/moveToJointPosition`** **Type**: *wam_srvs/JointMove*
+Service to command a single goal joint position to the WAM. Returns `true` on success and `false` on failure.
+* **`/wam/moveToCartOrientation`** **Type**: *wam_msgs/CartOrientationMove*
+ Service to command a single goal end-effector cartesian orientation to the WAM. Returns `true` on success and `false` on failure.
+* **`/wam/moveToCartPosition`** **Type**: *wam_msgs/CartPositionMove*
+Service to command a single goal end-effector cartesian position to the WAM. Returns `true` on success and `false` on failure.
+* **`/wam/moveToCartPose`** **Type**: *wam_msgs/CartPoseMove*
+Service to command a single goal end-effector cartesian pose to the WAM. Returns `true` on success and `false` on failure.
+* **`/wam/moveToJointTrajectory`** **Type**: *wam_msgs/JointTrajectoryMove*
+Service to command a single goal joint trajectory to the WAM. Returns `true` on success and `false` on failure.
+* **`/wam/moveHome`** **Type**: *wam_msgs/MoveToHome*
+Service to command the WAM to it's home position. Returns `true` on success and `false` on failure.
+* **`/wam/idle`** **Type**: *wam_msgs/Idle*
+Service to command the WAM to idle. This terminates the position controller (if active).
+* **`/wam/holdCartPosition`** **Type**: *wam_msgs/HoldCartPosition*
+Service to command the WAM to hold it's current end-effector cartesian position. The request field can be set to `false` to deactivate an existing hold, or `true` to activate one.
+* **`/wam/holdJointPosition`** **Type**: *wam_msgs/HoldJointPosition*
+Service to command the WAM to hold it's current joint position. The request field can be set to `false` to deactivate an existing hold, or `true` to activate one.
+* **`/wam/holdCartOrientation`** **Type**: *wam_msgs/HoldCartOrientation*
+Service to command the WAM to hold it's current end-effector cartesian orientation. The request field can be set to `false` to deactivate an existing hold, or `true` to activate one.
+* **`/wam/holdCartPose`** **Type**: *wam_msgs/HoldCartPose*
+Service to command the WAM to hold it's current end-effector cartesian pose. The request field can be set to `false` to deactivate an existing hold, or `true` to activate one.
+* **`/wam/gravityCompensate`** **Type**: *wam_msgs/GravityCompensate*
+Service to command the WAM to activate or deactivate gravity compensation.
 ## Contributing
-
 Please see [CONTRIBUTING.md](CONTRIBUTING.md)
 
 ## Resources
