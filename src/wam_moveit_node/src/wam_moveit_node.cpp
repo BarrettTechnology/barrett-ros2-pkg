@@ -25,13 +25,22 @@
 #include "wam_srvs/GravityCompensate.h"
 #include "wam_srvs/MoveToHome.h"
 #include "wam_srvs/HoldJointPosition.h"
+//WAM msgs
+#include "wam_msgs/RTJointPositions.h"
+#include "wam_msgs/RTJointVelocities.h"
+#include "wam_msgs/RTCartPosition.h"
+#include "wam_msgs/RTCartOrientation.h"
+#include "wam_msgs/RTCartPose.h"
+#include "wam_msgs/RTAngularVelocity.h"
+#include "wam_msgs/RTLinearVelocity.h"
+#include "wam_msgs/RTPoseVelocity.h"
 #include "std_srvs/Empty.h" //for Random Pose Move service
 
-double goal_tolerance = 0.01; //defines goal tolerance for moveit control
+double goal_tolerance = 0.001; //defines goal tolerance for moveit control
 double max_velocity_scaling_factor = 0.1;  //Set a scaling factor for optionally reducing the maximum joint velocity in moveit
 const char zeroCalConfig4[] = "/etc/barrett/calibration_data/wam4/zerocal.conf";
 const char zeroCalConfig7w[] = "/etc/barrett/calibration_data/wam7w/zerocal.conf";
-
+double RT_TIMEOUT = 0.2; //timeout for realtime messages
 template <size_t DOF>
 class Wam_Node {
  private:
@@ -56,12 +65,22 @@ class Wam_Node {
   bool hold_cart_orientation_cb(wam_srvs::HoldCartOrientation::Request& req, wam_srvs::HoldCartOrientation::Response& res);
   bool gravity_comp_cb(wam_srvs::GravityCompensate::Request& req, wam_srvs::GravityCompensate::Response& res);
   bool move_home_cb(wam_srvs::MoveToHome::Request& req, wam_srvs::MoveToHome::Response& res);
-
+  //Subscriber callbacks
+  void rt_joint_position_cb(const wam_msgs::RTJointPositions::ConstPtr& msg);
+  void rt_pose_velocity_cb(const wam_msgs::RTPoseVelocity::ConstPtr& msg);
+  void rt_angular_velocity_cb(const wam_msgs::RTAngularVelocity::ConstPtr& msg);
+  void rt_linear_velocity_cb(const wam_msgs::RTLinearVelocity::ConstPtr& msg);
+  void rt_cart_position_cb(const wam_msgs::RTCartPosition::ConstPtr& msg);
+  void rt_cart_orientation_cb(const wam_msgs::RTCartOrientation::ConstPtr& msg);
+  void rt_cart_pose_cb(const wam_msgs::RTCartPose::ConstPtr& msg);
+  void rt_joint_velocity_cb(const wam_msgs::RTJointVelocities::ConstPtr& msg);
+  //Function to Publish messages
   void publishWAM();
   Wam_Node(moveit::planning_interface::MoveGroupInterface& wam_interface_)
       : wam_interface(wam_interface_) {
     wam_interface.setMaxVelocityScalingFactor(max_velocity_scaling_factor);
     wam_interface.setGoalTolerance(goal_tolerance);
+    wam_interface.startStateMonitor();
     ros::AsyncSpinner spinner(2);
     spinner.start();
     wam_interface.setStartStateToCurrentState();
@@ -110,6 +129,7 @@ std::vector<double> Wam_Node<DOF>::parseHomeData() {
 template <size_t DOF>
 bool Wam_Node<DOF>::joint_move_cb(wam_srvs::JointMove::Request& req,
                    wam_srvs::JointMove::Response& res) {
+  res.response = true;
   ros::AsyncSpinner spinner(2);
   spinner.start();
   wam_interface.setStartStateToCurrentState();
@@ -132,6 +152,7 @@ bool Wam_Node<DOF>::joint_move_cb(wam_srvs::JointMove::Request& req,
 template <size_t DOF>
 bool Wam_Node<DOF>::cart_ortn_move_cb(wam_srvs::CartOrientationMove::Request& req,
                                  wam_srvs::CartOrientationMove::Response& res) {
+  res.response = true;
   ros::AsyncSpinner spinner(2);
   spinner.start();
   wam_interface.setStartStateToCurrentState();
@@ -155,6 +176,7 @@ bool Wam_Node<DOF>::cart_ortn_move_cb(wam_srvs::CartOrientationMove::Request& re
 template <size_t DOF>
 bool Wam_Node<DOF>::cart_pos_move_cb(wam_srvs::CartPositionMove::Request& req,
                                 wam_srvs::CartPositionMove::Response& res) {
+  res.response = true;
   ros::AsyncSpinner spinner(2);
   spinner.start();
   wam_interface.setStartStateToCurrentState();
@@ -177,6 +199,7 @@ bool Wam_Node<DOF>::cart_pos_move_cb(wam_srvs::CartPositionMove::Request& req,
 template <size_t DOF>
 bool Wam_Node<DOF>::pose_move_cb(wam_srvs::CartPoseMove::Request& req,
                             wam_srvs::CartPoseMove::Response& res) {
+  wam_interface.stop();
   ros::AsyncSpinner spinner(2);
   spinner.start();
   wam_interface.setStartStateToCurrentState();
@@ -197,6 +220,7 @@ bool Wam_Node<DOF>::pose_move_cb(wam_srvs::CartPoseMove::Request& req,
 
 template <size_t DOF>
 bool Wam_Node<DOF>::joint_traj_cb(wam_srvs::JointTrajectoryMove::Request& req, wam_srvs::JointTrajectoryMove::Response& res) {
+  wam_interface.stop();
   ros::AsyncSpinner spinner(2);
   spinner.start();
   for (int i = 0; i < req.joint_trajectory.points.size(); i++) {
@@ -206,8 +230,7 @@ bool Wam_Node<DOF>::joint_traj_cb(wam_srvs::JointTrajectoryMove::Request& req, w
   bool success = (wam_interface.plan(wam_plan) == moveit::planning_interface::MoveItErrorCode::SUCCESS);
   if (success) {
     ROS_INFO_STREAM("Moving WAM to Joint Position: \n" << req.joint_trajectory.points[i]);
-    wam_interface.asyncExecute(wam_plan);  //execute plan in a non blocking manner. Allows for stopping trajectory
-    res.response = true;
+    wam_interface.execute(wam_plan);  //execute plan in a blocking manner. Completes on trajectory point before going to the next
   } else {
     ROS_INFO_STREAM("Could not move WAM to Joint Position: \n" << req.joint_trajectory.points[i]);
     ROS_ERROR("Aborting Trajectory");
@@ -216,6 +239,7 @@ bool Wam_Node<DOF>::joint_traj_cb(wam_srvs::JointTrajectoryMove::Request& req, w
     return false;
   }
   }
+  res.response = true;
   spinner.stop();
   return true;
 }
@@ -223,6 +247,7 @@ bool Wam_Node<DOF>::joint_traj_cb(wam_srvs::JointTrajectoryMove::Request& req, w
 template <size_t DOF>
 bool Wam_Node<DOF>::rand_move_cb(std_srvs::Empty::Request& req,
                             std_srvs::Empty::Response& res) {
+  wam_interface.stop();
   ros::AsyncSpinner spinner(2);
   spinner.start();
   wam_interface.setStartStateToCurrentState();
@@ -247,9 +272,7 @@ bool Wam_Node<DOF>::idle_cb(wam_srvs::Idle::Request& req,
     ros::AsyncSpinner spinner(2);
     spinner.start();
     wam_interface.setStartStateToCurrentState();
-    //wam_interface.setJointValueTarget(
-    //    wam_interface.getCurrentJointValues());  // set target to current value, overrides any previous goals
-    wam_interface.clearPoseTargets();
+    wam_interface.stop(); //stop any trajectory execution, if one is active
     moveit::planning_interface::MoveGroupInterface::Plan wam_plan;
     bool success = (wam_interface.plan(wam_plan) ==
                     moveit::planning_interface::MoveItErrorCode::SUCCESS);
@@ -269,6 +292,7 @@ bool Wam_Node<DOF>::idle_cb(wam_srvs::Idle::Request& req,
 template <size_t DOF>
 bool Wam_Node<DOF>::hold_cart_position_cb(wam_srvs::HoldCartPosition::Request& req,
                            wam_srvs::HoldCartPosition::Response& res) {
+   wam_interface.stop();
    if (req.hold) {
     ros::AsyncSpinner spinner(2);
     spinner.start();
@@ -298,6 +322,7 @@ bool Wam_Node<DOF>::hold_cart_position_cb(wam_srvs::HoldCartPosition::Request& r
 template <size_t DOF>
 bool Wam_Node<DOF>::hold_cart_pose_cb(wam_srvs::HoldCartPose::Request& req,
                                       wam_srvs::HoldCartPose::Response& res) {
+  wam_interface.stop();
   if (req.hold) {
     ros::AsyncSpinner spinner(2);
     spinner.start();
@@ -325,6 +350,7 @@ bool Wam_Node<DOF>::hold_cart_pose_cb(wam_srvs::HoldCartPose::Request& req,
 template <size_t DOF>
 bool Wam_Node<DOF>::hold_joint_position_cb(wam_srvs::HoldJointPosition::Request& req,
                             wam_srvs::HoldJointPosition::Response& res) {
+   wam_interface.stop();
    if (req.hold) {
     ros::AsyncSpinner spinner(2);
     spinner.start();
@@ -353,6 +379,7 @@ template <size_t DOF>
 bool Wam_Node<DOF>::hold_cart_orientation_cb(
     wam_srvs::HoldCartOrientation::Request& req,
     wam_srvs::HoldCartOrientation::Response& res) {
+  wam_interface.stop();
   if (req.hold) {
     ros::AsyncSpinner spinner(2);
     spinner.start();
@@ -393,6 +420,7 @@ bool Wam_Node<DOF>::gravity_comp_cb(wam_srvs::GravityCompensate::Request& req,
 template <size_t DOF>                     
 bool Wam_Node<DOF>::move_home_cb(wam_srvs::MoveToHome::Request& req,
                   wam_srvs::MoveToHome::Response& res) {
+  wam_interface.stop();
   if (req.move_home) {
     ros::AsyncSpinner spinner(2);
     spinner.start();
@@ -423,11 +451,226 @@ void Wam_Node<DOF>::publishWAM() {
 }
 
 template <size_t DOF>
+void Wam_Node<DOF>::rt_joint_position_cb(const wam_msgs::RTJointPositions::ConstPtr& msg) {
+  wam_interface.stop();
+  if (msg->joint_states.size() != DOF) {
+    ROS_ERROR("Invalid number of Joint Positions received. Please enter %lu Joint Positions", DOF);
+    return;
+  } else {
+    ros::AsyncSpinner spinner(2);
+    spinner.start();
+    wam_interface.setStartStateToCurrentState();
+    wam_interface.setJointValueTarget(msg->joint_states);
+    moveit::planning_interface::MoveGroupInterface::Plan wam_plan;
+    bool success = (wam_interface.plan(wam_plan) ==
+                    moveit::planning_interface::MoveItErrorCode::SUCCESS);
+    if (success) {
+      wam_interface.asyncExecute(wam_plan);  // execute plan in a non blocking manner. Allows for stopping trajectory
+    } else {
+      ROS_ERROR("Could not move WAM to Commanded Joint Positions");
+    }
+    spinner.stop();
+  }
+}
+
+template <size_t DOF>
+void Wam_Node<DOF>::rt_pose_velocity_cb( 
+    const wam_msgs::RTPoseVelocity::ConstPtr& msg) {
+  wam_interface.stop();
+  ros::AsyncSpinner spinner(2);
+  spinner.start();
+  robot_state::RobotStatePtr goalState = wam_interface.getCurrentState();
+  geometry_msgs::Twist twist;
+  twist.linear.x = msg->linear_velocity_direction[0] * msg->linear_velocity_magnitude;
+  twist.linear.y = msg->linear_velocity_direction[1] * msg->linear_velocity_magnitude;
+  twist.linear.z = msg->linear_velocity_direction[2] * msg->linear_velocity_magnitude;
+  twist.angular.x = msg->angular_velocity_direction[0] * msg->angular_velocity_magnitude;
+  twist.angular.y = msg->angular_velocity_direction[1] * msg->angular_velocity_magnitude;
+  twist.angular.z = msg->angular_velocity_direction[2] * msg->angular_velocity_magnitude;
+  bool found_ik = goalState->setFromDiffIK(goalState->getJointModelGroup("wam"), twist, wam_interface.getEndEffectorLink(), RT_TIMEOUT); 
+  wam_interface.setJointValueTarget(*goalState);
+  moveit::planning_interface::MoveGroupInterface::Plan wam_plan;
+  bool success = (wam_interface.plan(wam_plan) ==
+                  moveit::planning_interface::MoveItErrorCode::SUCCESS); //create plan
+  if (success && found_ik) {
+    double no_points = wam_plan.trajectory_.joint_trajectory.points.size(); //number of points in the trajectory
+    //find scaling factor for time stamps
+    double trajectory_time_scaling = 0.2/(wam_plan.trajectory_.joint_trajectory.points.at(no_points-1).time_from_start.toSec());
+    for (int i = 0; i < wam_plan.trajectory_.joint_trajectory.points.size(); i++) {
+      trajectory_msgs::JointTrajectoryPoint point = wam_plan.trajectory_.joint_trajectory.points.at(i);
+      //scale all time stamps such that trajectory ends at RT_TIMEOUT. If no new message sent by then, positions are held
+      wam_plan.trajectory_.joint_trajectory.points.at(i).time_from_start = ros::Duration(point.time_from_start.toSec() * trajectory_time_scaling); 
+    }
+    wam_interface.asyncExecute(wam_plan); // execute plan in a non blocking manner. Allows for stopping trajectory
+  } else {
+    ROS_ERROR("Could not move WAM to Commanded Pose Velocity");
+  }
+  spinner.stop();
+}
+
+template <size_t DOF>
+void Wam_Node<DOF>::rt_angular_velocity_cb(const wam_msgs::RTAngularVelocity::ConstPtr& msg) {
+  wam_interface.stop();
+  ros::AsyncSpinner spinner(2);
+  spinner.start();
+  robot_state::RobotStatePtr goalState = wam_interface.getCurrentState();
+  geometry_msgs::Twist twist;
+  twist.angular.x = msg->direction[0] * msg->magnitude;
+  twist.angular.y = msg->direction[1] * msg->magnitude;
+  twist.angular.z = msg->direction[2] * msg->magnitude;
+  bool found_ik = goalState->setFromDiffIK(goalState->getJointModelGroup("wam"), twist, wam_interface.getEndEffectorLink(), RT_TIMEOUT); 
+  wam_interface.setJointValueTarget(*goalState);
+  moveit::planning_interface::MoveGroupInterface::Plan wam_plan;
+  bool success = (wam_interface.plan(wam_plan) ==
+                  moveit::planning_interface::MoveItErrorCode::SUCCESS); //create plan
+  if (success && found_ik) {
+    double no_points = wam_plan.trajectory_.joint_trajectory.points.size(); //number of points in the trajectory
+    //find scaling factor for time stamps
+    double trajectory_time_scaling = 0.2/(wam_plan.trajectory_.joint_trajectory.points.at(no_points-1).time_from_start.toSec());
+    for (int i = 0; i < wam_plan.trajectory_.joint_trajectory.points.size(); i++) {
+      trajectory_msgs::JointTrajectoryPoint point = wam_plan.trajectory_.joint_trajectory.points.at(i);
+      //scale all time stamps such that trajectory ends at RT_TIMEOUT. If no new message sent by then, positions are held
+      wam_plan.trajectory_.joint_trajectory.points.at(i).time_from_start = ros::Duration(point.time_from_start.toSec() * trajectory_time_scaling); 
+    }
+    wam_interface.asyncExecute(wam_plan); // execute plan in a non blocking manner. Allows for stopping trajectory
+  } else {
+    ROS_ERROR("Could not move WAM to Commanded Pose Velocity");
+  }
+  spinner.stop();
+}
+
+template <size_t DOF>
+void Wam_Node<DOF>::rt_linear_velocity_cb(const wam_msgs::RTLinearVelocity::ConstPtr& msg) {
+  wam_interface.stop();
+  ros::AsyncSpinner spinner(2);
+  spinner.start();
+  robot_state::RobotStatePtr goalState = wam_interface.getCurrentState();
+  geometry_msgs::Twist twist;
+  twist.linear.x = msg->direction[0] * msg->magnitude;
+  twist.linear.y = msg->direction[1] * msg->magnitude;
+  twist.linear.z = msg->direction[2] * msg->magnitude;
+  bool found_ik = goalState->setFromDiffIK(goalState->getJointModelGroup("wam"), twist, wam_interface.getEndEffectorLink(), RT_TIMEOUT); 
+  wam_interface.setJointValueTarget(*goalState);
+  moveit::planning_interface::MoveGroupInterface::Plan wam_plan;
+  bool success = (wam_interface.plan(wam_plan) ==
+                  moveit::planning_interface::MoveItErrorCode::SUCCESS); //create plan
+  if (success && found_ik) {
+    double no_points = wam_plan.trajectory_.joint_trajectory.points.size(); //number of points in the trajectory
+    //find scaling factor for time stamps
+    double trajectory_time_scaling = 0.2/(wam_plan.trajectory_.joint_trajectory.points.at(no_points-1).time_from_start.toSec());
+    for (int i = 0; i < wam_plan.trajectory_.joint_trajectory.points.size(); i++) {
+      trajectory_msgs::JointTrajectoryPoint point = wam_plan.trajectory_.joint_trajectory.points.at(i);
+      //scale all time stamps such that trajectory ends at RT_TIMEOUT. If no new message sent by then, positions are held
+      wam_plan.trajectory_.joint_trajectory.points.at(i).time_from_start = ros::Duration(point.time_from_start.toSec() * trajectory_time_scaling); 
+    }
+    wam_interface.asyncExecute(wam_plan); // execute plan in a non blocking manner. Allows for stopping trajectory
+  } else {
+    ROS_ERROR("Could not move WAM to Commanded Pose Velocity");
+  }
+  spinner.stop();
+}
+
+template <size_t DOF>
+void Wam_Node<DOF>::rt_cart_position_cb(const wam_msgs::RTCartPosition::ConstPtr& msg) {
+  //rate limits not used for now
+  wam_interface.stop();
+  ros::AsyncSpinner spinner(2);
+  spinner.start();
+  wam_interface.setStartStateToCurrentState();
+  wam_interface.setPositionTarget(msg->point.x, msg->point.y, msg->point.z);
+  moveit::planning_interface::MoveGroupInterface::Plan wam_plan;
+  bool success = (wam_interface.plan(wam_plan) ==
+                  moveit::planning_interface::MoveItErrorCode::SUCCESS);
+  if (success) {
+    wam_interface.asyncExecute(wam_plan);  // execute plan in a non blocking manner. Allows for stopping trajectory
+  } else {
+    ROS_ERROR("Could not move WAM to Cartesian Position");
+  }
+  spinner.stop();
+}
+
+template <size_t DOF>
+void Wam_Node<DOF>::rt_cart_orientation_cb(const wam_msgs::RTCartOrientation::ConstPtr& msg) {
+  //rate limits not used for now
+  wam_interface.stop();
+  ros::AsyncSpinner spinner(2);
+  spinner.start();
+  wam_interface.setStartStateToCurrentState();
+  wam_interface.setOrientationTarget(msg->orientation.x, msg->orientation.y, msg->orientation.z, msg->orientation.w);
+  moveit::planning_interface::MoveGroupInterface::Plan wam_plan;
+  bool success = (wam_interface.plan(wam_plan) ==
+                  moveit::planning_interface::MoveItErrorCode::SUCCESS);
+  if (success) {
+    wam_interface.asyncExecute(wam_plan);  // execute plan in a non blocking manner. Allows for stopping trajectory
+  } else {
+    ROS_ERROR("Could not move WAM to Cartesian Position");
+  }
+  spinner.stop();
+}
+
+template <size_t DOF>
+void Wam_Node<DOF>::rt_cart_pose_cb(const wam_msgs::RTCartPose::ConstPtr& msg) {
+  //rate limits not used for now
+  wam_interface.stop();
+  ros::AsyncSpinner spinner(2);
+  spinner.start();
+  wam_interface.setStartStateToCurrentState();
+  geometry_msgs::Pose goal;
+  goal.position = msg->point;
+  goal.orientation = msg->orientation;
+  wam_interface.setPoseTarget(goal);
+  moveit::planning_interface::MoveGroupInterface::Plan wam_plan;
+  bool success = (wam_interface.plan(wam_plan) ==
+                  moveit::planning_interface::MoveItErrorCode::SUCCESS);
+  if (success) {
+    wam_interface.asyncExecute(wam_plan);  // execute plan in a non blocking manner. Allows for stopping trajectory
+  } else {
+    ROS_ERROR("Could not move WAM to Cartesian Position");
+  }
+  spinner.stop();
+}
+
+template <size_t DOF>
+void Wam_Node<DOF>::rt_joint_velocity_cb(const wam_msgs::RTJointVelocities::ConstPtr& msg) {
+  if (msg->velocities.size() != (int)DOF) {
+    ROS_ERROR("Invalid Joint Velocity command. Please enter %lu Joint Velocities.",DOF);
+    return;
+  } 
+  wam_interface.stop();
+  ros::AsyncSpinner spinner(2);
+  spinner.start();
+  robot_state::RobotStatePtr goalState = wam_interface.getCurrentState();
+  Eigen::VectorXd joint_velocities(DOF);
+  for (int i = 0; i < (int)DOF; i++) {
+    joint_velocities(i) = msg->velocities.at(i);
+  }
+  bool found_ik = goalState->integrateVariableVelocity(goalState->getJointModelGroup("wam"), joint_velocities, RT_TIMEOUT); 
+  wam_interface.setJointValueTarget(*goalState);
+  moveit::planning_interface::MoveGroupInterface::Plan wam_plan;
+  bool success = (wam_interface.plan(wam_plan) ==
+                  moveit::planning_interface::MoveItErrorCode::SUCCESS); //create plan
+  if (success && found_ik) {
+    double no_points = wam_plan.trajectory_.joint_trajectory.points.size(); //number of points in the trajectory
+    //find scaling factor for time stamps
+    double trajectory_time_scaling = 0.2/(wam_plan.trajectory_.joint_trajectory.points.at(no_points-1).time_from_start.toSec());
+    for (int i = 0; i < wam_plan.trajectory_.joint_trajectory.points.size(); i++) {
+      trajectory_msgs::JointTrajectoryPoint point = wam_plan.trajectory_.joint_trajectory.points.at(i);
+      //scale all time stamps such that trajectory ends at RT_TIMEOUT. If no new message sent by then, positions are held
+      wam_plan.trajectory_.joint_trajectory.points.at(i).time_from_start = ros::Duration(point.time_from_start.toSec() * trajectory_time_scaling); 
+    }
+    wam_interface.asyncExecute(wam_plan); // execute plan in a non blocking manner. Allows for stopping trajectory
+  } else {
+    ROS_ERROR("Could not move WAM to Commanded Pose Velocity");
+  }
+  spinner.stop();
+}
+
+template <size_t DOF>
 int wam_main() {
   ros::NodeHandle n;
    moveit::planning_interface::MoveGroupInterface wam_interface("wam");
   Wam_Node<DOF> wam_node(wam_interface);
-  ros::Rate loop_rate(100);
+  ros::Rate loop_rate(250);
   wam_interface.setStartStateToCurrentState();
   wam_node.wam_tool_pose_pub =
       n.advertise<geometry_msgs::PoseStamped>("/wam/ToolPose", 100);
@@ -445,6 +688,16 @@ int wam_main() {
   ros::ServiceServer gravity_comp_srv = n.advertiseService("/wam/gravityCompensate", &Wam_Node<DOF>::gravity_comp_cb, &wam_node);  
   //for testing purposes 
   ros::ServiceServer rand_pos_move_srv = n.advertiseService("/wam/moveToRandomPosition", &Wam_Node<DOF>::rand_move_cb, &wam_node); 
+
+  //Subscribers
+  ros::Subscriber rt_joint_position_sub = n.subscribe("/wam/RTJointPositionCMD", 100, &Wam_Node<DOF>::rt_joint_position_cb, &wam_node);
+  ros::Subscriber rt_pose_velocty_sub = n.subscribe("/wam/RTPoseVelocityCMD", 100, &Wam_Node<DOF>::rt_pose_velocity_cb, &wam_node);
+  ros::Subscriber rt_angular_velocity_sub = n.subscribe("/wam/RTAngularVelocityCMD", 100, &Wam_Node<DOF>::rt_angular_velocity_cb, &wam_node);
+  ros::Subscriber rt_linear_velocity_sub = n.subscribe("/wam/RTLinearVelocityCMD", 100, &Wam_Node<DOF>::rt_linear_velocity_cb, &wam_node);
+  ros::Subscriber rt_cart_position_sub = n.subscribe("/wam/RTCartPositionCMD", 100, &Wam_Node<DOF>::rt_cart_position_cb, &wam_node);
+  ros::Subscriber rt_cart_pose_sub = n.subscribe("/wam/RTCartPoseCMD", 100, &Wam_Node<DOF>::rt_cart_pose_cb, &wam_node);
+  ros::Subscriber rt_cart_orientation_sub = n.subscribe("/wam/RTCartOrientationCMD", 100, &Wam_Node<DOF>::rt_cart_orientation_cb, &wam_node);
+  ros::Subscriber rt_joint_velocity_sub = n.subscribe("/wam/RTJointVelocityCMD", 100, &Wam_Node<DOF>::rt_joint_velocity_cb, &wam_node);
   while (ros::ok()) {
     wam_node.publishWAM();  //publish Tool Pose
     ros::spinOnce();
