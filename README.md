@@ -107,7 +107,7 @@ Topic to command continuous Linear and Angular Velocities to the end-effector of
 * **`/wam/RTAngularVelocityCMD`** **Type**: *wam_msgs/RTAngularVelocity*
 
 Topic to command continuous Angular Velocities to the end-effector of the WAM.
-* **`/wam/RTLinearVelocityCMD`** **Type**:wam_msgs/RTLinearVelocity*
+* **`/wam/RTLinearVelocityCMD`** **Type**: *wam_msgs/RTLinearVelocity*
 
 Topic to command continuous Linear Velocities to the End-Effector of the WAM.
 * **`/wam/RTCartPositionCMD`** **Type**: *wam_msgs/RTCartPosition*
@@ -166,6 +166,7 @@ Service to command the WAM to hold it's current end-effector cartesian orientati
 
 Service to command the WAM to hold it's current end-effector cartesian pose. The request field can be set to `false` to deactivate an existing hold, or `true` to activate one.
 * **`/wam/gravityCompensate`** **Type**: *wam_msgs/GravityCompensate*
+
 Service to command the WAM to activate or deactivate gravity compensation.
 
 ## Contributing
