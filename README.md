@@ -20,18 +20,20 @@ This repository includes the following components:
 - TBD
 
 ### Pre-Requisites
-Perform an install of [ROS 2 Dashing Diademata](https://index.ros.org/doc/ros2/Installation/Dashing/). You will need the `robot_state_publisher` package (included in the full install) to run the wam simulator.
+Perform an install of [ROS 2 Dashing Diademata via Debian (recommended)](https://index.ros.org//doc/ros2/Installation/Dashing/Linux-Install-Debians/). You will need the `robot_state_publisher` package to run the wam simulator:
 ```sh
 sudo apt-get install ros-dashing-robot-state-publisher
 ```
-You will also need the `ros1_bridge` package. In order to use custom `msg` and `srv` files with the ROS1 bridge, it needs to be built from source. Clone the git repository in a new workspace (it will be built after building the custom `msg` and `srv` files).
+You will also need the `ros1_bridge` package. In order to use custom `msg` and `srv` files with the ROS1 bridge, it needs to be built from source. Clone the git repository in a new workspace (it will be built after building the custom `msg` and `srv` files) and install it's dependencies.
 ```sh
+sudo apt-get install ros-dashing-launch*
 cd ~
 mkdir -p ros1-bridge-ws
 cd ~/ros1-bridge-ws
 git clone https://github.com/ros2/ros1_bridge.git
 ```
 **Do not source or add the ROS distro to `bashrc`**.
+
 You will also need colcon to build the package:
 ```sh
 sudo apt install python3-colcon-common-extensions
@@ -41,6 +43,7 @@ Also, perform an install of [ROS Melodic](http://wiki.ros.org/melodic/Installati
 sudo apt-get install ros-melodic-moveit
 ```
 **Do not source or add any of the ROS distros to `bashrc`**.
+
 Also install [Libbarret 2.0.0](https://git.barrett.com/software/libbarrett), which is a real-time controls library written in C++ that runs the WAM Arm.
 ### Installation instructions
 Clone the repo to your home directory:
@@ -109,16 +112,16 @@ Topic to command continuous Linear and Angular Velocities to the end-effector of
 Topic to command continuous Angular Velocities to the end-effector of the WAM.
 * **`/wam/RTLinearVelocityCMD`** **Type**: *wam_msgs/RTLinearVelocity*
 
-Topic to command continuous Linear Velocities to the End-Effector of the WAM.
+Topic to command continuous Linear Velocities to the end-effector of the WAM.
 * **`/wam/RTCartPositionCMD`** **Type**: *wam_msgs/RTCartPosition*
 
-Topic to command continuous End-Effector Cartesian Positions to the WAM. 
+Topic to command continuous end-effector Cartesian Positions to the WAM. 
 * **`/wam/RTCartPoseCMD`** **Type**: *wam_msgs/RTCartPose*
 
- Topic to command continuous End-Effector Cartesian Poses to the WAM.
+ Topic to command continuous end-effector Cartesian Poses to the WAM.
 * **`/wam/RTCartOrientationCMD`** **Type**: *wam_msgs/RTCartOrientation*
 
- Topic to command continuous End-Effector Cartesian Orientations to the WAM.
+ Topic to command continuous end-effector Cartesian Orientations to the WAM.
 * **`/wam/RTJointVelocityCMD`** **Type**: *wam_msgs/RTJointVelocities*
 
 Topic to command continuous Joint Velocities to the WAM.
@@ -135,37 +138,37 @@ Current Joint Positions of the WAM
 * **`/wam/moveToJointPosition`** **Type**: *wam_srvs/JointMove*
 
 Service to command a single goal joint position to the WAM. Returns `true` on success and `false` on failure.
-* **`/wam/moveToCartOrientation`** **Type**: *wam_msgs/CartOrientationMove*
+* **`/wam/moveToCartOrientation`** **Type**: *wam_srvs/CartOrientationMove*
 
  Service to command a single goal end-effector cartesian orientation to the WAM. Returns `true` on success and `false` on failure.
-* **`/wam/moveToCartPosition`** **Type**: *wam_msgs/CartPositionMove*
+* **`/wam/moveToCartPosition`** **Type**: *wam_srvs/CartPositionMove*
 
 Service to command a single goal end-effector cartesian position to the WAM. Returns `true` on success and `false` on failure.
-* **`/wam/moveToCartPose`** **Type**: *wam_msgs/CartPoseMove*
+* **`/wam/moveToCartPose`** **Type**: *wam_srvs/CartPoseMove*
 
 Service to command a single goal end-effector cartesian pose to the WAM. Returns `true` on success and `false` on failure.
-* **`/wam/moveToJointTrajectory`** **Type**: *wam_msgs/JointTrajectoryMove*
+* **`/wam/moveToJointTrajectory`** **Type**: *wam_srvs/JointTrajectoryMove*
 
 Service to command a single goal joint trajectory to the WAM. Returns `true` on success and `false` on failure.
-* **`/wam/moveHome`** **Type**: *wam_msgs/MoveToHome*
+* **`/wam/moveHome`** **Type**: *wam_srvs/MoveToHome*
 
 Service to command the WAM to it's home position. Returns `true` on success and `false` on failure.
-* **`/wam/idle`** **Type**: *wam_msgs/Idle*
+* **`/wam/idle`** **Type**: *wam_srvs/Idle*
 
 Service to command the WAM to idle. This terminates the position controller (if active).
-* **`/wam/holdCartPosition`** **Type**: *wam_msgs/HoldCartPosition*
+* **`/wam/holdCartPosition`** **Type**: *wam_srvs/HoldCartPosition*
 
 Service to command the WAM to hold it's current end-effector cartesian position. The request field can be set to `false` to deactivate an existing hold, or `true` to activate one.
-* **`/wam/holdJointPosition`** **Type**: *wam_msgs/HoldJointPosition*
+* **`/wam/holdJointPosition`** **Type**: *wam_srvs/HoldJointPosition*
 
 Service to command the WAM to hold it's current joint position. The request field can be set to `false` to deactivate an existing hold, or `true` to activate one.
-* **`/wam/holdCartOrientation`** **Type**: *wam_msgs/HoldCartOrientation*
+* **`/wam/holdCartOrientation`** **Type**: *wam_srvs/HoldCartOrientation*
 
 Service to command the WAM to hold it's current end-effector cartesian orientation. The request field can be set to `false` to deactivate an existing hold, or `true` to activate one.
-* **`/wam/holdCartPose`** **Type**: *wam_msgs/HoldCartPose*
+* **`/wam/holdCartPose`** **Type**: *wam_srvs/HoldCartPose*
 
 Service to command the WAM to hold it's current end-effector cartesian pose. The request field can be set to `false` to deactivate an existing hold, or `true` to activate one.
-* **`/wam/gravityCompensate`** **Type**: *wam_msgs/GravityCompensate*
+* **`/wam/gravityCompensate`** **Type**: *wam_srvs/GravityCompensate*
 
 Service to command the WAM to activate or deactivate gravity compensation.
 
