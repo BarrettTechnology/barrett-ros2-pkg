@@ -20,7 +20,7 @@ This repository includes the following components:
 - TBD
 
 ### Pre-Requisites
-Perform an install of [ROS 2 Dashing Diademata via Debian (recommended)](https://index.ros.org//doc/ros2/Installation/Dashing/Linux-Install-Debians/). You will need the `robot_state_publisher` package to run the wam simulator:
+Perform an install of ROS 2 Dashing Diademata [via Debian](https://index.ros.org//doc/ros2/Installation/Dashing/Linux-Install-Debians/) (recommended) or [source](https://index.ros.org/doc/ros2/Installation/Dashing/Linux-Development-Setup/). You will need the `robot_state_publisher` package to run the wam simulator:
 ```sh
 sudo apt-get install ros-dashing-robot-state-publisher
 ```
@@ -38,7 +38,8 @@ You will also need colcon to build the package:
 ```sh
 sudo apt install python3-colcon-common-extensions
 ```
-Also, perform an install of [ROS Melodic](http://wiki.ros.org/melodic/Installation/Ubuntu) (needed for Moveit). You will also need the Moveit package:
+Also, perform an install of [ROS Melodic](http://wiki.ros.org/melodic/Installation/Ubuntu) (needed for ```wam_sim```). 
+You will also need the Moveit package:
 ```sh
 sudo apt-get install ros-melodic-moveit
 ```
@@ -54,34 +55,34 @@ git clone https://git.barrett.com/software/barrett-ros2-pkg.git
 Build the `barrett-ros2-pkg` and the `ros1_bridge ` packages:
 ```sh
 cd ~/barrett-ros2-pkg/
-source source_ros1.sh
+source ~/barrett-ros2-pkg/source_ros1.sh
 ./build.sh
-source source.sh
+source ~/barrett-ros2-pkg/source.sh
 cd ~/ros1-bridge-ws
 colcon build --symlink-install --packages-select ros1_bridge --cmake-force-configure
 ```
 Source the `ros1_bridge` before running any of the launch files, or add it to `bashrc`:
 ```sh
-source ~/ros1-bridge-ws/install/local_setup.bash
+echo 'source ~/ros1-bridge-ws/install/local_setup.bash' >> ~/.bashrc
 ```
 ### Running the Simulation
-**Note: The simulation requires a new terminal with ROS2 sourced first, and then ROS1. This is a requirement to run the ROS1 bridge.**
+**Note: The simulation requires a new terminal with ROS2 sourced first, and then ROS1. This is a requirement to run the ```ros1_bridge```. The ```ros1_bridge``` also requires a ROS1 master (```roscore```) running in another terminal.**
 
 Source ROS2 and all the packages by running the source script:
 ```sh
-source source.sh
+source ~/barrett-ros2-pkg/source.sh
 ```
 Source ROS1 and build all the packages by sourcing the `source_ros1.sh`:
 ```sh
-source source_ros1.sh
+source ~/barrett-ros2-pkg/source_ros1.sh
 ```
 ##### WAM Simulation with 4DOF link: 
 Launch the simulation: `ros2 launch wam_sim wam_4DOF_sim.launch.py`
 
 **Note: The simulation will not work with the WAM Arm attached. If you wish to run the simulation in conjunction with `wam_node`, run the empty simulation:**
 ```sh
-source source_ros1.sh
-source source.sh
+source ~/barrett-ros2-pkg/source_ros1.sh
+source ~/barrett-ros2-pkg/source.sh
 ros2 launch wam_sim wam_empty_4DOF_sim.launch.py
 ```
 ##### WAM Simulation with 7DOF link: 
@@ -89,50 +90,51 @@ Launch the simulation: `ros2 launch wam_sim wam_7DOF_sim.launch.py`
 
 **Note: The simulation will not work with the WAM Arm attached. If you wish to run the simulation in conjunction with `wam_node`, run the empty simulation:**
 ```sh
-source source_ros1.sh
-source source.sh
+source ~/barrett-ros2-pkg/source_ros1.sh
+source ~/barrett-ros2-pkg/source.sh
 ros2 launch wam_sim wam_empty_7DOF_sim.launch.py
 ```
 ### Running WAM Node
-Source ROS1 and ROS2 and run the `wam_node` executable **with the WAM Arm connected**:
+**Note: ```wam_node``` requires a new terminal with ROS2 sourced first, and then ROS1. This is a requirement to run the ```ros1_bridge```. The ```ros1_bridge``` also requires a ROS1 master (```roscore```) running in another terminal.**
+Source ROS1 and ROS2 in a new terminal and run the `wam_node` executable **with the WAM Arm connected**:
 ```sh
-source source_ros1.sh
-source source.sh
+source ~/barrett-ros2-pkg/source_ros1.sh
+source ~/barrett-ros2-pkg/source.sh
 ros2 launch wam_node wam_node.launch.py
 ```
 ### Subscribed Topics:
 * **`/wam/RTJointPositionCMD`** **Type**: *wam_msgs/RTJointPositions*
 
-Topic to command continuous Joint Positions to the WAM. 
+Topic to command continuous joint positions to the WAM. 
 * **`/wam/RTLinearandAngularVelocityCMD`** **Type**: *wam_msgs/RTLinearandAngularVelocity*
 
-Topic to command continuous Linear and Angular Velocities to the end-effector of the WAM. 
+Topic to command continuous linear and angular velocities to the end-effector of the WAM. 
 * **`/wam/RTAngularVelocityCMD`** **Type**: *wam_msgs/RTAngularVelocity*
 
-Topic to command continuous Angular Velocities to the end-effector of the WAM.
+Topic to command continuous angular velocities to the end-effector of the WAM.
 * **`/wam/RTLinearVelocityCMD`** **Type**: *wam_msgs/RTLinearVelocity*
 
-Topic to command continuous Linear Velocities to the end-effector of the WAM.
+Topic to command continuous linear velocities to the end-effector of the WAM.
 * **`/wam/RTCartPositionCMD`** **Type**: *wam_msgs/RTCartPosition*
 
-Topic to command continuous end-effector Cartesian Positions to the WAM. 
+Topic to command continuous end-effector cartesian positions to the WAM. 
 * **`/wam/RTCartPoseCMD`** **Type**: *wam_msgs/RTCartPose*
 
- Topic to command continuous end-effector Cartesian Poses to the WAM.
+ Topic to command continuous end-effector cartesian poses to the WAM.
 * **`/wam/RTCartOrientationCMD`** **Type**: *wam_msgs/RTCartOrientation*
 
- Topic to command continuous end-effector Cartesian Orientations to the WAM.
+ Topic to command continuous end-effector cartesian orientations to the WAM.
 * **`/wam/RTJointVelocityCMD`** **Type**: *wam_msgs/RTJointVelocities*
 
-Topic to command continuous Joint Velocities to the WAM.
+Topic to command continuous joint velocities to the WAM.
 
 ### Published Topics:
-* **`/wam/ToolPose`** **Type**: *geometry_msgs/PoseStamped*
+* **`/wam/ToolPose`** **Type**: [*geometry_msgs/PoseStamped*](http://docs.ros.org/melodic/api/geometry_msgs/html/msg/PoseStamped.html)
 
-Current End-Effector Pose of the WAM 
-* **`/joint_states`** **Type**: *sensor_msgs/JointState*
+Current end-effector pose of the WAM 
+* **`/joint_states`** **Type**: [*sensor_msgs/JointState*](http://docs.ros.org/melodic/api/sensor_msgs/html/msg/JointState.html)
 
-Current Joint Positions of the WAM
+Current joint positions of the WAM
 
 ### Services:
 * **`/wam/moveToJointPosition`** **Type**: *wam_srvs/JointMove*
