@@ -66,7 +66,7 @@ Source the `ros1_bridge` before running any of the launch files, or add it to `b
 echo 'source ~/ros1-bridge-ws/install/local_setup.bash' >> ~/.bashrc
 ```
 ### Running the Simulation
-**Note: The simulation requires a new terminal with ROS2 sourced first, and then ROS1. This is a requirement to run the ```ros1_bridge```. The ```ros1_bridge``` also requires a ROS1 master (```roscore```) running in another terminal.**
+**Note: The simulation requires a new terminal with ROS2 sourced first, and then ROS1. This is a requirement to run the ```ros1_bridge```.**
 
 Source ROS2 and all the packages by running the source script:
 ```sh
@@ -94,15 +94,12 @@ source ~/barrett-ros2-pkg/source.sh
 ros2 launch wam_sim wam_empty_7DOF_sim.launch.py
 ```
 ### Running WAM Node
-Source ROS2 in a new terminal and run the `wam_node` executable **with the WAM Arm connected**:
+**Note: The WAM Node requires a new terminal with ROS2 sourced first, and then ROS1. This is a requirement to run the ```ros1_bridge```.**
+Source ROS1 and ROS2 in a new terminal and launch ```wam_node``` **with the WAM Arm connected**:
 ```sh
-ros2 run wam_node wam_node.launch.py
-```
-To run the ```ros1_bridge``` with ```wam_node```, source ROS1 and ROS2 in a new terminal, and run the bridge node:
-```sh
-source ~/barrett-ros2-pkg/source_ros1.sh
 source ~/barrett-ros2-pkg/source.sh
-ros2 run ros1_bridge dynamic_bridge --bridge-all-topics __log_disable_rosout:=true
+source ~/barrett-ros2-pkg/source_ros1.sh
+ros2 launch wam_node wam_node.launch.py
 ```
 
 ### Subscribed Topics:
