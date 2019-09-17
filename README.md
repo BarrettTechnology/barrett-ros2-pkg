@@ -90,19 +90,24 @@ Launch the simulation: `ros2 launch wam_sim wam_7DOF_sim.launch.py`
 
 **Note: The simulation will not work with the WAM Arm attached. If you wish to run the simulation in conjunction with `wam_node`, run the empty simulation:**
 ```sh
-source ~/barrett-ros2-pkg/source_ros1.sh
 source ~/barrett-ros2-pkg/source.sh
 ros2 launch wam_sim wam_empty_7DOF_sim.launch.py
 ```
 ### Running WAM Node
-**Note: ```wam_node``` requires a new terminal with ROS2 sourced first, and then ROS1. This is a requirement to run the ```ros1_bridge```. The ```ros1_bridge``` also requires a ROS1 master (```roscore```) running in another terminal.**
-Source ROS1 and ROS2 in a new terminal and run the `wam_node` executable **with the WAM Arm connected**:
+Source ROS2 in a new terminal and run the `wam_node` executable **with the WAM Arm connected**:
+```sh
+ros2 run wam_node wam_node.launch.py
+```
+To run the ```ros1_bridge``` with ```wam_node```, source ROS1 and ROS2 in a new terminal, and run the bridge node:
 ```sh
 source ~/barrett-ros2-pkg/source_ros1.sh
 source ~/barrett-ros2-pkg/source.sh
-ros2 launch wam_node wam_node.launch.py
+ros2 run ros1_bridge dynamic_bridge --bridge-all-topics __log_disable_rosout:=true
 ```
+
 ### Subscribed Topics:
+To check all the available Topics, run either ```wam_node``` or ```wam_sim``` as described above, and run ```ros2 topic list```
+
 * **`/wam/RTJointPositionCMD`** **Type**: *wam_msgs/RTJointPositions*
 
 Topic to command continuous joint positions to the WAM. 
@@ -129,6 +134,8 @@ Topic to command continuous end-effector cartesian positions to the WAM.
 Topic to command continuous joint velocities to the WAM.
 
 ### Published Topics:
+To check all the available Topics, run either ```wam_node``` or ```wam_sim``` as described above, and run ```ros2 topic list```
+
 * **`/wam/ToolPose`** **Type**: [*geometry_msgs/PoseStamped*](http://docs.ros.org/melodic/api/geometry_msgs/html/msg/PoseStamped.html)
 
 Current end-effector pose of the WAM 
@@ -137,6 +144,8 @@ Current end-effector pose of the WAM
 Current joint positions of the WAM
 
 ### Services:
+To check all the available services, run either ```wam_node``` or ```wam_sim``` as described above, and run ```ros2 service list```
+
 * **`/wam/moveToJointPosition`** **Type**: *wam_srvs/JointMove*
 
 Service to command a single goal joint position to the WAM. Returns `true` on success and `false` on failure.
