@@ -42,7 +42,7 @@
 using namespace std::chrono_literals;
 using namespace barrett;
 static const int PUBLISH_FREQ = 500;
-rclcpp::Time rt_msg_timeout(0.3,0);  //Timeout for RT messages: 0.3 seconds, 0 nanoseconds
+rclcpp::Time rt_msg_timeout(0,30000000);  //Timeout for RT messages: 0.3 seconds
 static const double SPEED = 0.03; // Default Cartesian Velocity
 //Simple Function for converting Quaternion to RPY
 math::Vector<3>::type toRPY(Eigen::Quaterniond inquat)
@@ -187,7 +187,7 @@ public:
       (void)request_header;
       jp_type jp;
       if (DOF != req->joint_state.position.size()) {
-        RCLCPP_ERROR(this->get_logger(), "Invalied Command. Please enter %f Joint Positions", DOF);
+        RCLCPP_ERROR(this->get_logger(), "Invalid Command. Please enter %f Joint Positions", DOF);
         resp->response = false;
       } else {
         RCLCPP_INFO(this->get_logger(), "Moving WAM to commanded Joint Positions");
@@ -324,15 +324,15 @@ public:
       : Node("Wam_Publishers"), wam(wam_) {
     jp_pub = this->create_publisher<sensor_msgs::msg::JointState>(
         "/joint_states", 100);
-    pose_pub = this->create_publisher<geometry_msgs::msg::Pose>("/wam/ToolPose", 100);
+   // pose_pub = this->create_publisher<geometry_msgs::msg::Pose>("/wam/ToolPose", 100);
     jp.name.resize(DOF);
     for (int i = 0; i < (int)DOF; i++) {
       jp.name.at(i) = "q" + std::to_string(i+1);
     }
     timer_jp = this->create_wall_timer(
         2ms, std::bind(&Wam_Publishers::publish_jp, this));
-    timer_pose = this->create_wall_timer(
-        2ms, std::bind(&Wam_Publishers::publish_pose, this));
+   // timer_pose = this->create_wall_timer(
+    //    2ms, std::bind(&Wam_Publishers::publish_pose, this));
   }
 };
 
@@ -500,7 +500,7 @@ void Wam_Subscribers<DOF>::rt_joint_position_cb(
     }
     new_rt_cmd = true;
   }
-  rt_joint_position_msg_time = msg->header.stamp;
+  rt_joint_position_msg_time =  rclcpp::Clock().now();
 }
 
 template <size_t DOF>
@@ -519,7 +519,7 @@ void Wam_Subscribers<DOF>::rt_pose_velocity_cb(
       angular_velocity_mag = msg->angular_velocity_magnitude;
     }
   }
-  rt_pose_velocity_msg_time = msg->header.stamp;
+  rt_pose_velocity_msg_time =  rclcpp::Clock().now();
 }
 
 template <size_t DOF>
@@ -534,7 +534,7 @@ void Wam_Subscribers<DOF>::rt_angular_velocity_cb(
       angular_velocity_mag = msg->magnitude;
     }
   }
-  rt_angular_velocity_msg_time = msg->header.stamp;
+  rt_angular_velocity_msg_time =  rclcpp::Clock().now();
 }
 
 template <size_t DOF>
@@ -549,7 +549,7 @@ void Wam_Subscribers<DOF>::rt_linear_velocity_cb(
       linear_velocity_mag = msg->magnitude;
     }
   }
-  rt_linear_velocity_msg_time = msg->header.stamp;
+  rt_linear_velocity_msg_time =  rclcpp::Clock().now();
 }
 
 template <size_t DOF>
@@ -562,7 +562,7 @@ void Wam_Subscribers<DOF>::rt_cart_position_cb(
     rt_cartesian_position_cmd << msg->point.x, msg->point.y, msg->point.z;
     new_rt_cmd = true;
   }
-  rt_cart_position_cmd_msg_time = msg->header.stamp;
+  rt_cart_position_cmd_msg_time =  rclcpp::Clock().now();
 }
 
 template <size_t DOF>
@@ -584,7 +584,7 @@ void Wam_Subscribers<DOF>::rt_cart_pose_cb(
     rt_cartesian_orientation_rl.w() = msg->orientation_rate_limits[3];
     new_rt_cmd = true;
   }
-  rt_pose_cmd_msg_time = msg->header.stamp;
+  rt_pose_cmd_msg_time =  rclcpp::Clock().now();
 }
 
 template <size_t DOF>
@@ -602,7 +602,7 @@ void Wam_Subscribers<DOF>::rt_cart_orientation_cb(
     rt_cartesian_orientation_cmd.w() = msg->orientation.w;
     new_rt_cmd = true;
   }
-  rt_cart_orientation_cmd_msg_time = msg->header.stamp;
+  rt_cart_orientation_cmd_msg_time =  rclcpp::Clock().now();
 }
 
 template <size_t DOF>
@@ -619,7 +619,7 @@ void Wam_Subscribers<DOF>::rt_joint_velocity_cb(
     }
     new_rt_cmd = true;
   }
-  rt_joint_velocity_msg_time = msg->header.stamp;
+  rt_joint_velocity_msg_time =  rclcpp::Clock().now();
 }
 
 template <size_t DOF>
