@@ -101,7 +101,15 @@ source ~/barrett-ros2-pkg/source.sh
 source ~/barrett-ros2-pkg/source_ros1.sh
 ros2 launch wam_node wam_node.launch.py
 ```
-
+### Running WAM Demos
+##### Teach and Play
+Run either ```wam_node``` or ```wam_sim``` as described above.
+In a new terminal, source ROS1 and the ```wam_demos``` package, and run the teach and play demo:
+```sh
+source ~/barrett_ros2_pkg/source_ros1.sh
+rosrun wam_demos wam_teach_and_play
+```
+This demo uses rosbags for saving and playing back trajectories.
 ### Subscribed Topics:
 To check all the available Topics, run either ```wam_node``` or ```wam_sim``` as described above, and run ```ros2 topic list```
 
