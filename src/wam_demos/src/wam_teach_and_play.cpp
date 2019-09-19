@@ -21,7 +21,6 @@ class Teach_and_Play {
   void start_teaching();
   void stop_teaching();
   void play();
-  void play_();
   Teach_and_Play(std::string bag_name_, ros::Publisher rt_jp_pub_) {
     bag_name = bag_name_;
     rt_jp_pub = rt_jp_pub_;
@@ -34,7 +33,6 @@ void Teach_and_Play::wam_joint_position_cb(
     const sensor_msgs::JointState::ConstPtr& msg) {
   wam_jp.joint_states.resize(msg->position.size());
   wam_jp.rate_limits.resize(msg->position.size());
- // wam_jp.header.stamp = ros::Time::now();
   for (int i = 0; i < msg->position.size(); i++) {
     wam_jp.joint_states.at(i) = msg->position.at(i);
     wam_jp.rate_limits.at(i) = rate_limits;
