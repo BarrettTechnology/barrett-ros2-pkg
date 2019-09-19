@@ -41,8 +41,8 @@
 #include "CustomSystems.h"
 using namespace std::chrono_literals;
 using namespace barrett;
-static const int PUBLISH_FREQ = 500;
-rclcpp::Time rt_msg_timeout(0,30000000);  //Timeout for RT messages: 0.3 seconds
+static const int PUBLISH_FREQ = 250;
+rclcpp::Time rt_msg_timeout(0,500000000);  //Timeout for RT messages: 0.3 seconds
 static const double SPEED = 0.03; // Default Cartesian Velocity
 //Simple Function for converting Quaternion to RPY
 math::Vector<3>::type toRPY(Eigen::Quaterniond inquat)
@@ -312,6 +312,7 @@ protected:
   Eigen::Quaterniond wam_tool_orientation;
   jp_type js;
   jv_type jv;
+  jt_type jt;
   // ROS2 messages
   geometry_msgs::msg::Pose pose;
   sensor_msgs::msg::JointState jp;
@@ -324,15 +325,15 @@ public:
       : Node("Wam_Publishers"), wam(wam_) {
     jp_pub = this->create_publisher<sensor_msgs::msg::JointState>(
         "/joint_states", 100);
-   // pose_pub = this->create_publisher<geometry_msgs::msg::Pose>("/wam/ToolPose", 100);
+    pose_pub = this->create_publisher<geometry_msgs::msg::Pose>("/wam/ToolPose", 100);
     jp.name.resize(DOF);
     for (int i = 0; i < (int)DOF; i++) {
       jp.name.at(i) = "q" + std::to_string(i+1);
     }
     timer_jp = this->create_wall_timer(
         2ms, std::bind(&Wam_Publishers::publish_jp, this));
-   // timer_pose = this->create_wall_timer(
-    //    2ms, std::bind(&Wam_Publishers::publish_pose, this));
+    timer_pose = this->create_wall_timer(
+        2ms, std::bind(&Wam_Publishers::publish_pose, this));
   }
 };
 
@@ -341,10 +342,13 @@ void Wam_Publishers<DOF>::publish_jp() {
   js = wam.getJointPositions();
   jp.position.resize(DOF);
   jp.velocity.resize(DOF);
+  jp.effort.resize(DOF);
   jv = wam.getJointVelocities();
+  jt = wam.getJointTorques();
   for (int i = 0; i < (int)DOF; i++) {
     jp.position.at(i) = js(i);
     jp.velocity.at(i) = jv(i);
+    jp.effort.at(i) = jt(i);
   }
   jp_pub->publish(jp);
 }
@@ -447,7 +451,7 @@ class Wam_Subscribers : public rclcpp::Node {
     angular_velocity_mag = SPEED;
     pm.getExecutionManager()->startManaging(ramp); //starting ramp manager
     pm.getExecutionManager()->startManaging(ramp1); //starting ramp manager
-    rt_joint_position_status = false;
+  //  rt_joint_position_status = false;
     rt_pose_velocity_status = false;
     rt_linear_velocity_status = false;
     rt_angular_velocity_status = false;
@@ -780,13 +784,17 @@ void Wam_Subscribers<DOF>::UpdateRT() {
     rt_angular_velocity_status = rt_pose_cmd_status = rt_cart_position_cmd_status = 
     rt_cart_orientation_cmd_status = rt_joint_velocity_status = false;
     wam.moveTo(wam.getJointPositions()); //holds if out of timeout
+    RCLCPP_ERROR(this->get_logger(),"RT Control timed-out");
   }
 }
 template <size_t DOF>
 int wam_main(int argc, char **argv, ProductManager &pm,
              systems::Wam<DOF> &wam) {
   BARRETT_UNITS_TEMPLATE_TYPEDEFS(DOF);
+  wam.gravityCompensate(true);
   rclcpp::init(argc, argv);
+  pm.getSafetyModule()->setVelocityLimit(1.5);
+	pm.getSafetyModule()->setTorqueLimit(3.0);
   auto node_pub = std::make_shared<Wam_Publishers<DOF>>(wam);
   auto node_srv = std::make_shared<Wam_Services<DOF>>(
       wam, "/wam/moveHome", "/wam/gravityCompensate", "/wam/idle");
