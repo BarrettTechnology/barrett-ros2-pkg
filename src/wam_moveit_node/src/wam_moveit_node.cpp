@@ -50,6 +50,7 @@ class Wam_Node {
   sensor_msgs::JointState jp;
  public:
   ros::Publisher wam_tool_pose_pub;
+  ros::Publisher wam_joint_position_pub;
   void jp_sub_cb(const sensor_msgs::JointState::ConstPtr& jp);
   //service callbacks
   bool joint_move_cb(wam_srvs::JointMove::Request& req, wam_srvs::JointMove::Response& res);
@@ -76,6 +77,7 @@ class Wam_Node {
   void rt_joint_velocity_cb(const wam_msgs::RTJointVelocities::ConstPtr& msg);
   //Function to Publish messages
   void publishWAM();
+  void EvenTrajTime(moveit::planning_interface::MoveGroupInterface::Plan *wam_plan, double endTime);
   Wam_Node(moveit::planning_interface::MoveGroupInterface& wam_interface_)
       : wam_interface(wam_interface_) {
     wam_interface.setMaxVelocityScalingFactor(max_velocity_scaling_factor);
@@ -127,6 +129,15 @@ std::vector<double> Wam_Node<DOF>::parseHomeData() {
 }
 
 template <size_t DOF>
+void Wam_Node<DOF>::EvenTrajTime(moveit::planning_interface::MoveGroupInterface::Plan *wam_plan, double endTime) {
+  moveit_msgs::RobotTrajectory traj = wam_plan->trajectory_;
+  double timeSteps = endTime/traj.joint_trajectory.points.size();
+  for (int i = 0; i < traj.joint_trajectory.points.size(); i++) {
+    wam_plan->trajectory_.joint_trajectory.points.at(i).time_from_start = ros::Duration((timeSteps * i));
+  }
+}
+
+template <size_t DOF>
 bool Wam_Node<DOF>::joint_move_cb(wam_srvs::JointMove::Request& req,
                    wam_srvs::JointMove::Response& res) {
   res.response = true;
@@ -139,7 +150,8 @@ bool Wam_Node<DOF>::joint_move_cb(wam_srvs::JointMove::Request& req,
                   moveit::planning_interface::MoveItErrorCode::SUCCESS);
   if (success) {
     ROS_INFO_STREAM("Moving WAM to Joint Positions:\n" << req.joint_state);
-    wam_interface.asyncExecute(wam_plan);  //execute plan in a non blocking manner. Allows for stopping trajectory
+    wam_interface.execute(wam_plan);  //execute plan in a non blocking manner. Allows for stopping trajectory
+    ROS_INFO("Plan Executed");
     res.response = true;
   } else {
     ROS_ERROR_STREAM("Could not move WAM to Joint Positions:\n" << req.joint_state);
@@ -452,25 +464,24 @@ void Wam_Node<DOF>::publishWAM() {
 
 template <size_t DOF>
 void Wam_Node<DOF>::rt_joint_position_cb(const wam_msgs::RTJointPositions::ConstPtr& msg) {
-  wam_interface.stop();
+  sensor_msgs::JointState wam_rt_jp;
   if (msg->joint_states.size() != DOF) {
     ROS_ERROR("Invalid number of Joint Positions received. Please enter %lu Joint Positions", DOF);
     return;
   } else {
-    ros::AsyncSpinner spinner(2);
-    spinner.start();
-    wam_interface.setStartStateToCurrentState();
-    wam_interface.setJointValueTarget(msg->joint_states);
-    moveit::planning_interface::MoveGroupInterface::Plan wam_plan;
-    bool success = (wam_interface.plan(wam_plan) ==
-                    moveit::planning_interface::MoveItErrorCode::SUCCESS);
-    if (success) {
-      wam_interface.asyncExecute(wam_plan);  // execute plan in a non blocking manner. Allows for stopping trajectory
-    } else {
-      ROS_ERROR("Could not move WAM to Commanded Joint Positions");
+    wam_rt_jp.position.resize(DOF);
+    wam_rt_jp.velocity.resize(DOF);
+    wam_rt_jp.effort.resize(DOF);
+    wam_rt_jp.name.resize(DOF);
+    wam_rt_jp.header.stamp = ros::Time::now();
+    for (int i = 0; i < msg->joint_states.size(); i++){
+      wam_rt_jp.name.at(i) = "q" + std::to_string(i+1);
+      wam_rt_jp.position.at(i) = msg->joint_states.at(i);
+      wam_rt_jp.velocity.at(i) = 0;
+      wam_rt_jp.effort.at(i) = 0;
     }
-    spinner.stop();
-  }
+    wam_joint_position_pub.publish(wam_rt_jp);
+  } 
 }
 
 template <size_t DOF>
@@ -479,7 +490,7 @@ void Wam_Node<DOF>::rt_pose_velocity_cb(
   wam_interface.stop();
   ros::AsyncSpinner spinner(2);
   spinner.start();
-  robot_state::RobotStatePtr goalState = wam_interface.getCurrentState();
+  robot_state::RobotStatePtr goalState = wam_interface.getCurrentState(0);
   geometry_msgs::Twist twist;
   twist.linear.x = msg->linear_velocity_direction[0] * msg->linear_velocity_magnitude;
   twist.linear.y = msg->linear_velocity_direction[1] * msg->linear_velocity_magnitude;
@@ -674,6 +685,8 @@ int wam_main() {
   wam_interface.setStartStateToCurrentState();
   wam_node.wam_tool_pose_pub =
       n.advertise<geometry_msgs::PoseStamped>("/wam/ToolPose", 100);
+  wam_node.wam_joint_position_pub =
+      n.advertise<sensor_msgs::JointState>("/joint_states", 100);
   ros::ServiceServer joint_move_srv = n.advertiseService("/wam/moveToJointPosition", &Wam_Node<DOF>::joint_move_cb, &wam_node);
   ros::ServiceServer cart_ortn_move_srv = n.advertiseService("/wam/moveToCartOrientation", &Wam_Node<DOF>::cart_ortn_move_cb, &wam_node);
   ros::ServiceServer cart_position_move_srv = n.advertiseService("/wam/moveToCartPosition", &Wam_Node<DOF>::cart_pos_move_cb, &wam_node);
