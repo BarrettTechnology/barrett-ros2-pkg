@@ -81,7 +81,6 @@ Launch the simulation: `ros2 launch wam_sim wam_4DOF_sim.launch.py`
 
 **Note: The simulation will not work with the WAM Arm attached. If you wish to run the simulation in conjunction with `wam_node`, run the empty simulation:**
 ```sh
-source ~/barrett-ros2-pkg/source_ros1.sh
 source ~/barrett-ros2-pkg/source.sh
 ros2 launch wam_sim wam_empty_4DOF_sim.launch.py
 ```
