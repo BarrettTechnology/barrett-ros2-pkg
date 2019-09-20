@@ -19,7 +19,12 @@ include_directories(
 add_definitions(
    -std=c++11
  )
-add_executable(wam_teach_and_play  
-    src/wam_teach_and_play.cpp
+add_executable(teach  
+    src/teach.cpp
 )
-target_link_libraries(wam_teach_and_play ${catkin_LIBRARIES})
+target_link_libraries(teach ${catkin_LIBRARIES})
+
+add_executable(play  
+    src/play.cpp
+)
+target_link_libraries(play ${catkin_LIBRARIES})

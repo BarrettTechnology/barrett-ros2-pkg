@@ -42,11 +42,7 @@
 using namespace std::chrono_literals;
 using namespace barrett;
 static const int PUBLISH_FREQ = 250;
-<<<<<<< Updated upstream
 rclcpp::Time rt_msg_timeout(0,500000000);  //Timeout for RT messages: 0.3 seconds
-=======
-rclcpp::Time rt_msg_timeout(1,0);  //Timeout for RT messages: 0.3 seconds
->>>>>>> Stashed changes
 static const double SPEED = 0.03; // Default Cartesian Velocity
 //Simple Function for converting Quaternion to RPY
 math::Vector<3>::type toRPY(Eigen::Quaterniond inquat)
@@ -56,7 +52,6 @@ math::Vector<3>::type toRPY(Eigen::Quaterniond inquat)
   tf2::Matrix3x3(q).getRPY(newRPY[0], newRPY[1], newRPY[2]);
   return newRPY;
 }
-
 
 template <size_t DOF>
 class Wam_Services : public rclcpp::Node {
