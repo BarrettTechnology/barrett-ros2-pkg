@@ -3,6 +3,7 @@
 #include "geometry_msgs/msg/point.hpp"
 #include "geometry_msgs/msg/quaternion.hpp"
 #include "geometry_msgs/msg/pose.hpp"
+#include "geometry_msgs/msg/twist.hpp"
 #include "rclcpp/rclcpp.hpp"
 #include "sensor_msgs/msg/joint_state.hpp"
 #include "trajectory_msgs/msg/joint_trajectory.hpp"
@@ -305,26 +306,38 @@ class Wam_Publishers : public rclcpp::Node {
 protected:
   rclcpp::Publisher<sensor_msgs::msg::JointState>::SharedPtr jp_pub;
   rclcpp::Publisher<geometry_msgs::msg::Pose>::SharedPtr pose_pub;
+  rclcpp::Publisher<geometry_msgs::msg::Twist>::SharedPtr toolVelocityPub;
   // Libbarrett
   systems::Wam<DOF> &wam;
   pose_type wam_tool_pose;
+  pose_type curToolPose, prevToolPose;
+  rclcpp::Time curVelPublishTime, prevVelPublishTime;
   Eigen::Quaterniond wam_tool_orientation;
   jp_type js;
   jv_type jv;
   jt_type jt;
+  bool firstPublish;
+  geometry_msgs::msg::Twist calcToolVelocity(rclcpp::Time curVelPublishTime,
+                                        rclcpp::Time prevVelPublishTime,
+                                        pose_type curToolPose,
+                                        pose_type prevToolPose);
   // ROS2 messages
   geometry_msgs::msg::Pose pose;
   sensor_msgs::msg::JointState jp;
-  rclcpp::TimerBase::SharedPtr timer_jp, timer_pose;
+  geometry_msgs::msg::Twist wamToolVelocity;
+  rclcpp::TimerBase::SharedPtr timer_jp, timer_pose, toolVelocityTimer;
   void publish_jp();
   void publish_pose();
+  void publishToolVelocity();
 
 public:
   explicit Wam_Publishers(systems::Wam<DOF> &wam_)
       : Node("Wam_Publishers"), wam(wam_) {
+    firstPublish = true;
     jp_pub = this->create_publisher<sensor_msgs::msg::JointState>(
         "/joint_states", 100);
     pose_pub = this->create_publisher<geometry_msgs::msg::Pose>("/wam/ToolPose", 100);
+    toolVelocityPub = this->create_publisher<geometry_msgs::msg::Twist>("/wam/toolVelocity",100);
     jp.name.resize(DOF);
     for (int i = 0; i < (int)DOF; i++) {
       jp.name.at(i) = "q" + std::to_string(i+1);
@@ -333,6 +346,7 @@ public:
         2ms, std::bind(&Wam_Publishers::publish_jp, this));
     timer_pose = this->create_wall_timer(
         2ms, std::bind(&Wam_Publishers::publish_pose, this));
+    toolVelocityTimer = this->create_wall_timer(2ms, std::bind(&Wam_Publishers::publishToolVelocity, this));
   }
 };
 
@@ -363,6 +377,46 @@ void Wam_Publishers<DOF>::publish_pose() {
   pose.orientation.z = wam_tool_pose.get<1>().z();
   pose.orientation.w = wam_tool_pose.get<1>().w();
   pose_pub->publish(pose);
+}
+
+template <size_t DOF>
+geometry_msgs::msg::Twist Wam_Publishers<DOF>::calcToolVelocity(rclcpp::Time curVelPublishTime,
+                                           rclcpp::Time prevVelPublishTime,
+                                           pose_type curToolPose,
+                                           pose_type prevToolPose) {
+  geometry_msgs::msg::Twist toolVelocity;
+  toolVelocity.linear.x = (curToolPose.get<0>()(0) - prevToolPose.get<0>()(0)) / ((curVelPublishTime.nanoseconds() - prevVelPublishTime.nanoseconds()) * 1000000000);
+  toolVelocity.linear.y = (curToolPose.get<0>()(1) - prevToolPose.get<0>()(1)) / ((curVelPublishTime.nanoseconds() - prevVelPublishTime.nanoseconds()) * 1000000000);
+  toolVelocity.linear.z = (curToolPose.get<0>()(2) - prevToolPose.get<0>()(2)) / ((curVelPublishTime.nanoseconds() - prevVelPublishTime.nanoseconds()) * 1000000000);
+  
+  math::Vector<3>::type curWamRPY = toRPY(curToolPose.get<1>());
+  math::Vector<3>::type prevWamRPY = toRPY(prevToolPose.get<1>());
+  toolVelocity.angular.x = (curWamRPY(0) - prevWamRPY(0)) / ((curVelPublishTime.nanoseconds() - prevVelPublishTime.nanoseconds()) * 1000000000);
+  toolVelocity.angular.y = (curWamRPY(1) - prevWamRPY(1)) / ((curVelPublishTime.nanoseconds() - prevVelPublishTime.nanoseconds()) * 1000000000);
+  toolVelocity.angular.z = (curWamRPY(2) - prevWamRPY(2)) / ((curVelPublishTime.nanoseconds() - prevVelPublishTime.nanoseconds()) * 1000000000);
+  return toolVelocity;
+}
+
+template<size_t DOF>
+void Wam_Publishers<DOF>::publishToolVelocity() {
+  if (firstPublish) {
+    firstPublish = false;
+    prevToolPose = wam.getToolPose();
+    prevVelPublishTime = rclcpp::Node::now();
+    wamToolVelocity.linear.x = 0;
+    wamToolVelocity.linear.y = 0;
+    wamToolVelocity.linear.z = 0;
+    wamToolVelocity.angular.x = 0;
+    wamToolVelocity.angular.y = 0;
+    wamToolVelocity.angular.z = 0;
+    toolVelocityPub->publish(wamToolVelocity); 
+  } else {
+    curVelPublishTime = rclcpp::Node::now();
+    curToolPose = wam.getToolPose();
+    toolVelocityPub->publish(calcToolVelocity(curVelPublishTime, prevVelPublishTime, curToolPose, prevToolPose));
+    prevToolPose = curToolPose;
+    prevVelPublishTime = curVelPublishTime;
+  }
 }
 
 template <size_t DOF>
