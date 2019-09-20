@@ -104,12 +104,14 @@ ros2 launch wam_node wam_node.launch.py
 ### Running WAM Demos
 ##### Teach and Play
 Run either ```wam_node``` or ```wam_sim``` as described above.
+
 **To teach**, in a new terminal, source ROS1 and the ```wam_demos``` package, and run the ```teach``` executable:
 ```sh
 source ~/barrett-ros2-pkg/source_ros1.sh
 rosrun wam_demos teach <bag-name>
 ```
 The ```<bag-name>``` field is optional and can be used to specify a name for the saved rosbag. The rosbags are saved in the ```wam_rosbags``` folder.
+
 **To play**, source ROS1 and the ```wam_demos``` package, and run the ```play``` executable:
 ```sh
 source ~/barrett-ros2-pkg/source_ros1.sh
