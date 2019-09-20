@@ -18,9 +18,11 @@ endif()
 # find dependencies
 find_package(ament_cmake REQUIRED)
 find_package (sensor_msgs REQUIRED)
+find_package (std_srvs REQUIRED)
 find_package(builtin_interfaces REQUIRED)
 find_package (rclcpp REQUIRED)
 find_package(wam_srvs REQUIRED)
+find_package(wam_msgs REQUIRED)
 find_package(geometry_msgs REQUIRED)
 find_package(trajectory_msgs REQUIRED)
 
@@ -40,18 +42,20 @@ ament_target_dependencies(wam_node
   "trajectory_msgs"
   "wam_srvs"
   "Barrett"
+  "std_srvs"
+  "wam_msgs"
 )
 
-add_executable(wam_4DOF
-  src/wam_sim_4DOF.cpp
+add_executable(wam_node_sim
+  src/wam_node_sim.cpp
 )
-ament_target_dependencies(wam_4DOF
+ament_target_dependencies(wam_node_sim
   "rclcpp"
   "sensor_msgs"
   "geometry_msgs"
   "trajectory_msgs"
   "wam_srvs"
-  "Barrett"
+  "std_srvs"
 )
 target_link_libraries(wam_node ${BARRETT_LIBRARIES})
 
@@ -61,10 +65,13 @@ install(TARGETS
 DESTINATION lib/${PROJECT_NAME}
 )
 install(TARGETS
-  wam_4DOF
+  wam_node_sim
 DESTINATION lib/${PROJECT_NAME}
 )
-
+install(DIRECTORY
+  launch
+  DESTINATION share/${PROJECT_NAME}
+) 
 
 ###Define launch file
 #install(DIRECTORY

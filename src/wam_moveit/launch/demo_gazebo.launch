@@ -22,7 +22,7 @@
   <arg name="gazebo_gui" default="true"/>
   <arg name="paused" default="false"/>
   <!-- By default, use the urdf location provided from the package -->
-  <arg name="urdf_path" default="$(find Shelled_4DOF)/urdf/Shelled_4DOF.urdf"/>
+  <arg name="urdf_path" default="$(find wam4dof)/urdf/wam4dof.urdf"/>
 
   <!-- launch the gazebo simulator and spawn the robot -->
   <include file="$(find wam_moveit)/launch/gazebo.launch" >

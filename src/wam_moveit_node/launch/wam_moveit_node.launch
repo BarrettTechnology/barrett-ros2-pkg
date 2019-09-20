@@ -1,0 +1,12 @@
+<launch>
+  <arg name="4dof"/>
+  <arg name="7dof"/>
+  <group if="$(arg 4dof)">
+    <node pkg="wam_moveit_node" type="wam_moveit_node" name="wam_moveit_node" args="4" output="screen"/>
+    <include file="$(find wam_moveit)/launch/wam_moveit.launch"/>
+  </group>
+  <group if="$(arg 7dof)">
+    <node pkg="wam_moveit_node" type="wam_moveit_node" name="wam_moveit_node" args="7" output="screen"/>
+    <include file="$(find wam_moveit_7w)/launch/wam_moveit.launch"/>
+  </group>
+</launch>

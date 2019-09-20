@@ -1,6 +1,7 @@
 controller_list:
   - name: fake_wam_controller
     joints:
-      - J1
-      - J2
-      - J4
+      - q1
+      - q2
+      - q3
+      - q4

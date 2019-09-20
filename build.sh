@@ -1,10 +1,13 @@
 #!/bin/bash
 source /opt/ros/dashing/setup.bash
-cd wam_srvs
+cd wam_msgs
 colcon build
 source install/setup.bash
-cd ../wam_node
+cd ../wam_srvs
+colcon build
+source install/setup.bash
 
+cd ../wam_node
 colcon build
 
 cd ../wam_sim

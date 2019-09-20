@@ -1,11 +1,11 @@
 moveit_setup_assistant_config:
   URDF:
-    package: Shelled_4DOF
-    relative_path: urdf/Shelled_4DOF.urdf
+    package: wam4dof
+    relative_path: urdf/wam4dof.urdf
     xacro_args: ""
   SRDF:
-    relative_path: config/Shelled_4DOF.srdf
+    relative_path: config/wam4dof.srdf
   CONFIG:
-    author_name: barrett
+    author_name: support@barrett.com
     author_email: support@barrett.com
-    generated_timestamp: 1564518189
+    generated_timestamp: 1567101300

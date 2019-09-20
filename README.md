@@ -20,64 +20,167 @@ This repository includes the following components:
 - TBD
 
 ### Pre-Requisites
-Perform an install of [ROS 2 Dashing Diademata](https://index.ros.org/doc/ros2/Installation/Dashing/). You will need the `robot_state_publisher` and `ros1_bridge` packages (included in the full install) to run the wam simulator.
+Perform an install of ROS 2 Dashing Diademata [via Debian](https://index.ros.org//doc/ros2/Installation/Dashing/Linux-Install-Debians/) (recommended) or [source](https://index.ros.org/doc/ros2/Installation/Dashing/Linux-Development-Setup/). You will need the `robot_state_publisher` package to run the wam simulator:
 ```sh
 sudo apt-get install ros-dashing-robot-state-publisher
-sudo apt-get install ros-dashing-ros1-bridge
+```
+You will also need the `ros1_bridge` package. In order to use custom `msg` and `srv` files with the ROS1 bridge, it needs to be built from source. Clone the git repository in a new workspace (it will be built after building the custom `msg` and `srv` files) and install it's dependencies.
+```sh
+sudo apt-get install ros-dashing-launch*
+cd ~
+mkdir -p ros1-bridge-ws
+cd ~/ros1-bridge-ws
+git clone https://github.com/ros2/ros1_bridge.git
 ```
 **Do not source or add the ROS distro to `bashrc`**.
+
 You will also need colcon to build the package:
 ```sh
 sudo apt install python3-colcon-common-extensions
 ```
-Also, perform an install of [ROS Melodic](http://wiki.ros.org/melodic/Installation/Ubuntu) (needed for Moveit). You will also need the Moveit package:
+Also, perform an install of [ROS Melodic](http://wiki.ros.org/melodic/Installation/Ubuntu) (needed for ```wam_sim```). 
+You will also need the Moveit package:
 ```sh
 sudo apt-get install ros-melodic-moveit
 ```
 **Do not source or add any of the ROS distros to `bashrc`**.
-Also install [Libbarret](https://git.barrett.com/software/libbarrett), which is a real-time controls library written in C++ that runs the WAM Arm.
+
+Also install [Libbarret 2.0.0](https://git.barrett.com/software/libbarrett), which is a real-time controls library written in C++ that runs the WAM Arm.
 ### Installation instructions
 Clone the repo to your home directory:
 ```sh
 cd ~
 git clone https://git.barrett.com/software/barrett-ros2-pkg.git
 ```
-Navigate to the barrett-ros2-pkg folder and run the build script:
+Build the `barrett-ros2-pkg` and the `ros1_bridge ` packages:
 ```sh
 cd ~/barrett-ros2-pkg/
+source ~/barrett-ros2-pkg/source_ros1.sh
 ./build.sh
+source ~/barrett-ros2-pkg/source.sh
+cd ~/ros1-bridge-ws
+colcon build --symlink-install --packages-select ros1_bridge --cmake-force-configure
 ```
-
-### Running the simulation
-Source ROS1 and build all the packages by sourcing the `source_ros1.sh`:
+Source the `ros1_bridge` before running any of the launch files, or add it to `bashrc`:
 ```sh
-source source_ros1.sh
+echo 'source ~/ros1-bridge-ws/install/local_setup.bash' >> ~/.bashrc
 ```
+### Running the Simulation
+**Note: The simulation requires a new terminal with ROS2 sourced first, and then ROS1. This is a requirement to run the ```ros1_bridge```.**
+
 Source ROS2 and all the packages by running the source script:
 ```sh
-source source.sh
+source ~/barrett-ros2-pkg/source.sh
 ```
+Source ROS1 and build all the packages by sourcing the `source_ros1.sh`:
+```sh
+source ~/barrett-ros2-pkg/source_ros1.sh
+```
+##### WAM Simulation with 4DOF link: 
 Launch the simulation: `ros2 launch wam_sim wam_4DOF_sim.launch.py`
 
-Alternatively, you can choose to run a demo simulation, that moves the WAM to random joint positions within it's joint limits: `ros2 launch wam_sim wam_rand_sim_4DOF.launch.py`
-### Running WAM Node
-Run the `wam_node` executable:
+**Note: The simulation will not work with the WAM Arm attached. If you wish to run the simulation in conjunction with `wam_node`, run the empty simulation:**
 ```sh
-ros2 run wam_node wam_node
-```
-**Note: Running the simulation launch files described in the section above will cause conflicts with WAM Node. If you wish to run the simulation alongside WAM Node, run the empty simulation**
-
-```sh
+source ~/barrett-ros2-pkg/source_ros1.sh
+source ~/barrett-ros2-pkg/source.sh
 ros2 launch wam_sim wam_empty_4DOF_sim.launch.py
 ```
-Source the ros1 package and run the `wam_pose` launch file for ros1 in another terminal 
-```sh
-source source_ros1.sh
-roslaunch wam_pose wam_pose
-```
-This launches the ros1 packages, and uses the ros1 bridge with moveit! to compute forward kinematics and get the end effector pose.
-## Contributing
+##### WAM Simulation with 7DOF link: 
+Launch the simulation: `ros2 launch wam_sim wam_7DOF_sim.launch.py`
 
+**Note: The simulation will not work with the WAM Arm attached. If you wish to run the simulation in conjunction with `wam_node`, run the empty simulation:**
+```sh
+source ~/barrett-ros2-pkg/source.sh
+ros2 launch wam_sim wam_empty_7DOF_sim.launch.py
+```
+### Running WAM Node
+**Note: The WAM Node requires a new terminal with ROS2 sourced first, and then ROS1. This is a requirement to run the ```ros1_bridge```.**
+Source ROS1 and ROS2 in a new terminal and launch ```wam_node``` **with the WAM Arm connected**:
+```sh
+source ~/barrett-ros2-pkg/source.sh
+source ~/barrett-ros2-pkg/source_ros1.sh
+ros2 launch wam_node wam_node.launch.py
+```
+
+### Subscribed Topics:
+To check all the available Topics, run either ```wam_node``` or ```wam_sim``` as described above, and run ```ros2 topic list```
+
+* **`/wam/RTJointPositionCMD`** **Type**: *wam_msgs/RTJointPositions*
+
+Topic to command continuous joint positions to the WAM. 
+* **`/wam/RTLinearandAngularVelocityCMD`** **Type**: *wam_msgs/RTLinearandAngularVelocity*
+
+Topic to command continuous linear and angular velocities to the end-effector of the WAM. 
+* **`/wam/RTAngularVelocityCMD`** **Type**: *wam_msgs/RTAngularVelocity*
+
+Topic to command continuous angular velocities to the end-effector of the WAM.
+* **`/wam/RTLinearVelocityCMD`** **Type**: *wam_msgs/RTLinearVelocity*
+
+Topic to command continuous linear velocities to the end-effector of the WAM.
+* **`/wam/RTCartPositionCMD`** **Type**: *wam_msgs/RTCartPosition*
+
+Topic to command continuous end-effector cartesian positions to the WAM. 
+* **`/wam/RTCartPoseCMD`** **Type**: *wam_msgs/RTCartPose*
+
+ Topic to command continuous end-effector cartesian poses to the WAM.
+* **`/wam/RTCartOrientationCMD`** **Type**: *wam_msgs/RTCartOrientation*
+
+ Topic to command continuous end-effector cartesian orientations to the WAM.
+* **`/wam/RTJointVelocityCMD`** **Type**: *wam_msgs/RTJointVelocities*
+
+Topic to command continuous joint velocities to the WAM.
+
+### Published Topics:
+To check all the available Topics, run either ```wam_node``` or ```wam_sim``` as described above, and run ```ros2 topic list```
+
+* **`/wam/ToolPose`** **Type**: [*geometry_msgs/PoseStamped*](http://docs.ros.org/melodic/api/geometry_msgs/html/msg/PoseStamped.html)
+
+Current end-effector pose of the WAM 
+* **`/joint_states`** **Type**: [*sensor_msgs/JointState*](http://docs.ros.org/melodic/api/sensor_msgs/html/msg/JointState.html)
+
+Current joint positions of the WAM
+
+### Services:
+To check all the available services, run either ```wam_node``` or ```wam_sim``` as described above, and run ```ros2 service list```
+
+* **`/wam/moveToJointPosition`** **Type**: *wam_srvs/JointMove*
+
+Service to command a single goal joint position to the WAM. Returns `true` on success and `false` on failure.
+* **`/wam/moveToCartOrientation`** **Type**: *wam_srvs/CartOrientationMove*
+
+ Service to command a single goal end-effector cartesian orientation to the WAM. Returns `true` on success and `false` on failure.
+* **`/wam/moveToCartPosition`** **Type**: *wam_srvs/CartPositionMove*
+
+Service to command a single goal end-effector cartesian position to the WAM. Returns `true` on success and `false` on failure.
+* **`/wam/moveToCartPose`** **Type**: *wam_srvs/CartPoseMove*
+
+Service to command a single goal end-effector cartesian pose to the WAM. Returns `true` on success and `false` on failure.
+* **`/wam/moveToJointTrajectory`** **Type**: *wam_srvs/JointTrajectoryMove*
+
+Service to command a single goal joint trajectory to the WAM. Returns `true` on success and `false` on failure.
+* **`/wam/moveHome`** **Type**: *wam_srvs/MoveToHome*
+
+Service to command the WAM to it's home position. Returns `true` on success and `false` on failure.
+* **`/wam/idle`** **Type**: *wam_srvs/Idle*
+
+Service to command the WAM to idle. This terminates the position controller (if active).
+* **`/wam/holdCartPosition`** **Type**: *wam_srvs/HoldCartPosition*
+
+Service to command the WAM to hold it's current end-effector cartesian position. The request field can be set to `false` to deactivate an existing hold, or `true` to activate one.
+* **`/wam/holdJointPosition`** **Type**: *wam_srvs/HoldJointPosition*
+
+Service to command the WAM to hold it's current joint position. The request field can be set to `false` to deactivate an existing hold, or `true` to activate one.
+* **`/wam/holdCartOrientation`** **Type**: *wam_srvs/HoldCartOrientation*
+
+Service to command the WAM to hold it's current end-effector cartesian orientation. The request field can be set to `false` to deactivate an existing hold, or `true` to activate one.
+* **`/wam/holdCartPose`** **Type**: *wam_srvs/HoldCartPose*
+
+Service to command the WAM to hold it's current end-effector cartesian pose. The request field can be set to `false` to deactivate an existing hold, or `true` to activate one.
+* **`/wam/gravityCompensate`** **Type**: *wam_srvs/GravityCompensate*
+
+Service to command the WAM to activate or deactivate gravity compensation.
+
+## Contributing
 Please see [CONTRIBUTING.md](CONTRIBUTING.md)
 
 ## Resources
