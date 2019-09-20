@@ -629,13 +629,11 @@ template <size_t DOF>
 void Wam_Subscribers<DOF>::UpdateRT() {
   if (rclcpp::Time(rt_joint_position_msg_time.nanoseconds() + rt_msg_timeout.nanoseconds())  > rclcpp::Clock().now()) {
     if (!rt_joint_position_status) {
-  //    RCLCPP_ERROR(this->get_logger(),"Reached here");
       jp_track.setValue(wam.getJointPositions());
       jp_rl.setLimit(jp_rl_cmd);
       systems::forceConnect(jp_track.output, jp_rl.input);
       wam.trackReferenceSignal(jp_rl.output);
     } else if (new_rt_cmd) {
-      //RCLCPP_ERROR(this->get_logger(),"Reached here2");
       jp_track.setValue(jp_cmd);
       jp_rl.setLimit(jp_rl_cmd);
     }
@@ -644,7 +642,6 @@ void Wam_Subscribers<DOF>::UpdateRT() {
   } else if (rclcpp::Time(rt_pose_velocity_msg_time.nanoseconds() + rt_msg_timeout.nanoseconds())  > rclcpp::Clock().now()) {
     if (!rt_pose_velocity_status) {
       cp_track.setValue(cp_type(0, 0, 0));
-      RCLCPP_ERROR(this->get_logger(),"Reached here1");
       co_track.setValue(math::Vector<3>::type(0, 0, 0));
       curr_cp.setValue(wam.getToolPosition());
       curr_co.setValue(toRPY(wam.getToolOrientation()));
@@ -669,7 +666,6 @@ void Wam_Subscribers<DOF>::UpdateRT() {
       ramp1.start();
       wam.trackReferenceSignal(rt_pose_cmd.output);
     } else if(new_rt_cmd) {
-      RCLCPP_ERROR(this->get_logger(),"Reached here2");
       ramp.reset();
       ramp1.reset();
       ramp.setSlope(linear_velocity_mag);
