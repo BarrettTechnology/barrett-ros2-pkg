@@ -29,7 +29,7 @@
 #include "wam_msgs/msg/rt_cart_pose.hpp"
 #include "wam_msgs/msg/rt_angular_velocity.hpp"
 #include "wam_msgs/msg/rt_linear_velocity.hpp"
-#include "wam_msgs/msg/rt_pose_velocity.hpp"
+#include "wam_msgs/msg/rt_linearand_angular_velocity.hpp"
 
 #include <barrett/products/product_manager.h>
 #include <barrett/standard_main_function.h>
@@ -426,8 +426,8 @@ class Wam_Subscribers : public rclcpp::Node {
  protected:
   rclcpp::Subscription<wam_msgs::msg::RTJointPositions>::SharedPtr
       rt_joint_positions_sub;
-  rclcpp::Subscription<wam_msgs::msg::RTPoseVelocity>::SharedPtr
-      rt_pose_velocity_sub;
+  rclcpp::Subscription<wam_msgs::msg::RTLinearandAngularVelocity>::SharedPtr
+      rt_linear_angular_velocity_sub;
   rclcpp::Subscription<wam_msgs::msg::RTAngularVelocity>::SharedPtr
       rt_angular_velocity_sub;
   rclcpp::Subscription<wam_msgs::msg::RTLinearVelocity>::SharedPtr
@@ -443,7 +443,7 @@ class Wam_Subscribers : public rclcpp::Node {
   ProductManager& pm;
   //RT Status indicators
   bool rt_joint_position_status; 
-  bool rt_pose_velocity_status; 
+  bool rt_linear_angular_velocity_status; 
   bool rt_linear_velocity_status;
   bool rt_angular_velocity_status;
   bool rt_pose_cmd_status; 
@@ -454,7 +454,7 @@ class Wam_Subscribers : public rclcpp::Node {
   double linear_velocity_mag, angular_velocity_mag;
   //Message Times
   rclcpp::Time rt_joint_position_msg_time; 
-  rclcpp::Time rt_pose_velocity_msg_time; 
+  rclcpp::Time rt_linear_angular_velocity_msg_time; 
   rclcpp::Time rt_linear_velocity_msg_time;
   rclcpp::Time rt_angular_velocity_msg_time;
   rclcpp::Time rt_pose_cmd_msg_time; 
@@ -488,7 +488,7 @@ class Wam_Subscribers : public rclcpp::Node {
   ToQuaternion to_quat;
   //subscription callbacks
   void rt_joint_position_cb(const wam_msgs::msg::RTJointPositions::SharedPtr msg);
-  void rt_pose_velocity_cb(const wam_msgs::msg::RTPoseVelocity::SharedPtr msg);
+  void rt_linear_angular_velocity_cb(const wam_msgs::msg::RTLinearandAngularVelocity::SharedPtr msg);
   void rt_angular_velocity_cb(const wam_msgs::msg::RTAngularVelocity::SharedPtr msg);
   void rt_linear_velocity_cb(const wam_msgs::msg::RTLinearVelocity::SharedPtr msg);
   void rt_cart_position_cb(const wam_msgs::msg::RTCartPosition::SharedPtr msg);
@@ -505,7 +505,7 @@ class Wam_Subscribers : public rclcpp::Node {
     pm.getExecutionManager()->startManaging(ramp); //starting ramp manager
     pm.getExecutionManager()->startManaging(ramp1); //starting ramp manager
   //  rt_joint_position_status = false;
-    rt_pose_velocity_status = false;
+    rt_linear_angular_velocity_status = false;
     rt_linear_velocity_status = false;
     rt_angular_velocity_status = false;
     rt_pose_cmd_status = false;
@@ -516,9 +516,9 @@ class Wam_Subscribers : public rclcpp::Node {
     rt_joint_positions_sub = this->create_subscription<wam_msgs::msg::RTJointPositions>(
         "/wam/RTJointPositionCMD", 100,
         std::bind(&Wam_Subscribers::rt_joint_position_cb, this, std::placeholders::_1));
-    rt_pose_velocity_sub = this->create_subscription<wam_msgs::msg::RTPoseVelocity>(
-        "/wam/RTPoseVelocityCMD", 100,
-        std::bind(&Wam_Subscribers::rt_pose_velocity_cb, this, std::placeholders::_1));
+    rt_linear_angular_velocity_sub = this->create_subscription<wam_msgs::msg::RTLinearandAngularVelocity>(
+        "/wam/RTLinearandAngularVelocityCMD", 100,
+        std::bind(&Wam_Subscribers::rt_linear_angular_velocity_cb, this, std::placeholders::_1));
     rt_angular_velocity_sub = this->create_subscription<wam_msgs::msg::RTAngularVelocity>(
         "/wam/RTAngularVelocityCMD", 100,
         std::bind(&Wam_Subscribers::rt_angular_velocity_cb, this, std::placeholders::_1));
@@ -561,9 +561,9 @@ void Wam_Subscribers<DOF>::rt_joint_position_cb(
 }
 
 template <size_t DOF>
-void Wam_Subscribers<DOF>::rt_pose_velocity_cb(
-    const wam_msgs::msg::RTPoseVelocity::SharedPtr msg) {
-  if (rt_pose_velocity_status) {
+void Wam_Subscribers<DOF>::rt_linear_angular_velocity_cb(
+    const wam_msgs::msg::RTLinearandAngularVelocity::SharedPtr msg) {
+  if (rt_linear_angular_velocity_status) {
     for (int i = 0; i < 3; i++) {
       rt_linear_velocity_cmd[i] = msg->linear_velocity_direction[i];
       rt_angular_velocity_cmd[i] = msg->angular_velocity_direction[i];
@@ -576,7 +576,7 @@ void Wam_Subscribers<DOF>::rt_pose_velocity_cb(
       angular_velocity_mag = msg->angular_velocity_magnitude;
     }
   }
-  rt_pose_velocity_msg_time =  rclcpp::Clock().now();
+  rt_linear_angular_velocity_msg_time =  rclcpp::Clock().now();
 }
 
 template <size_t DOF>
@@ -693,8 +693,8 @@ void Wam_Subscribers<DOF>::UpdateRT() {
     }
     rt_joint_position_status = true;
     new_rt_cmd = false;
-  } else if (rclcpp::Time(rt_pose_velocity_msg_time.nanoseconds() + rt_msg_timeout.nanoseconds())  > rclcpp::Clock().now()) {
-    if (!rt_pose_velocity_status) {
+  } else if (rclcpp::Time(rt_linear_angular_velocity_msg_time.nanoseconds() + rt_msg_timeout.nanoseconds())  > rclcpp::Clock().now()) {
+    if (!rt_linear_angular_velocity_status) {
       cp_track.setValue(cp_type(0, 0, 0));
       co_track.setValue(math::Vector<3>::type(0, 0, 0));
       curr_cp.setValue(wam.getToolPosition());
@@ -729,7 +729,7 @@ void Wam_Subscribers<DOF>::UpdateRT() {
       curr_cp.setValue(wam.tpoTpController.referenceInput.getValue());
       curr_co.setValue(toRPY(wam.tpoToController.referenceInput.getValue()));
     }
-    rt_pose_velocity_status = true;
+    rt_linear_angular_velocity_status = true;
     new_rt_cmd = false;
   } else if (rclcpp::Time(rt_angular_velocity_msg_time.nanoseconds() + rt_msg_timeout.nanoseconds())  > rclcpp::Clock().now()) {
     if (rt_angular_velocity_status) {
@@ -829,11 +829,11 @@ void Wam_Subscribers<DOF>::UpdateRT() {
     }
     rt_joint_velocity_status = true;
     new_rt_cmd = false;
-  } else if (rt_joint_position_status | rt_pose_velocity_status |
+  } else if (rt_joint_position_status | rt_linear_angular_velocity_status |
              rt_linear_velocity_status | rt_angular_velocity_status |
              rt_pose_cmd_status | rt_cart_position_cmd_status |
              rt_cart_orientation_cmd_status | rt_joint_velocity_status) {
-    rt_joint_position_status = rt_pose_velocity_status = rt_linear_velocity_status = 
+    rt_joint_position_status = rt_linear_angular_velocity_status = rt_linear_velocity_status = 
     rt_angular_velocity_status = rt_pose_cmd_status = rt_cart_position_cmd_status = 
     rt_cart_orientation_cmd_status = rt_joint_velocity_status = false;
     wam.moveTo(wam.getJointPositions()); //holds if out of timeout

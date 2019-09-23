@@ -30,7 +30,7 @@ set(msg_files
   "msg/RTCartPosition.msg"
   "msg/RTAngularVelocity.msg"
   "msg/RTLinearVelocity.msg"
-  "msg/RTPoseVelocity.msg"
+  "msg/RTLinearandAngularVelocity.msg"
   "msg/RTJointVelocities.msg"
 )
 rosidl_generate_interfaces(${PROJECT_NAME} 
