@@ -46,6 +46,7 @@ using namespace barrett;
 static const int PUBLISH_FREQ = 250;
 rclcpp::Time rt_msg_timeout(0,500000000);  //Timeout for RT messages: 0.3 seconds
 static const double SPEED = 0.03; // Default Cartesian Velocity
+const double defaultRateLimits = 1; //1m/s
 //Simple Function for converting Quaternion to RPY
 math::Vector<3>::type toRPY(Eigen::Quaterniond inquat)
 {
@@ -560,14 +561,18 @@ class Wam_Subscribers : public rclcpp::Node {
 template <size_t DOF>
 void Wam_Subscribers<DOF>::rt_joint_position_cb(
     const wam_msgs::msg::RTJointPositions::SharedPtr msg) {
-  if (msg->joint_states.size() != DOF || msg->rate_limits.size() != DOF) {
+  if (msg->joint_states.size() != DOF) {
     RCLCPP_ERROR(this->get_logger(), "Invalid Joint Position Command received. Please enter %d Joint Positions and Rate Limits", DOF);
     return;
   }
   if (rt_joint_position_status) {
     for (int i = 0; i < (int)DOF; i++) {
       jp_cmd[i] = msg->joint_states[i];
-      jp_rl_cmd[i] = msg->rate_limits[i];
+      if (msg->rate_limits.size() != DOF) {
+        jp_rl_cmd[i] = defaultRateLimits;
+      } else {
+        jp_rl_cmd[i] = msg->rate_limits[i];
+      }
     }
     new_rt_cmd = true;
   }
@@ -627,8 +632,14 @@ template <size_t DOF>
 void Wam_Subscribers<DOF>::rt_cart_position_cb(
     const wam_msgs::msg::RTCartPosition::SharedPtr msg) {
   if (rt_cart_position_cmd_status) {
-    for (int i = 0; i < 3; i++) {
-      rt_cartesian_position_rl[i] = msg->rate_limits[i];
+    if (msg->rate_limits.size() == 3) {
+      for (int i = 0; i < 3; i++) {
+        rt_cartesian_position_rl[i] = msg->rate_limits[i];
+      }
+    } else {
+      for (int i = 0; i < 3; i++) {
+        rt_cartesian_position_rl[i] = defaultRateLimits;
+      }
     }
     rt_cartesian_position_cmd << msg->point.x, msg->point.y, msg->point.z;
     new_rt_cmd = true;
@@ -640,19 +651,31 @@ template <size_t DOF>
 void Wam_Subscribers<DOF>::rt_cart_pose_cb(
     const wam_msgs::msg::RTCartPose::SharedPtr msg) {
   if (rt_pose_cmd_status) {
-    for (int i = 0; i < 3; i++) {
-      rt_cartesian_position_rl[i] = msg->position_rate_limits[i];
+    if (msg->position_rate_limits.size() == 3) {
+      for (int i = 0; i < 3; i++) {
+        rt_cartesian_position_rl[i] = msg->position_rate_limits[i];
+      }
+    } else {
+      for (int i = 0; i < 3; i++) {
+        rt_cartesian_position_rl[i] = defaultRateLimits;
+      }
     }
     rt_cartesian_position_cmd << msg->point.x, msg->point.y, msg->point.z;
-    rt_cartesian_orientation_cmd.x() =  msg->orientation.x;
+    rt_cartesian_orientation_cmd.x() = msg->orientation.x;
     rt_cartesian_orientation_cmd.y() = msg->orientation.y;
     rt_cartesian_orientation_cmd.z() = msg->orientation.z;
     rt_cartesian_orientation_cmd.w() = msg->orientation.w;
-
-    rt_cartesian_orientation_rl.x() =  msg->orientation_rate_limits[0];
-    rt_cartesian_orientation_rl.y() = msg->orientation_rate_limits[1];
-    rt_cartesian_orientation_rl.z() = msg->orientation_rate_limits[2];
-    rt_cartesian_orientation_rl.w() = msg->orientation_rate_limits[3];
+    if (msg->orientation_rate_limits.size == 4) {
+      rt_cartesian_orientation_rl.x() = msg->orientation_rate_limits[0];
+      rt_cartesian_orientation_rl.y() = msg->orientation_rate_limits[1];
+      rt_cartesian_orientation_rl.z() = msg->orientation_rate_limits[2];
+      rt_cartesian_orientation_rl.w() = msg->orientation_rate_limits[3];
+    } else {
+      rt_cartesian_orientation_rl.x() = defaultRateLimits;
+      rt_cartesian_orientation_rl.y() = defaultRateLimits;
+      rt_cartesian_orientation_rl.z() = defaultRateLimits;
+      rt_cartesian_orientation_rl.w() = defaultRateLimits;
+    }
     new_rt_cmd = true;
   }
   rt_pose_cmd_msg_time =  rclcpp::Clock().now();

@@ -183,7 +183,7 @@ bool Wam_Node<DOF>::joint_move_cb(wam_srvs::JointMove::Request& req,
                   moveit::planning_interface::MoveItErrorCode::SUCCESS);
   if (success) {
     ROS_INFO_STREAM("Moving WAM to Joint Positions:\n" << req.joint_state);
-    wam_interface.execute(wam_plan);  //execute plan in a non blocking manner. Allows for stopping trajectory
+    wam_interface.asyncExecute(wam_plan);  //execute plan in a non blocking manner. Allows for stopping trajectory
     ROS_INFO("Plan Executed");
     res.response = true;
   } else {
@@ -331,9 +331,9 @@ bool Wam_Node<DOF>::idle_cb(wam_srvs::Idle::Request& req,
   if (req.idle) {
     ros::AsyncSpinner spinner(2);
     spinner.start();
-    wam_interface.setStartStateToCurrentState();
+ //   wam_interface.setStartStateToCurrentState();
     wam_interface.stop(); //stop any trajectory execution, if one is active
-    moveit::planning_interface::MoveGroupInterface::Plan wam_plan;
+/*     moveit::planning_interface::MoveGroupInterface::Plan wam_plan;
     bool success = (wam_interface.plan(wam_plan) ==
                     moveit::planning_interface::MoveItErrorCode::SUCCESS);
     if (success) {
@@ -343,7 +343,8 @@ bool Wam_Node<DOF>::idle_cb(wam_srvs::Idle::Request& req,
     } else {
       ROS_ERROR("Could not Idle WAM");
       res.response = false;
-    }
+    } */
+    res.response = true;
     spinner.stop();
     return true;
   }
