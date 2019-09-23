@@ -665,7 +665,7 @@ void Wam_Subscribers<DOF>::rt_cart_pose_cb(
     rt_cartesian_orientation_cmd.y() = msg->orientation.y;
     rt_cartesian_orientation_cmd.z() = msg->orientation.z;
     rt_cartesian_orientation_cmd.w() = msg->orientation.w;
-    if (msg->orientation_rate_limits.size == 4) {
+    if (msg->orientation_rate_limits.size() == 4) {
       rt_cartesian_orientation_rl.x() = msg->orientation_rate_limits[0];
       rt_cartesian_orientation_rl.y() = msg->orientation_rate_limits[1];
       rt_cartesian_orientation_rl.z() = msg->orientation_rate_limits[2];
