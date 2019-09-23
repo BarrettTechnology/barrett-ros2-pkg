@@ -36,6 +36,7 @@ set(srv_files
   "srv/CartPositionMove.srv"
   "srv/CartPoseMove.srv"
   "srv/JointTrajectoryMove.srv"
+  "srv/VelocityLimit.srv"
 )
 rosidl_generate_interfaces(${PROJECT_NAME} 
   ${srv_files}

@@ -21,6 +21,7 @@
 #include "wam_srvs/srv/joint_trajectory_move.hpp"
 #include "wam_srvs/srv/cart_pose_move.hpp"
 #include "wam_srvs/srv/cart_orientation_move.hpp"
+#include "wam_srvs/srv/velocity_limit.hpp"
 //WAM msgs
 #include "wam_msgs/msg/rt_joint_positions.hpp"
 #include "wam_msgs/msg/rt_joint_velocities.hpp"
@@ -70,14 +71,15 @@ protected:
   rclcpp::Service<wam_srvs::srv::CartOrientationMove>::SharedPtr cart_ortn_move_srv;
   rclcpp::Service<wam_srvs::srv::CartPoseMove>::SharedPtr pose_move_srv;
   rclcpp::Service<wam_srvs::srv::JointTrajectoryMove>::SharedPtr joint_traj_srv;
+  rclcpp::Service<wam_srvs::srv::VelocityLimit>::SharedPtr velocity_limit_srv;
   systems::Wam<DOF> &wam;
-
+  ProductManager &pm;
 public:
-  explicit Wam_Services(systems::Wam<DOF> &wam_,
+  explicit Wam_Services(systems::Wam<DOF> &wam_, ProductManager &pm_,
                         const std::string &mv_home_name,
                         const std::string &gravity_comp_name,
                         const std::string &idle_name)
-      : Node("wam_node"), wam(wam_) {
+      : Node("wam_node"), wam(wam_), pm(pm_) {
     auto moveHomeCB =
         [this](
             const std::shared_ptr<rmw_request_id_t> request_header,
@@ -272,6 +274,17 @@ public:
       }
       resp->response = true;
     };
+    auto velocity_limit_cb =
+        [this](const std::shared_ptr<rmw_request_id_t> request_header,
+            const std::shared_ptr<wam_srvs::srv::VelocityLimit::Request> req,
+            std::shared_ptr<wam_srvs::srv::VelocityLimit::Response> resp)
+        -> void {
+      (void)request_header;
+      RCLCPP_INFO(this->get_logger(),
+                  "Setting WAM Velocity Limit");
+      this->pm.getSafetyModule()->setVelocityLimit(req->velocity_limit);
+      (void)resp;
+    };
     mv_home_srv =
         create_service<wam_srvs::srv::MoveToHome>(mv_home_name, moveHomeCB);
     gravity_comp_srv = create_service<wam_srvs::srv::GravityCompensate>(
@@ -296,6 +309,7 @@ public:
         "/wam/moveToCartPose", pose_move_cb);
     joint_traj_srv = create_service<wam_srvs::srv::JointTrajectoryMove>(
         "/wam/moveToJointTrajectory", joint_traj_cb);
+    velocity_limit_srv = create_service<wam_srvs::srv::VelocityLimit>("/wam/setVelocityLimit", velocity_limit_cb);
   }
 };
 
@@ -850,7 +864,7 @@ int wam_main(int argc, char **argv, ProductManager &pm,
 	pm.getSafetyModule()->setTorqueLimit(3.0);
   auto node_pub = std::make_shared<Wam_Publishers<DOF>>(wam);
   auto node_srv = std::make_shared<Wam_Services<DOF>>(
-      wam, "/wam/moveHome", "/wam/gravityCompensate", "/wam/idle");
+      wam, pm, "/wam/moveHome", "/wam/gravityCompensate", "/wam/idle");
   auto node_sub = std::make_shared<Wam_Subscribers<DOF>>(wam, pm);
   rclcpp::Rate pub_rate(PUBLISH_FREQ);
   while (rclcpp::ok() &&

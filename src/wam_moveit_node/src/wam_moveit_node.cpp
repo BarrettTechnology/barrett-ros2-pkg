@@ -27,6 +27,7 @@
 #include "wam_srvs/GravityCompensate.h"
 #include "wam_srvs/MoveToHome.h"
 #include "wam_srvs/HoldJointPosition.h"
+#include "wam_srvs/VelocityLimit.h"
 //WAM msgs
 #include "wam_msgs/RTJointPositions.h"
 #include "wam_msgs/RTJointVelocities.h"
@@ -76,6 +77,7 @@ class Wam_Node {
   bool hold_cart_orientation_cb(wam_srvs::HoldCartOrientation::Request& req, wam_srvs::HoldCartOrientation::Response& res);
   bool gravity_comp_cb(wam_srvs::GravityCompensate::Request& req, wam_srvs::GravityCompensate::Response& res);
   bool move_home_cb(wam_srvs::MoveToHome::Request& req, wam_srvs::MoveToHome::Response& res);
+  bool velocity_limit_cb(wam_srvs::VelocityLimit::Request& req, wam_srvs::VelocityLimit::Response& res);
   //Subscriber callbacks
   void rt_joint_position_cb(const wam_msgs::RTJointPositions::ConstPtr& msg);
   void rt_linear_angular_velocity_cb(const wam_msgs::RTLinearandAngularVelocity::ConstPtr& msg);
@@ -163,7 +165,8 @@ bool Wam_Node<DOF>::joint_move_cb(wam_srvs::JointMove::Request& req,
   ros::AsyncSpinner spinner(2);
   spinner.start();
   wam_interface.setStartStateToCurrentState();
-  wam_interface.setJointValueTarget(req.joint_state);
+  wam_interface.setMaxVelocityScalingFactor(max_velocity_scaling_factor);
+  wam_interface.setJointValueTarget(req.joint_state.position);
   moveit::planning_interface::MoveGroupInterface::Plan wam_plan;
   bool success = (wam_interface.plan(wam_plan) ==
                   moveit::planning_interface::MoveItErrorCode::SUCCESS);
@@ -187,6 +190,7 @@ bool Wam_Node<DOF>::cart_ortn_move_cb(wam_srvs::CartOrientationMove::Request& re
   ros::AsyncSpinner spinner(2);
   spinner.start();
   wam_interface.setStartStateToCurrentState();
+  wam_interface.setMaxVelocityScalingFactor(max_velocity_scaling_factor);
   wam_interface.setOrientationTarget(req.orientation.x,req.orientation.y,req.orientation.z,req.orientation.w);
   moveit::planning_interface::MoveGroupInterface::Plan wam_plan;
   bool success = (wam_interface.plan(wam_plan) ==
@@ -211,6 +215,7 @@ bool Wam_Node<DOF>::cart_pos_move_cb(wam_srvs::CartPositionMove::Request& req,
   ros::AsyncSpinner spinner(2);
   spinner.start();
   wam_interface.setStartStateToCurrentState();
+  wam_interface.setMaxVelocityScalingFactor(max_velocity_scaling_factor);
   wam_interface.setPositionTarget(req.position.x, req.position.y, req.position.z);
   moveit::planning_interface::MoveGroupInterface::Plan wam_plan;
   bool success = (wam_interface.plan(wam_plan) ==
@@ -234,6 +239,7 @@ bool Wam_Node<DOF>::pose_move_cb(wam_srvs::CartPoseMove::Request& req,
   ros::AsyncSpinner spinner(2);
   spinner.start();
   wam_interface.setStartStateToCurrentState();
+  wam_interface.setMaxVelocityScalingFactor(max_velocity_scaling_factor);
   wam_interface.setPoseTarget(req.pose);
   moveit::planning_interface::MoveGroupInterface::Plan wam_plan;
   bool success = (wam_interface.plan(wam_plan) == moveit::planning_interface::MoveItErrorCode::SUCCESS);
@@ -256,6 +262,7 @@ bool Wam_Node<DOF>::joint_traj_cb(wam_srvs::JointTrajectoryMove::Request& req, w
   spinner.start();
   for (int i = 0; i < req.joint_trajectory.points.size(); i++) {
   wam_interface.setStartStateToCurrentState();
+  wam_interface.setMaxVelocityScalingFactor(max_velocity_scaling_factor);
   wam_interface.setJointValueTarget(req.joint_trajectory.points[i].positions);
   moveit::planning_interface::MoveGroupInterface::Plan wam_plan;
   bool success = (wam_interface.plan(wam_plan) == moveit::planning_interface::MoveItErrorCode::SUCCESS);
@@ -282,6 +289,7 @@ bool Wam_Node<DOF>::rand_move_cb(std_srvs::Empty::Request& req,
   ros::AsyncSpinner spinner(2);
   spinner.start();
   wam_interface.setStartStateToCurrentState();
+  wam_interface.setMaxVelocityScalingFactor(max_velocity_scaling_factor);
   wam_interface.setRandomTarget();
   moveit::planning_interface::MoveGroupInterface::Plan wam_plan;
   bool success = (wam_interface.plan(wam_plan) ==
@@ -329,7 +337,7 @@ bool Wam_Node<DOF>::hold_cart_position_cb(wam_srvs::HoldCartPosition::Request& r
     spinner.start();
     geometry_msgs::PoseStamped currPose = wam_interface.getCurrentPose();
     wam_interface.setStartStateToCurrentState();
-    wam_interface.setMaxVelocityScalingFactor(1.0);
+    wam_interface.setMaxVelocityScalingFactor(max_velocity_scaling_factor);
     wam_interface.setPositionTarget(currPose.pose.position.x, currPose.pose.position.y, currPose.pose.position.z);  
     moveit::planning_interface::MoveGroupInterface::Plan wam_plan;
     bool success = (wam_interface.plan(wam_plan) ==
@@ -358,6 +366,7 @@ bool Wam_Node<DOF>::hold_cart_pose_cb(wam_srvs::HoldCartPose::Request& req,
     ros::AsyncSpinner spinner(2);
     spinner.start();
     wam_interface.setStartStateToCurrentState();
+    wam_interface.setMaxVelocityScalingFactor(max_velocity_scaling_factor);
     wam_interface.setPoseTarget(wam_interface.getCurrentPose());
     moveit::planning_interface::MoveGroupInterface::Plan wam_plan;
     bool success = (wam_interface.plan(wam_plan) ==
@@ -386,6 +395,7 @@ bool Wam_Node<DOF>::hold_joint_position_cb(wam_srvs::HoldJointPosition::Request&
     ros::AsyncSpinner spinner(2);
     spinner.start();
     wam_interface.setStartStateToCurrentState();
+    wam_interface.setMaxVelocityScalingFactor(max_velocity_scaling_factor);
     wam_interface.setJointValueTarget(wam_interface.getCurrentJointValues());
     moveit::planning_interface::MoveGroupInterface::Plan wam_plan;
     bool success = (wam_interface.plan(wam_plan) ==
@@ -415,6 +425,7 @@ bool Wam_Node<DOF>::hold_cart_orientation_cb(
     ros::AsyncSpinner spinner(2);
     spinner.start();
     wam_interface.setStartStateToCurrentState();
+    wam_interface.setMaxVelocityScalingFactor(max_velocity_scaling_factor);
     std::vector<double> currRPY = wam_interface.getCurrentRPY();
     wam_interface.setRPYTarget(currRPY[0], currRPY[1], currRPY[2]);
     moveit::planning_interface::MoveGroupInterface::Plan wam_plan;
@@ -455,7 +466,8 @@ bool Wam_Node<DOF>::move_home_cb(wam_srvs::MoveToHome::Request& req,
   if (req.move_home) {
     ros::AsyncSpinner spinner(2);
     spinner.start();
-     wam_interface.setStartStateToCurrentState();
+    wam_interface.setStartStateToCurrentState();
+    wam_interface.setMaxVelocityScalingFactor(max_velocity_scaling_factor);
     wam_interface.setJointValueTarget(parseHomeData());
     moveit::planning_interface::MoveGroupInterface::Plan wam_plan;
     bool success = (wam_interface.plan(wam_plan) ==
@@ -471,6 +483,16 @@ bool Wam_Node<DOF>::move_home_cb(wam_srvs::MoveToHome::Request& req,
     spinner.stop();
     return true;
   }
+}
+
+template <size_t DOF>
+bool Wam_Node<DOF>::velocity_limit_cb(wam_srvs::VelocityLimit::Request& req, wam_srvs::VelocityLimit::Response& res) {
+  ros::AsyncSpinner spinner(1);
+  spinner.start();
+  ROS_INFO("Setting WAM Velocity Limit");
+  max_velocity_scaling_factor = (req.velocity_limit)/10;
+  wam_interface.setMaxVelocityScalingFactor(max_velocity_scaling_factor);
+  spinner.stop();
 }
 
 template <size_t DOF>
@@ -510,6 +532,7 @@ sensor_msgs::JointState Wam_Node<DOF>::calcJointVelocity(
 
 template <size_t DOF>
 void Wam_Node<DOF>::publishWAM() {
+  ros::AsyncSpinner spinner(1);
   spinner.start();
   poseMsg = wam_interface.getCurrentPose();
   wam_tool_pose_pub.publish(poseMsg);
@@ -546,6 +569,7 @@ void Wam_Node<DOF>::publishWAM() {
     prevJointVelocity = curJointVelocity;
     prevToolRPY = curToolRPY;
   }
+  spinner.stop();
 }
 
 template <size_t DOF>
@@ -760,10 +784,10 @@ int wam_main() {
   ros::ServiceServer hold_joint_pos_srv = n.advertiseService("/wam/holdJointPosition", &Wam_Node<DOF>::hold_joint_position_cb, &wam_node);  
   ros::ServiceServer hold_cart_orientation_srv = n.advertiseService("/wam/holdCartOrientation", &Wam_Node<DOF>::hold_cart_orientation_cb, &wam_node);  
   ros::ServiceServer hold_cart_pose = n.advertiseService("/wam/holdCartPose", &Wam_Node<DOF>::hold_cart_pose_cb, &wam_node);  
-  ros::ServiceServer gravity_comp_srv = n.advertiseService("/wam/gravityCompensate", &Wam_Node<DOF>::gravity_comp_cb, &wam_node);  
+  ros::ServiceServer gravity_comp_srv = n.advertiseService("/wam/gravityCompensate", &Wam_Node<DOF>::gravity_comp_cb, &wam_node);
+  ros::ServiceServer velocity_limit_srv = n.advertiseService("/wam/setVelocityLimit", &Wam_Node<DOF>::velocity_limit_cb, &wam_node); 
   //for testing purposes 
   ros::ServiceServer rand_pos_move_srv = n.advertiseService("/wam/moveToRandomPosition", &Wam_Node<DOF>::rand_move_cb, &wam_node); 
-
   //Subscribers
   ros::Subscriber rt_joint_position_sub = n.subscribe("/wam/RTJointPositionCMD", 100, &Wam_Node<DOF>::rt_joint_position_cb, &wam_node);
   ros::Subscriber rt_pose_velocty_sub = n.subscribe("/wam/RTLinearandAngularVelocityCMD", 100, &Wam_Node<DOF>::rt_linear_angular_velocity_cb, &wam_node);
