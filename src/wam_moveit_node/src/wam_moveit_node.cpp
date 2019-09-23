@@ -272,21 +272,31 @@ bool Wam_Node<DOF>::joint_traj_cb(wam_srvs::JointTrajectoryMove::Request& req, w
   ros::AsyncSpinner spinner(2);
   spinner.start();
   for (int i = 0; i < req.joint_trajectory.points.size(); i++) {
-  wam_interface.setStartStateToCurrentState();
-  wam_interface.setMaxVelocityScalingFactor(max_velocity_scaling_factor);
-  wam_interface.setJointValueTarget(req.joint_trajectory.points[i].positions);
-  moveit::planning_interface::MoveGroupInterface::Plan wam_plan;
-  bool success = (wam_interface.plan(wam_plan) == moveit::planning_interface::MoveItErrorCode::SUCCESS);
-  if (success) {
-    ROS_INFO_STREAM("Moving WAM to Joint Position: \n" << req.joint_trajectory.points[i]);
-    wam_interface.execute(wam_plan);  //execute plan in a blocking manner. Completes on trajectory point before going to the next
-  } else {
-    ROS_INFO_STREAM("Could not move WAM to Joint Position: \n" << req.joint_trajectory.points[i]);
-    ROS_ERROR("Aborting Trajectory");
-    res.response = false;
-    spinner.stop();
-    return false;
-  }
+    if (req.joint_trajectory.points[i].positions.size() != DOF) {
+      ROS_ERROR("Invalid Joint Trajectory command recieved. Joint States != DOF");
+      res.response = false;
+      return false;
+    }
+    wam_interface.setStartStateToCurrentState();
+    wam_interface.setMaxVelocityScalingFactor(max_velocity_scaling_factor);
+    wam_interface.setJointValueTarget(req.joint_trajectory.points[i].positions);
+    moveit::planning_interface::MoveGroupInterface::Plan wam_plan;
+    bool success = (wam_interface.plan(wam_plan) ==
+                    moveit::planning_interface::MoveItErrorCode::SUCCESS);
+    if (success) {
+      ROS_INFO_STREAM("Moving WAM to Joint Position: \n"
+                      << req.joint_trajectory.points[i]);
+      wam_interface.execute(
+          wam_plan);  // execute plan in a blocking manner. Completes on
+                      // trajectory point before going to the next
+    } else {
+      ROS_INFO_STREAM("Could not move WAM to Joint Position: \n"
+                      << req.joint_trajectory.points[i]);
+      ROS_ERROR("Aborting Trajectory");
+      res.response = false;
+      spinner.stop();
+      return false;
+    }
   }
   res.response = true;
   spinner.stop();
