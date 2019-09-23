@@ -194,6 +194,9 @@ Service to command the WAM to hold it's current end-effector cartesian pose. The
 * **`/wam/gravityCompensate`** **Type**: *wam_srvs/GravityCompensate*
 
 Service to command the WAM to activate or deactivate gravity compensation.
+* **`/wam/setVelocityLimit`** **Type**: *wam_srvs/VelocityLimit*
+
+Service to set a joint velocity limit for the WAM. Default value: 1.5rad/s
 
 ## Contributing
 Please see [CONTRIBUTING.md](CONTRIBUTING.md)
