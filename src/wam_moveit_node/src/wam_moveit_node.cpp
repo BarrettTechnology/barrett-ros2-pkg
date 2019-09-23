@@ -97,22 +97,29 @@ class Wam_Node {
   void publishWAM();
   sensor_msgs::JointState calcJointVelocity(std::vector<double> curJointVelocity, std::vector<double> prevJointVelocity, ros::Time curVelPubTime, ros::Time prevVelPubTime);
   void EvenTrajTime(moveit::planning_interface::MoveGroupInterface::Plan *wam_plan, double endTime);
-  Wam_Node(moveit::planning_interface::MoveGroupInterface& wam_interface_)
-      : wam_interface(wam_interface_) {
+
+  Wam_Node(moveit::planning_interface::MoveGroupInterface& wam_interface_, ros::Publisher wam_joint_position_pub_)
+      : wam_interface(wam_interface_), wam_joint_position_pub(wam_joint_position_pub_) {
     wam_interface.setPoseReferenceFrame("base_link");
     wam_interface.setMaxVelocityScalingFactor(max_velocity_scaling_factor);
     wam_interface.setGoalTolerance(goal_tolerance);
     wam_interface.startStateMonitor();
     firstPublish = true;
-    ros::AsyncSpinner spinner(2);
-    spinner.start();
-    wam_interface.setStartStateToCurrentState();
-    wam_interface.setJointValueTarget(parseHomeData());
-    moveit::planning_interface::MoveGroupInterface::Plan wam_plan;
-    bool success = (wam_interface.plan(wam_plan) ==
-                    moveit::planning_interface::MoveItErrorCode::SUCCESS);
-    wam_interface.asyncExecute(wam_plan);
-    spinner.stop();
+    sensor_msgs::JointState homeJP;
+    std::vector<double> homeJP_ = parseHomeData();
+    homeJP.position.resize(DOF);
+    homeJP.velocity.resize(DOF);
+    homeJP.effort.resize(DOF);
+    homeJP.name.resize(DOF);
+    homeJP.header.stamp = ros::Time::now();
+    for (int i = 0; i < (int)DOF; i++){
+      homeJP.name.at(i) = "q" + std::to_string(i+1);
+      homeJP.position.at(i) = homeJP_.at(i);
+      homeJP.velocity.at(i) = 0;
+      homeJP.effort.at(i) = 0;
+    }
+    ROS_INFO_STREAM("Home JP is " << homeJP);
+    wam_joint_position_pub.publish(homeJP);
   }
 };
 
@@ -161,7 +168,11 @@ void Wam_Node<DOF>::EvenTrajTime(moveit::planning_interface::MoveGroupInterface:
 template <size_t DOF>
 bool Wam_Node<DOF>::joint_move_cb(wam_srvs::JointMove::Request& req,
                    wam_srvs::JointMove::Response& res) {
-  res.response = true;
+  if (req.joint_state.position.size() != DOF) {
+    ROS_ERROR("Commanded Joint State != DOF");
+    res.response = false;
+    return false;
+  }
   ros::AsyncSpinner spinner(2);
   spinner.start();
   wam_interface.setStartStateToCurrentState();
@@ -762,15 +773,15 @@ void Wam_Node<DOF>::rt_joint_velocity_cb(const wam_msgs::RTJointVelocities::Cons
 template <size_t DOF>
 int wam_main() {
   ros::NodeHandle n;
-   moveit::planning_interface::MoveGroupInterface wam_interface("wam");
-  Wam_Node<DOF> wam_node(wam_interface);
+  auto wam_joint_position_pub =
+      n.advertise<sensor_msgs::JointState>("/joint_states", 100);
+  moveit::planning_interface::MoveGroupInterface wam_interface("wam");
+  Wam_Node<DOF> wam_node(wam_interface, wam_joint_position_pub);
   ros::Rate loop_rate(250);
   wam_interface.setStartStateToCurrentState();
   wam_node.wam_tool_pose_pub =
       n.advertise<geometry_msgs::PoseStamped>("/wam/ToolPose", 100);
   wam_node.wam_tool_velocity_pub = n.advertise<geometry_msgs::Twist>("/wam/toolVelocity", 100);
-  wam_node.wam_joint_position_pub =
-      n.advertise<sensor_msgs::JointState>("/joint_states", 100);
   wam_node.wam_joint_velocity_pub =
       n.advertise<sensor_msgs::JointState>("/wam/jointVelocity", 100);
   ros::ServiceServer joint_move_srv = n.advertiseService("/wam/moveToJointPosition", &Wam_Node<DOF>::joint_move_cb, &wam_node);
