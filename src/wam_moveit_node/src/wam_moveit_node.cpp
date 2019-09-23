@@ -764,11 +764,12 @@ void Wam_Node<DOF>::rt_joint_velocity_cb(const wam_msgs::RTJointVelocities::Cons
   ros::AsyncSpinner spinner(2);
   spinner.start();
   sensor_msgs::JointState jointTarget;
+  std::vector<double> curJointState = wam_interface.getCurrentJointValues(); 
   jointTarget.position.resize(DOF);
   jointTarget.name.resize(DOF);
   for (int i = 0; i < (int)DOF; i++) {
     jointTarget.name.at(i) = 'q' + std::to_string(i+1);
-    jointTarget.position.at(i) = msg->velocities[i] * RT_TIMEOUT;
+    jointTarget.position.at(i) = curJointState.at(i) + (msg->velocities[i] * RT_TIMEOUT);
   }
   wam_interface.setJointValueTarget(jointTarget);
   moveit::planning_interface::MoveGroupInterface::Plan wam_plan;
