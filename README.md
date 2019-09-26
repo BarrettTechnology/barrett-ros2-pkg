@@ -103,19 +103,25 @@ ros2 launch wam_node wam_node.launch.py
 ```
 ### Running WAM Demos
 ##### Teach and Play
-Run either ```wam_node``` or ```wam_sim``` as described above.
+Run either ```wam_node``` or ```wam_sim``` as described above.  
 
 **To teach**, in a new terminal, source ROS1 and the ```wam_demos``` package, and run the ```teach``` executable:
 ```sh
 source ~/barrett-ros2-pkg/sourceROS1.sh
-rosrun wam_demos teach <bag-name>
+rosrun wam_demos teach -n <bag-name> -t <record-type>
 ```
-The ```<bag-name>``` field is optional and can be used to specify a name for the saved rosbag. The rosbags are saved in the ```wam_rosbags``` folder.
+The ```-n <bag-name>``` field is optional and can be used to specify a name for the saved rosbag. The ```-t <record_type>``` field is optional and can be used to specify the record type for the saved trajectory. Possible values are:
+- **jp**: Record trajectory using joint positions
+- **jv**: Record trajectory using joint velocities
+- **tp**: Record trajectory using tool poses
+- **tv**: Record trajectory using tool velocities
+ 
+The rosbags are saved in the ```wam_rosbags``` folder.
 
-**To play**, source ROS1 and the ```wam_demos``` package, and run the ```play``` executable:
+**To play**, source ROS1 and the ```wam_demos``` package and run the ```play``` executable:
 ```sh
 source ~/barrett-ros2-pkg/sourceROS1.sh
-rosrun wam_demos play <bag-name>
+rosrun wam_demos <bag-name>
 ```
 ### Subscribed Topics:
 To check all the available Topics, run either ```wam_node``` or ```wam_sim``` as described above, and run ```ros2 topic list```
@@ -196,7 +202,7 @@ Service to command the WAM to hold it's current end-effector cartesian pose. The
 Service to command the WAM to activate or deactivate gravity compensation.
 * **`/wam/setVelocityLimit`** **Type**: *wam_srvs/VelocityLimit*
 
-Service to set a joint velocity limit for the WAM. Default value: 1.5rad/s
+Service to set a joint velocity limit for the WAM. Default value: 1rad/s
 
 ## Contributing
 Please see [CONTRIBUTING.md](CONTRIBUTING.md)

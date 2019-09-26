@@ -5,6 +5,7 @@ find_package(catkin REQUIRED COMPONENTS
   wam_srvs
   wam_msgs
   rosbag
+  geometry_msgs
 )
 catkin_package(
   LIBRARIES
@@ -12,6 +13,7 @@ catkin_package(
   wam_srvs
   wam_msgs
   rosbag
+  geometry_msgs
 )
 include_directories(
   ${catkin_INCLUDE_DIRS}
