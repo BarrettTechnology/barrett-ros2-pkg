@@ -48,6 +48,7 @@ const char zeroCalConfig4[] = "/etc/barrett/calibration_data/wam4/zerocal.conf";
 const char zeroCalConfig7w[] = "/etc/barrett/calibration_data/wam7w/zerocal.conf";
 double RT_TIMEOUT = 0.5; //timeout for realtime messages
 const double pubFREQ = 250;
+
 template <size_t DOF>
 class Wam_Node {
  private:
@@ -137,7 +138,6 @@ class Wam_Node {
       homeJP.velocity.at(i) = 0;
       homeJP.effort.at(i) = 0;
     }
-    ROS_INFO_STREAM("Home JP is " << homeJP);
     wam_joint_position_pub.publish(homeJP);
   }
 };
@@ -921,7 +921,7 @@ void Wam_Node<DOF>::rt_joint_velocity_cb(const wam_msgs::RTJointVelocities::Cons
 }
 
 template <size_t DOF>
-int wam_main() {
+int wam_main(bool foundHand) {
   ros::NodeHandle n;
   auto wam_joint_position_pub =
       n.advertise<sensor_msgs::JointState>("/joint_states", 100);
@@ -978,16 +978,27 @@ int main(int argc, char** argv) {
   if (argc == 2) {
     if (atoi(argv[1]) == 4) {
       ROS_INFO("Starting node with 4DOF Link");
-      return wam_main<4>();
+      return wam_main<4>(false);
     } else if (atoi(argv[1]) == 7) {
       ROS_INFO("Starting node with 7DOF Link");
-      return wam_main<7>();
+      return wam_main<7>(false);
     } else {
       ROS_WARN("Invalid DOF arg specified. Defaulting to 4DOF");
-      return wam_main<4>();
+      return wam_main<4>(false);
+    }
+  } else if (argc == 3) {  // found barrett hand
+    if (atoi(argv[1]) == 4) {
+      ROS_INFO("Starting node with 4DOF Link and Barrett Hand");
+      return wam_main<4>(true);
+    } else if (atoi(argv[1]) == 7) {
+      ROS_INFO("Starting node with 7DOF Link and Barrett Hand");
+      return wam_main<7>(true);
+    } else {
+      ROS_WARN("Invalid DOF arg specified. Defaulting to 4DOF");
+      return wam_main<4>(false);
     }
   } else {
     ROS_WARN("DOF argument not specified. Defaulting to 4DOF");
-    return wam_main<4>();
+    return wam_main<4>(false);
   }
 }

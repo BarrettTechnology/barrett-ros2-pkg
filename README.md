@@ -77,7 +77,7 @@ Source ROS1 and build all the packages by sourcing the `sourceROS1.sh`:
 ```sh
 source ~/barrett-ros2-pkg/sourceROS1.sh
 ```
-##### WAM Simulation with 4DOF link: 
+##### WAM Simulation with 4DOF Link: 
 Launch the simulation: `ros2 launch wam_sim wam_4DOF_sim.launch.py`
 
 **Note: The simulation will not work with the WAM Arm attached. If you wish to run the simulation in conjunction with `wam_node`, run the empty simulation:**
@@ -85,13 +85,29 @@ Launch the simulation: `ros2 launch wam_sim wam_4DOF_sim.launch.py`
 source ~/barrett-ros2-pkg/source.sh
 ros2 launch wam_sim wam_empty_4DOF_sim.launch.py
 ```
-##### WAM Simulation with 7DOF link: 
+##### WAM Simulation with 4DOF Link and Barrett Hand: 
+Launch the simulation: `ros2 launch wam_sim wam_4DOF_hand_sim.launch.py`
+
+**Note: The simulation will not work with the WAM Arm attached. If you wish to run the simulation in conjunction with `wam_node`, run the empty simulation:**
+```sh
+source ~/barrett-ros2-pkg/source.sh
+ros2 launch wam_sim wam_empty_4DOF_hand_sim.launch.py
+```
+##### WAM Simulation with 7DOF Link: 
 Launch the simulation: `ros2 launch wam_sim wam_7DOF_sim.launch.py`
 
 **Note: The simulation will not work with the WAM Arm attached. If you wish to run the simulation in conjunction with `wam_node`, run the empty simulation:**
 ```sh
 source ~/barrett-ros2-pkg/source.sh
 ros2 launch wam_sim wam_empty_7DOF_sim.launch.py
+```
+##### WAM Simulation with 7DOF Link and Barrett Hand: 
+Launch the simulation: `ros2 launch wam_sim wam_7DOF_hand_sim.launch.py`
+
+**Note: The simulation will not work with the WAM Arm attached. If you wish to run the simulation in conjunction with `wam_node`, run the empty simulation:**
+```sh
+source ~/barrett-ros2-pkg/source.sh
+ros2 launch wam_sim wam_empty_7DOF_hand_sim.launch.py
 ```
 ### Running WAM Node
 **Note: The WAM Node requires a new terminal with ROS2 sourced first, and then ROS1. This is a requirement to run the ```ros1_bridge```.**
