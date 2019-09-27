@@ -53,6 +53,7 @@ template <size_t DOF>
 class Wam_Node {
  private:
   moveit::planning_interface::MoveGroupInterface& wam_interface;
+  moveit::planning_interface::MoveGroupInterface& bhand_interface;
   std::vector<double> parseHomeData();
   geometry_msgs::Pose msg;
   sensor_msgs::JointState jp;
@@ -84,6 +85,7 @@ class Wam_Node {
   bool cart_pos_move_cb(wam_srvs::CartPositionMove::Request& req, wam_srvs::CartPositionMove::Response& res);
   bool pose_move_cb(wam_srvs::CartPoseMove::Request& req, wam_srvs::CartPoseMove::Response& res);
   bool rand_move_cb(std_srvs::Empty::Request& req, std_srvs::Empty::Response& res);
+  bool bhand_rand_move_cb(std_srvs::Empty::Request& req, std_srvs::Empty::Response& res);
   bool idle_cb(wam_srvs::Idle::Request& req, wam_srvs::Idle::Response& res);
   bool joint_traj_cb(wam_srvs::JointTrajectoryMove::Request& req, wam_srvs::JointTrajectoryMove::Response& res);
   bool hold_cart_position_cb(wam_srvs::HoldCartPosition::Request& req, wam_srvs::HoldCartPosition::Response& res);
@@ -115,8 +117,11 @@ class Wam_Node {
   sensor_msgs::JointState calcJointVelocity(std::vector<double> curJointVelocity, std::vector<double> prevJointVelocity, ros::Time curVelPubTime, ros::Time prevVelPubTime);
   void EvenTrajTime(moveit::planning_interface::MoveGroupInterface::Plan *wam_plan, double endTime);
 
-  Wam_Node(moveit::planning_interface::MoveGroupInterface& wam_interface_, ros::Publisher wam_joint_position_pub_)
-      : wam_interface(wam_interface_), wam_joint_position_pub(wam_joint_position_pub_) {
+  Wam_Node(moveit::planning_interface::MoveGroupInterface& wam_interface_,
+           moveit::planning_interface::MoveGroupInterface& bhand_interface_,
+               ros::Publisher wam_joint_position_pub_)
+: wam_interface(wam_interface_), bhand_interface(bhand_interface_), 
+        wam_joint_position_pub(wam_joint_position_pub_) {
     wam_interface.setPoseReferenceFrame("base_link");
     wam_interface.setMaxVelocityScalingFactor(max_velocity_scaling_factor);
     wam_interface.setGoalTolerance(goal_tolerance);
@@ -340,6 +345,27 @@ bool Wam_Node<DOF>::rand_move_cb(std_srvs::Empty::Request& req,
     wam_interface.asyncExecute(wam_plan);
   } else {
     ROS_ERROR("Could not move WAM to Random Position");
+  }
+  spinner.stop();
+  return true;
+}
+
+template <size_t DOF>
+bool Wam_Node<DOF>::bhand_rand_move_cb(std_srvs::Empty::Request& req, std_srvs::Empty::Response& res) {
+  bhand_interface.stop();
+  ros::AsyncSpinner spinner(2);
+  spinner.start();
+  bhand_interface.setStartStateToCurrentState();
+  bhand_interface.setMaxVelocityScalingFactor(max_velocity_scaling_factor);
+  bhand_interface.setRandomTarget();
+  moveit::planning_interface::MoveGroupInterface::Plan wam_plan;
+  bool success = (bhand_interface.plan(wam_plan) ==
+                  moveit::planning_interface::MoveItErrorCode::SUCCESS);
+  if (success) {
+    ROS_INFO("Moving Barrett Hand to Random Position");
+    bhand_interface.asyncExecute(wam_plan);
+  } else {
+    ROS_ERROR("Could not move Barrett Hand to Random Position");
   }
   spinner.stop();
   return true;
@@ -926,11 +952,12 @@ int wam_main(bool foundHand, bool foundFTS) {
   auto wam_joint_position_pub =
       n.advertise<sensor_msgs::JointState>("/joint_states", 100);
   moveit::planning_interface::MoveGroupInterface wam_interface("wam");
+  moveit::planning_interface::MoveGroupInterface bhand_interface("barrett_hand");
  ros::AsyncSpinner spinner(2);
  spinner.start();
  robot_state::RobotStatePtr kinematic_state = wam_interface.getCurrentState();
  spinner.stop();
-  Wam_Node<DOF> wam_node(wam_interface, wam_joint_position_pub);
+  Wam_Node<DOF> wam_node(wam_interface, bhand_interface, wam_joint_position_pub);
   wam_node.wamState = kinematic_state;
   ros::Rate loop_rate(250);
   wam_interface.setStartStateToCurrentState();
@@ -954,7 +981,8 @@ int wam_main(bool foundHand, bool foundFTS) {
   ros::ServiceServer gravity_comp_srv = n.advertiseService("/wam/gravityCompensate", &Wam_Node<DOF>::gravity_comp_cb, &wam_node);
   ros::ServiceServer velocity_limit_srv = n.advertiseService("/wam/setVelocityLimit", &Wam_Node<DOF>::velocity_limit_cb, &wam_node); 
   //for testing purposes 
-  ros::ServiceServer rand_pos_move_srv = n.advertiseService("/wam/moveToRandomPosition", &Wam_Node<DOF>::rand_move_cb, &wam_node); 
+  ros::ServiceServer rand_pos_move_srv = n.advertiseService("/wam/moveToRandomPosition", &Wam_Node<DOF>::rand_move_cb, &wam_node);
+  ros::ServiceServer bhand_rand_move_srv = n.advertiseService("/bhand/moveToRandomPosition", &Wam_Node<DOF>::bhand_rand_move_cb, &wam_node); 
   //Subscribers
   ros::Subscriber cur_joint_pos_sub = n.subscribe("/joint_states", 100, &Wam_Node<DOF>::cur_joint_pos_cb, &wam_node);
   ros::Subscriber rt_joint_position_sub = n.subscribe("/wam/RTJointPositionCMD", 100, &Wam_Node<DOF>::rt_joint_position_cb, &wam_node);
