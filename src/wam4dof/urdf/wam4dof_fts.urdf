@@ -258,6 +258,31 @@
       </geometry>
     </collision>
   </link>
+  <link name="bhand_ftsensor">
+    <inertial>
+  	  <mass value="0.06864753"/>
+	  <origin xyz="0 0 0" />  
+	  <inertia ixx="1.0" ixy="0.0" ixz="0.0" iyy="1.0" iyz="0.0" izz="1.0"/>
+	</inertial>
+	<visual>
+      <origin rpy="0 0 0" xyz="0 0 0"/>
+      <geometry name="link_bhand_ftsensor_visual">
+        <mesh filename="package://wam7dof/meshes/bhand_ftsensor.mesh" />
+      </geometry>
+      <material
+        name="">
+        <color
+          rgba="0.792156862745098 0.819607843137255 0.933333333333333 1" />
+      </material>
+    </visual>
+    <collision>
+      <origin rpy="0 0 0" xyz="0 0 0"/>
+      <geometry name="link_bhand_ftsensor_collision">
+        <mesh filename="package://wam7dof/meshes/bhand_ftsensor.mesh" />
+      </geometry>
+      <contact_coefficients kd="1.0" kp="1000.0" mu="0"/>
+    </collision>
+  </link>  
   <joint
     name="q4"
     type="revolute">
@@ -275,5 +300,10 @@
       upper="3.1"  
       effort="0"
       velocity="0" />
+  </joint>
+  <joint name="bhand_ftsensor_joint" type="fixed">
+    <parent link="FourthLink"/>
+    <child link="bhand_ftsensor" />
+    <origin xyz="0 0.045 0.355" rpy="1.5706 0 0" />
   </joint>
 </robot>

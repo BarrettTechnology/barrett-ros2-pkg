@@ -921,7 +921,7 @@ void Wam_Node<DOF>::rt_joint_velocity_cb(const wam_msgs::RTJointVelocities::Cons
 }
 
 template <size_t DOF>
-int wam_main(bool foundHand) {
+int wam_main(bool foundHand, bool foundFTS) {
   ros::NodeHandle n;
   auto wam_joint_position_pub =
       n.advertise<sensor_msgs::JointState>("/joint_states", 100);
@@ -975,30 +975,41 @@ int wam_main(bool foundHand) {
 
 int main(int argc, char** argv) {
   ros::init(argc, argv, "wam_node_sim");
-  if (argc == 2) {
+  if (argc == 2) {  //no hand or FTS
     if (atoi(argv[1]) == 4) {
       ROS_INFO("Starting node with 4DOF Link");
-      return wam_main<4>(false);
+      return wam_main<4>(false, false);
     } else if (atoi(argv[1]) == 7) {
       ROS_INFO("Starting node with 7DOF Link");
-      return wam_main<7>(false);
+      return wam_main<7>(false, false);
     } else {
       ROS_WARN("Invalid DOF arg specified. Defaulting to 4DOF");
-      return wam_main<4>(false);
+      return wam_main<4>(false, false);
     }
-  } else if (argc == 3) {  // found barrett hand
+  } else if (argc == 3) {  // barrett hand only
     if (atoi(argv[1]) == 4) {
       ROS_INFO("Starting node with 4DOF Link and Barrett Hand");
-      return wam_main<4>(true);
+      return wam_main<4>(true, false);
     } else if (atoi(argv[1]) == 7) {
       ROS_INFO("Starting node with 7DOF Link and Barrett Hand");
-      return wam_main<7>(true);
+      return wam_main<7>(true, false);
     } else {
       ROS_WARN("Invalid DOF arg specified. Defaulting to 4DOF");
-      return wam_main<4>(false);
+      return wam_main<4>(false, false);
+    }
+  } else if (argc == 4) { //barrett hand and FTS
+    if (atoi(argv[1]) == 4) {
+      ROS_INFO("Starting node with 4DOF Link, Barrett Hand and FTS");
+      return wam_main<4>(true, true);
+    } else if (atoi(argv[1]) == 7) {
+      ROS_INFO("Starting node with 7DOF Link, Barrett Hand and FTS");
+      return wam_main<7>(true, true);
+    } else {
+      ROS_WARN("Invalid DOF arg specified. Defaulting to 4DOF");
+      return wam_main<4>(false, false);
     }
   } else {
     ROS_WARN("DOF argument not specified. Defaulting to 4DOF");
-    return wam_main<4>(false);
+    return wam_main<4>(false, false);
   }
 }

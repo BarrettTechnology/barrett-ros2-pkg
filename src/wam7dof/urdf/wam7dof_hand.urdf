@@ -462,6 +462,11 @@
       <geometry name="link_bhand_base_visual">
         <mesh filename="package://wam7dof/meshes/bhand_base.mesh" />
       </geometry>
+      <material
+        name="">
+        <color
+          rgba="0.792156862745098 0.819607843137255 0.933333333333333 1" />
+      </material>
     </visual>
     <collision>
       <origin rpy="0 0 0" xyz="0 0 0"/>
@@ -486,6 +491,11 @@
       <geometry name="link_bhand_f11_visual">
         <mesh filename="package://wam7dof/meshes/bhand_link1.mesh" />
       </geometry>
+      <material
+        name="">
+        <color
+          rgba="0.796078431372549 0.796078431372549 0.752941176470588 1" />
+      </material>
     </visual>
     <collision>
       <origin rpy="0 0 0" xyz="0 0 0"/>
@@ -508,6 +518,11 @@
       <geometry name="link_bhand_f21_visual">
         <mesh filename="package://wam7dof/meshes/bhand_link1.mesh" />
       </geometry>
+      <material
+        name="">
+        <color
+          rgba="0.796078431372549 0.796078431372549 0.752941176470588 1" />
+      </material>
     </visual>
     <collision>
       <origin rpy="0 0 0" xyz="0 0 0"/>
@@ -530,6 +545,11 @@
       <geometry name="link_bhand_f12_visual">
         <mesh filename="package://wam7dof/meshes/bhand_link2.mesh" />
       </geometry>
+      <material
+        name="">
+        <color
+          rgba="0.796078431372549 0.796078431372549 0.752941176470588 1" />
+      </material>
     </visual>
     <collision>
       <origin rpy="0 0 0" xyz="0 0 0"/>
@@ -552,6 +572,11 @@
       <geometry name="link_bhand_f22_visual">
         <mesh filename="package://wam7dof/meshes/bhand_link2.mesh" />
       </geometry>
+      <material
+        name="">
+        <color
+          rgba="0.796078431372549 0.796078431372549 0.752941176470588 1" />
+      </material>
     </visual>
     <collision>
       <origin rpy="0 0 0" xyz="0 0 0"/>
@@ -574,6 +599,11 @@
       <geometry name="link_bhand_f32_visual">
         <mesh filename="package://wam7dof/meshes/bhand_link2.mesh" />
       </geometry>
+      <material
+        name="">
+        <color
+          rgba="0.796078431372549 0.796078431372549 0.752941176470588 1" />
+      </material>
     </visual>
     <collision>
       <origin rpy="0 0 0" xyz="0 0 0"/>
@@ -596,6 +626,11 @@
       <geometry name="link_bhand_f13_visual">
         <mesh filename="package://wam7dof/meshes/bhand_link3.mesh" />
       </geometry>
+      <material
+        name="">
+        <color
+          rgba="0.796078431372549 0.796078431372549 0.752941176470588 1" />
+      </material>
     </visual>
     <collision>
       <origin rpy="0 0 0" xyz="0 0 0"/>
@@ -618,6 +653,11 @@
       <geometry name="link_bhand_f23_visual">
         <mesh filename="package://wam7dof/meshes/bhand_link3.mesh" />
       </geometry>
+      <material
+        name="">
+        <color
+          rgba="0.796078431372549 0.796078431372549 0.752941176470588 1" />
+      </material>
     </visual>
     <collision>
       <origin rpy="0 0 0" xyz="0 0 0"/>
@@ -640,6 +680,11 @@
       <geometry name="link_bhand_f33_visual">
         <mesh filename="package://wam7dof/meshes/bhand_link3.mesh" />
       </geometry>
+      <material
+        name="">
+        <color
+          rgba="0.796078431372549 0.796078431372549 0.752941176470588 1" />
+      </material>
     </visual>
     <collision>
       <origin rpy="0 0 0" xyz="0 0 0"/>

@@ -5,7 +5,8 @@ from launch_ros.actions import Node
 import subprocess
 
 
-p1 = subprocess.Popen(['roslaunch' , 'wam_moveit_node', 'wam_moveit_node.launch', '4dof:=1', '7dof:=0', '7dofhand:=0', '4dofhand:=0']) #launch moveit node for ROS1
+p1 = subprocess.Popen(['roslaunch' , 'wam_moveit_node', 'wam_moveit_node.launch', '4dof:=1', '7dof:=0', '7dofhand:=0', '4dofhand:=0',  '4doffts:=0', '7doffts:=0', '7dofhandfts:=0', '4dofhandfts:=0']) #launch moveit node for ROS1
+
 
 
 def generate_launch_description():  #launch ROS2 Nodes

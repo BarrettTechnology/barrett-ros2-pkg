@@ -3,6 +3,10 @@
   <arg name="7dof"/>
   <arg name="7dofhand"/>
   <arg name="4dofhand"/>
+  <arg name="4doffts"/>
+  <arg name="7doffts"/>
+  <arg name="7dofhandfts"/>
+  <arg name="4dofhandfts"/>
   <group if="$(arg 4dof)">
     <node pkg="wam_moveit_node" type="wam_moveit_node" name="wam_moveit_node" args="4" output="screen"/>
     <include file="$(find wam_moveit)/launch/wam_moveit.launch"/>
@@ -18,5 +22,21 @@
   <group if="$(arg 4dofhand)">
     <node pkg="wam_moveit_node" type="wam_moveit_node" name="wam_moveit_node" args="4 1" output="screen"/>
     <include file="$(find wam_moveit_hand)/launch/wam_moveit.launch"/>
+  </group>
+  <group if="$(arg 4doffts)">
+    <node pkg="wam_moveit_node" type="wam_moveit_node" name="wam_moveit_node" args="4 1" output="screen"/>
+    <include file="$(find wam_moveit_fts)/launch/wam_moveit.launch"/>
+  </group>
+  <group if="$(arg 7doffts)">
+    <node pkg="wam_moveit_node" type="wam_moveit_node" name="wam_moveit_node" args="7 1" output="screen"/>
+    <include file="$(find wam_moveit_7w_fts)/launch/wam_moveit.launch"/>
+  </group>
+  <group if="$(arg 7dofhandfts)">
+    <node pkg="wam_moveit_node" type="wam_moveit_node" name="wam_moveit_node" args="7 1 1" output="screen"/>
+    <include file="$(find wam_moveit_7w_hand_fts)/launch/wam_moveit.launch"/>
+  </group>
+  <group if="$(arg 4dofhandfts)">
+    <node pkg="wam_moveit_node" type="wam_moveit_node" name="wam_moveit_node" args="4 1 1" output="screen"/>
+    <include file="$(find wam_moveit_hand_fts)/launch/wam_moveit.launch"/>
   </group>
 </launch>
