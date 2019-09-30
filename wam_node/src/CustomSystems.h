@@ -1,5 +1,5 @@
-#ifndef CUSTOM_SYSTEMS_INCLUDE
-#define CUSTOM_SYSTEMS_INCLUDE
+#ifndef WAM_NODE_SRC_CUSTOM_SYSTEMS_
+#define WAM_NODE_SRC_CUSTOM_SYSTEMS_
 #include <barrett/systems.h>
 #include <barrett/systems/abstract/system.h>
 #include "tf2/LinearMath/Quaternion.h"
@@ -72,4 +72,4 @@ public:
   EIGEN_MAKE_ALIGNED_OPERATOR_NEW
 };
 
-#endif
+#endif // WAM_NODE_SRC_CUSTOM_SYSTEMS_

@@ -100,7 +100,7 @@ public:
                std::shared_ptr<wam_srvs::srv::GravityCompensate::Response> resp)
         -> void {
       (void)request_header;
-      if (req->gravity_comp == true) {
+      if (req->gravity_compensate == true) {
         RCLCPP_INFO(this->get_logger(), "Gravity Compensation turned on");
         this->wam.gravityCompensate();
         resp->response = true;

@@ -1,4 +1,4 @@
-bool gravity_comp
+bool gravity_compensate
 ---
 bool response
 
