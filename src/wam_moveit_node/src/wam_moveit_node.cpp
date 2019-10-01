@@ -47,28 +47,28 @@ template <size_t DOF>
 int wam_main(bool foundHand, bool foundFTS) {
   ros::NodeHandle n;
   //Publisher for sending Joint States to simulated WAM
-  auto joint_position_publisher_ = n.advertise<sensor_msgs::JointState>("/joint_states", 100);
+  auto joint_position_publisher = n.advertise<sensor_msgs::JointState>("/joint_states", 100);
   //Moveit planning interface for WAM.
   moveit::planning_interface::MoveGroupInterface wam_interface("wam");
-  //AsyncSpinner for proper communication with Moveit Motion Planning
+  Wam_Node<DOF> wam_node(wam_interface, joint_position_publisher);
+  //AsyncSpinner with 2 threads for proper communication with Moveit Motion Planning
   ros::AsyncSpinner spinner(2);
   spinner.start();
-  spinner.stop();
-  Wam_Node<DOF> wam_node(wam_interface, joint_position_publisher_);
-  //Robot State, used for computing IK and Jacobian
+  //Robot State, used for IK and Jacobian
   wam_node.wam_state_ = wam_interface.getCurrentState();
+  spinner.stop();
   //Loop Rate for ROS spin
   ros::Rate loop_rate(kPublishFrequency);
   if (foundHand) {
-    moveit::planning_interface::MoveGroupInterface bhand_interface_("barrett_hand");
-    wam_node.bhand_interface_ = &bhand_interface_;
+    moveit::planning_interface::MoveGroupInterface bhand_interface("barrett_hand");
+    wam_node.bhand_interface_ = &bhand_interface;
   }
   // Wam Publishers
   wam_node.tool_pose_publisher_ = n.advertise<geometry_msgs::PoseStamped>("/wam/ToolPose", 100);
   wam_node.tool_velocity_publisher_ = n.advertise<geometry_msgs::Twist>("/wam/toolVelocity", 100);
   wam_node.joint_velocity_publisher_ = n.advertise<sensor_msgs::JointState>("/wam/jointVelocity", 100);
 /*Publisher for Trajectory Status. Checks if Velocity > 0 to determine if a trajectory is active. 
-  Publishes 'true' if a trajectory is active, 'false' if not */
+  Publishes 'true' if a trajectory is active */
   wam_node.trajectory_status_publisher_ = n.advertise<std_msgs::Bool>("/wam/trajectoryStatus", 100);
   
   //Wam Services
@@ -114,7 +114,7 @@ int wam_main(bool foundHand, bool foundFTS) {
 
 int main(int argc, char** argv) {
   ros::init(argc, argv, "wam_node_sim");
-  /*argv[1] specifies configuration of WAM Simulation
+  /*argv[1] specifies the configuration of WAM Simulation
     config types:
      1 -> 4 DOF link
      2 -> 4 DOF link with Barrett Hand
@@ -160,11 +160,11 @@ int main(int argc, char** argv) {
         return wam_main<7>(true, true);
         break;
       default:
-        ROS_WARN("Invalid argument specified. Defaulting to 4DOF");
+        ROS_WARN("Invalid argument specified. Defaulting to 4DOF link");
         return wam_main<4>(false, false);
         break;
     }
   } else {
-    ROS_WARN("No argument specified. Defaulting to 4DOF");
+    ROS_WARN("No argument specified. Defaulting to 4DOF link");
   }
 }

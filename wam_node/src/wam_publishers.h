@@ -1,0 +1,178 @@
+#ifndef WAM_NODE_SRC_WAM_PUBLISHER_
+#define WAM_NODE_SRC_WAM_PUBLISHER_
+#include <chrono>
+using namespace std::chrono_literals;
+
+template <size_t DOF>
+class WamPublishers : public rclcpp::Node {
+  BARRETT_UNITS_TEMPLATE_TYPEDEFS(DOF);
+ public:
+  explicit WamPublishers(systems::Wam<DOF> &wam)
+      : Node("WamPublishers"), wam_(wam) {
+    first_publish_ = true;
+    joint_position_pub_ = this->create_publisher<sensor_msgs::msg::JointState>(
+        "/joint_states", 100);
+    joint_velocity_pub_ = this->create_publisher<sensor_msgs::msg::JointState>(
+        "/wam/jointVelocity", 100);
+    cart_pose_pub_ =
+        this->create_publisher<geometry_msgs::msg::Pose>("/wam/ToolPose", 100);
+    tool_velocity_pub_ = this->create_publisher<geometry_msgs::msg::Twist>(
+        "/wam/toolVelocity", 100);
+    joint_position_msg_.name.resize(DOF);
+    for (int i = 0; i < (int)DOF; i++) {
+      joint_position_msg_.name.at(i) = "q" + std::to_string(i + 1);
+    }
+    /*Create a 2ms timer for each publisher. Automatically triggers the callback
+     * function every 2ms*/
+    joint_position_pub_timer_ = this->create_wall_timer(
+        2ms, std::bind(&WamPublishers::publishJointPositions, this));
+    cart_pose_pub_timer_ = this->create_wall_timer(
+        2ms, std::bind(&WamPublishers::publishCartPose, this));
+    tool_velocity_pub_timer_ = this->create_wall_timer(
+        2ms, std::bind(&WamPublishers::publishToolVelocity, this));
+    joint_velocity_pub_timer_ = this->create_wall_timer(
+        2ms, std::bind(&WamPublishers::publishJointVelocities, this));
+
+    joint_position_msg_.position.resize(DOF);
+    joint_position_msg_.effort.resize(DOF);
+    joint_velocity_msg_.velocity.resize(DOF);
+  }
+
+ protected:
+  rclcpp::Publisher<sensor_msgs::msg::JointState>::SharedPtr
+      joint_position_pub_;
+  rclcpp::Publisher<sensor_msgs::msg::JointState>::SharedPtr
+      joint_velocity_pub_;
+  rclcpp::Publisher<geometry_msgs::msg::Pose>::SharedPtr cart_pose_pub_;
+  rclcpp::Publisher<geometry_msgs::msg::Twist>::SharedPtr tool_velocity_pub_;
+  systems::Wam<DOF> &wam_;
+  // Libbarrett Data Types
+  pose_type current_tool_pose_;
+  pose_type prev_tool_pose_;
+  jp_type current_joint_position_;
+  jv_type current_joint_velocity_;
+  jt_type current_joint_torque_;
+  // ROS2 Data Types
+  rclcpp::Time current_velocity_pub_time_, prev_velocity_pub_time_;
+  sensor_msgs::msg::JointState joint_position_msg_;
+  sensor_msgs::msg::JointState joint_velocity_msg_;
+  rclcpp::TimerBase::SharedPtr joint_position_pub_timer_, cart_pose_pub_timer_,
+      tool_velocity_pub_timer_, joint_velocity_pub_timer_;
+  bool first_publish_;
+
+  /** Returns Tool Velocity.
+   * Tool Velocity =
+   * (current_tool_pose_-previous_tool_pose_)/(current_velocity_pub_time_-prev_velocity_pub_time_)
+   */
+  geometry_msgs::msg::Twist calcToolVelocity();
+  void publishJointPositions();
+  void publishCartPose();
+  void publishToolVelocity();
+  void publishJointVelocities();
+  // Simple Function for converting Quaternion to RPY
+  math::Vector<3>::type toRPY(Eigen::Quaterniond inquat);
+};
+
+template <size_t DOF>
+math::Vector<3>::type WamPublishers<DOF>::toRPY(Eigen::Quaterniond inquat) {
+  math::Vector<3>::type rpy;
+  tf2::Quaternion q(inquat.x(), inquat.y(), inquat.z(), inquat.w());
+  tf2::Matrix3x3(q).getRPY(rpy[0], rpy[1], rpy[2]);
+  return rpy;
+}
+
+template <size_t DOF>
+void WamPublishers<DOF>::publishJointPositions() {
+  current_joint_position_ = wam_.getJointPositions();
+  current_joint_velocity_ = wam_.getJointVelocities();
+  current_joint_torque_ = wam_.getJointTorques();
+  for (int i = 0; i < (int)DOF; i++) {
+    joint_position_msg_.position.at(i) = current_joint_position_(i);
+    joint_position_msg_.velocity.at(i) = current_joint_velocity_(i);
+    joint_position_msg_.effort.at(i) = current_joint_torque_(i);
+  }
+  joint_position_pub_->publish(joint_position_msg_);
+}
+
+template <size_t DOF>
+void WamPublishers<DOF>::publishJointVelocities() {
+  current_joint_velocity_ = wam_.getJointVelocities();
+  for (int i = 0; i < (int)DOF; i++) {
+    joint_velocity_msg_.velocity.at(i) = current_joint_velocity_(i);
+  }
+  joint_position_pub_->publish(joint_velocity_msg_);
+}
+
+template <size_t DOF>
+void WamPublishers<DOF>::publishCartPose() {
+  geometry_msgs::msg::Pose pose_msg;
+  current_tool_pose_ = wam_.getToolPose();
+  pose_msg.position.x = current_tool_pose_.get<0>()(0);
+  pose_msg.position.y = current_tool_pose_.get<0>()(1);
+  pose_msg.position.z = current_tool_pose_.get<0>()(2);
+  pose_msg.orientation.x = current_tool_pose_.get<1>().x();
+  pose_msg.orientation.y = current_tool_pose_.get<1>().y();
+  pose_msg.orientation.z = current_tool_pose_.get<1>().z();
+  pose_msg.orientation.w = current_tool_pose_.get<1>().w();
+  cart_pose_pub_->publish(pose_msg);
+}
+
+template <size_t DOF>
+geometry_msgs::msg::Twist WamPublishers<DOF>::calcToolVelocity() {
+  geometry_msgs::msg::Twist tool_velocity_msg;
+  tool_velocity_msg.linear.x =
+      (current_tool_pose_.get<0>()(0) - prev_tool_pose_.get<0>()(0)) /
+      ((current_velocity_pub_time_.nanoseconds() -
+        prev_velocity_pub_time_.nanoseconds()) *
+       1000000000);
+  tool_velocity_msg.linear.y =
+      (current_tool_pose_.get<0>()(1) - prev_tool_pose_.get<0>()(1)) /
+      ((current_velocity_pub_time_.nanoseconds() -
+        prev_velocity_pub_time_.nanoseconds()) *
+       1000000000);
+  tool_velocity_msg.linear.z =
+      (current_tool_pose_.get<0>()(2) - prev_tool_pose_.get<0>()(2)) /
+      ((current_velocity_pub_time_.nanoseconds() -
+        prev_velocity_pub_time_.nanoseconds()) *
+       1000000000);
+
+  math::Vector<3>::type current_tool_rpy = toRPY(current_tool_pose_.get<1>());
+  math::Vector<3>::type previous_rpy = toRPY(prev_tool_pose_.get<1>());
+  tool_velocity_msg.angular.x = (current_tool_rpy(0) - previous_rpy(0)) /
+                                ((current_velocity_pub_time_.nanoseconds() -
+                                  prev_velocity_pub_time_.nanoseconds()) *
+                                 1000000000);
+  tool_velocity_msg.angular.y = (current_tool_rpy(1) - previous_rpy(1)) /
+                                ((current_velocity_pub_time_.nanoseconds() -
+                                  prev_velocity_pub_time_.nanoseconds()) *
+                                 1000000000);
+  tool_velocity_msg.angular.z = (current_tool_rpy(2) - previous_rpy(2)) /
+                                ((current_velocity_pub_time_.nanoseconds() -
+                                  prev_velocity_pub_time_.nanoseconds()) *
+                                 1000000000);
+  return tool_velocity_msg;
+}
+
+template <size_t DOF>
+void WamPublishers<DOF>::publishToolVelocity() {
+  geometry_msgs::msg::Twist tool_velocity_msg_;
+  if (first_publish_) {
+    first_publish_ = false;
+    prev_tool_pose_ = current_tool_pose_;
+    prev_velocity_pub_time_ = rclcpp::Node::now();
+    tool_velocity_msg_.linear.x = 0;
+    tool_velocity_msg_.linear.y = 0;
+    tool_velocity_msg_.linear.z = 0;
+    tool_velocity_msg_.angular.x = 0;
+    tool_velocity_msg_.angular.y = 0;
+    tool_velocity_msg_.angular.z = 0;
+    tool_velocity_pub_->publish(tool_velocity_msg_);
+  } else {
+    current_velocity_pub_time_ = rclcpp::Node::now();
+    tool_velocity_pub_->publish(calcToolVelocity());
+    prev_tool_pose_ = current_tool_pose_;
+    prev_velocity_pub_time_ = current_velocity_pub_time_;
+  }
+}
+
+#endif  // WAM_NODE_SRC_WAM_PUBLISHER_
