@@ -8,35 +8,35 @@
   <arg name="7dofhandfts"/>
   <arg name="4dofhandfts"/>
   <group if="$(arg 4dof)">
-    <node pkg="wam_moveit_node" type="wam_moveit_node" name="wam_moveit_node" args="1" output="screen"/>
+    <node pkg="wam_sim_node" type="wam_sim_node" name="wam_sim_node" args="1" output="screen"/>
     <include file="$(find wam_moveit)/launch/wam_moveit.launch"/>
   </group>
   <group if="$(arg 4dofhand)">
-    <node pkg="wam_moveit_node" type="wam_moveit_node" name="wam_moveit_node" args="2" output="screen"/>
+    <node pkg="wam_sim_node" type="wam_sim_node" name="wam_sim_node" args="2" output="screen"/>
     <include file="$(find wam_moveit_hand)/launch/wam_moveit.launch"/>
   </group>
   <group if="$(arg 4doffts)">
-    <node pkg="wam_moveit_node" type="wam_moveit_node" name="wam_moveit_node" args="3" output="screen"/>
+    <node pkg="wam_sim_node" type="wam_sim_node" name="wam_sim_node" args="3" output="screen"/>
     <include file="$(find wam_moveit_fts)/launch/wam_moveit.launch"/>
   </group>
   <group if="$(arg 4dofhandfts)">
-    <node pkg="wam_moveit_node" type="wam_moveit_node" name="wam_moveit_node" args="4" output="screen"/>
+    <node pkg="wam_sim_node" type="wam_sim_node" name="wam_sim_node" args="4" output="screen"/>
     <include file="$(find wam_moveit_hand_fts)/launch/wam_moveit.launch"/>
   </group>
   <group if="$(arg 7dof)">
-    <node pkg="wam_moveit_node" type="wam_moveit_node" name="wam_moveit_node" args="5" output="screen"/>
+    <node pkg="wam_sim_node" type="wam_sim_node" name="wam_sim_node" args="5" output="screen"/>
     <include file="$(find wam_moveit_7w)/launch/wam_moveit.launch"/>
   </group>
   <group if="$(arg 7dofhand)">
-    <node pkg="wam_moveit_node" type="wam_moveit_node" name="wam_moveit_node" args="6" output="screen"/>
+    <node pkg="wam_sim_node" type="wam_sim_node" name="wam_sim_node" args="6" output="screen"/>
     <include file="$(find wam_moveit_7w_hand)/launch/wam_moveit.launch"/>
   </group>
   <group if="$(arg 7doffts)">
-    <node pkg="wam_moveit_node" type="wam_moveit_node" name="wam_moveit_node" args="7" output="screen"/>
+    <node pkg="wam_sim_node" type="wam_sim_node" name="wam_sim_node" args="7" output="screen"/>
     <include file="$(find wam_moveit_7w_fts)/launch/wam_moveit.launch"/>
   </group>
   <group if="$(arg 7dofhandfts)">
-    <node pkg="wam_moveit_node" type="wam_moveit_node" name="wam_moveit_node" args="8" output="screen"/>
+    <node pkg="wam_sim_node" type="wam_sim_node" name="wam_sim_node" args="8" output="screen"/>
     <include file="$(find wam_moveit_7w_hand_fts)/launch/wam_moveit.launch"/>
   </group>
 </launch>

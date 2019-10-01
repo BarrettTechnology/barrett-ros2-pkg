@@ -41,7 +41,7 @@
 #include "wam_msgs/RTLinearVelocity.h"
 #include "wam_msgs/RTLinearandAngularVelocity.h"
 #include "std_srvs/Empty.h" //for Random Pose Move service
-#include "wam_moveit_node.h"
+#include "wam_sim_node.h"
 
 template <size_t DOF>
 int wam_main(bool foundHand, bool foundFTS) {
