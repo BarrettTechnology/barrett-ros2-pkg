@@ -2,7 +2,7 @@
 <launch>
   <arg name="paused" default="false"/>
   <arg name="gazebo_gui" default="true"/>
-  <arg name="urdf_path" default="$(find wam7dof)/urdf/wam7dof_fts_hand.urdf"/>
+  <arg name="urdf_path" default="$(find wam7dof)/urdf/wam7dof_hand_fts.urdf"/>
 
   <!-- startup simulated world -->
   <include file="$(find gazebo_ros)/launch/empty_world.launch">
