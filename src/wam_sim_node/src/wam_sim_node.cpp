@@ -1,46 +1,8 @@
 #include <iostream>
 #include <ros/ros.h>
-#include <memory>
-#include <fstream>
-#include <algorithm>
-#include <thread>
-#include <tf2_geometry_msgs/tf2_geometry_msgs.h>
-#include <Eigen/LU>
 #include <moveit/robot_model_loader/robot_model_loader.h>
 #include <moveit/robot_model/robot_model.h>
 #include <moveit/robot_state/robot_state.h>
-#include "sensor_msgs/JointState.h"
-#include "geometry_msgs/PoseStamped.h"
-#include "geometry_msgs/Quaternion.h"
-#include "geometry_msgs/Point.h"
-#include "geometry_msgs/Twist.h"
-#include "trajectory_msgs/JointTrajectory.h"
-#include "std_msgs/Bool.h"
-#include "wam_srvs/JointMove.h"
-#include "wam_srvs/CartPositionMove.h"
-#include "wam_srvs/JointTrajectoryMove.h"
-#include "wam_srvs/Idle.h"
-#include "wam_srvs/CartPoseMove.h"
-#include <moveit/move_group_interface/move_group_interface.h>
-#include "wam_srvs/HoldCartOrientation.h"
-#include "wam_srvs/HoldCartPosition.h"
-#include "wam_srvs/HoldCartPose.h"
-#include "wam_srvs/CartOrientationMove.h"
-#include "wam_srvs/HoldJointPosition.h"
-#include "wam_srvs/GravityCompensate.h"
-#include "wam_srvs/MoveToHome.h"
-#include "wam_srvs/HoldJointPosition.h"
-#include "wam_srvs/VelocityLimit.h"
-//WAM msgs
-#include "wam_msgs/RTJointPositions.h"
-#include "wam_msgs/RTJointVelocities.h"
-#include "wam_msgs/RTCartPosition.h"
-#include "wam_msgs/RTCartOrientation.h"
-#include "wam_msgs/RTCartPose.h"
-#include "wam_msgs/RTAngularVelocity.h"
-#include "wam_msgs/RTLinearVelocity.h"
-#include "wam_msgs/RTLinearandAngularVelocity.h"
-#include "std_srvs/Empty.h" //for Random Pose Move service
 #include "wam_sim_node.h"
 
 template <size_t DOF>

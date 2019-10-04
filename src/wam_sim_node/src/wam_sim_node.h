@@ -1,8 +1,8 @@
 #ifndef SRC_WAM_MOVEIT_NODE_SRC_WAM_MOVEIT_NODE_
 #define SRC_WAM_MOVEIT_NODE_SRC_WAM_MOVEIT_NODE_
-#include <moveit/robot_model_loader/robot_model_loader.h>
-#include <moveit/robot_model/robot_model.h>
-#include <moveit/robot_state/robot_state.h>
+
+#include <thread>
+#include <tf2_geometry_msgs/tf2_geometry_msgs.h>
 #include "sensor_msgs/JointState.h"
 #include "geometry_msgs/PoseStamped.h"
 #include "geometry_msgs/Quaternion.h"
@@ -44,6 +44,7 @@ const char kZeroCalConfigPath7[] = "/etc/barrett/calibration_data/wam7w/zerocal.
 double kRtTimeout_s = 0.5; //timeout for realtime messages
 const double kPublishFrequency = 250;
 const double kMaxVelocity = 10; //Maximum joint velocity, as specified in srdf files
+
 /** Wam_Node class for controls wam_sim.
 */
 template <size_t DOF>
@@ -307,7 +308,7 @@ bool Wam_Node<DOF>::jointMoveCb(wam_srvs::JointMove::Request& request,
     response.response = false;
     return false;
   }
-  wam_interface_.stop();
+  wam_interface_.stop();  //stop any active trajectory
   ros::AsyncSpinner spinner(2);
   spinner.start();
   wam_interface_.setStartStateToCurrentState();
@@ -383,7 +384,7 @@ bool Wam_Node<DOF>::cartPositionMoveCb(wam_srvs::CartPositionMove::Request& requ
 template <size_t DOF>
 bool Wam_Node<DOF>::cartPoseMoveCb(wam_srvs::CartPoseMove::Request& request,
                             wam_srvs::CartPoseMove::Response& response) {
-  wam_interface_.stop();
+  wam_interface_.stop();  //stop any active trajectory
   ros::AsyncSpinner spinner(2);
   spinner.start();
   wam_interface_.setStartStateToCurrentState();
@@ -406,7 +407,7 @@ bool Wam_Node<DOF>::cartPoseMoveCb(wam_srvs::CartPoseMove::Request& request,
 
 template <size_t DOF>
 bool Wam_Node<DOF>::jointTrajectoryMoveCb(wam_srvs::JointTrajectoryMove::Request& request, wam_srvs::JointTrajectoryMove::Response& response) {
-  wam_interface_.stop();
+  wam_interface_.stop();  //stop any active trajectory
   ros::AsyncSpinner spinner(2);
   spinner.start();
   for (int i = 0; i < request.joint_trajectory.points.size(); i++) {
@@ -444,7 +445,7 @@ bool Wam_Node<DOF>::jointTrajectoryMoveCb(wam_srvs::JointTrajectoryMove::Request
 template <size_t DOF>
 bool Wam_Node<DOF>::randomMoveCb(std_srvs::Empty::Request& request,
                             std_srvs::Empty::Response& response) {
-  wam_interface_.stop();
+  wam_interface_.stop();  //stop any active trajectory
   ros::AsyncSpinner spinner(2);
   spinner.start();
   wam_interface_.setStartStateToCurrentState();
@@ -501,7 +502,7 @@ bool Wam_Node<DOF>::idleCb(wam_srvs::Idle::Request& request,
 
 template <size_t DOF>
 bool Wam_Node<DOF>::holdCartPositionCb(wam_srvs::HoldCartPosition::Request& request, wam_srvs::HoldCartPosition::Response& response) {
-  wam_interface_.stop();
+  wam_interface_.stop();  //stop any active trajectory
   if (request.hold) {
     ros::AsyncSpinner spinner(2);
     spinner.start();
@@ -534,7 +535,7 @@ bool Wam_Node<DOF>::holdCartPositionCb(wam_srvs::HoldCartPosition::Request& requ
 template <size_t DOF>
 bool Wam_Node<DOF>::holdCartPoseCb(wam_srvs::HoldCartPose::Request& request,
                                       wam_srvs::HoldCartPose::Response& response) {
-  wam_interface_.stop();
+  wam_interface_.stop();  //stop any active trajectory
   if (request.hold) {
     ros::AsyncSpinner spinner(2);
     spinner.start();
@@ -564,7 +565,7 @@ bool Wam_Node<DOF>::holdCartPoseCb(wam_srvs::HoldCartPose::Request& request,
 template <size_t DOF>
 bool Wam_Node<DOF>::holdJointPositionCb(wam_srvs::HoldJointPosition::Request& request,
                             wam_srvs::HoldJointPosition::Response& response) {
-  wam_interface_.stop();
+  wam_interface_.stop();  //stop any active trajectory
   if (request.hold) {
     ros::AsyncSpinner spinner(2);
     spinner.start();
@@ -595,7 +596,7 @@ template <size_t DOF>
 bool Wam_Node<DOF>::holdCartOrientationCb(
     wam_srvs::HoldCartOrientation::Request& request,
     wam_srvs::HoldCartOrientation::Response& response) {
-  wam_interface_.stop();
+  wam_interface_.stop();  //stop any active trajectory
   if (request.hold) {
     ros::AsyncSpinner spinner(2);
     spinner.start();
@@ -638,7 +639,7 @@ bool Wam_Node<DOF>::gravityCompensateCb(wam_srvs::GravityCompensate::Request& re
 template <size_t DOF>                     
 bool Wam_Node<DOF>::moveHomeCb(wam_srvs::MoveToHome::Request& request,
                   wam_srvs::MoveToHome::Response& response) {
-  wam_interface_.stop();
+  wam_interface_.stop();  //stop any active trajectory
   if (request.move_home) {
     ros::AsyncSpinner spinner(2);
     spinner.start();
@@ -702,7 +703,7 @@ template <size_t DOF>
 sensor_msgs::JointState Wam_Node<DOF>::calcJointVelocity() {
   sensor_msgs::JointState joint_velocity;
   joint_velocity.velocity.resize(DOF);
-  int noZeros = 0; //check how many joint velocities are 0. If all are 0, then set trajectory_status_ to false.
+  int no_zeros = 0; //check how many joint velocities are 0. If all are 0, then set trajectory_status_ to false.
   for (int i = 0; i < (int)DOF; i++) {
     joint_velocity.velocity.at(i) =
         (current_joint_position_.position.at(i) - previous_joint_position_.position.at(i)) /
@@ -712,17 +713,16 @@ sensor_msgs::JointState Wam_Node<DOF>::calcJointVelocity() {
       ROS_ERROR("Velocity Limit reached");
     } 
     if (joint_velocity.velocity.at(i) == 0) {
-      noZeros = noZeros + 1;
+      no_zeros = no_zeros + 1;
     }
   }
-  if (noZeros == DOF) {
+  if (no_zeros == DOF) {
     trajectory_status_ = false;
   } else {
     trajectory_status_ = true;
   }
   return joint_velocity;
 }
-
 
 template <size_t DOF>
 void Wam_Node<DOF>::publishWAM() {
@@ -798,12 +798,12 @@ template <size_t DOF>
 void Wam_Node<DOF>::rtCartPositionCb(const wam_msgs::RTCartPosition::ConstPtr& msg) {
   wam_state_->setJointGroupPositions("wam", current_joint_position_.position);
   wam_state_->update(); //update all link transforms
-  geometry_msgs::Pose goalPose;
-  goalPose.position = msg->point;
-  goalPose.orientation = current_tool_pose_.pose.orientation;
+  geometry_msgs::Pose goal_pose;
+  goal_pose.position = msg->point;
+  goal_pose.orientation = current_tool_pose_.pose.orientation;
   wam_state_->setFromIK(
       wam_state_->getJointModelGroup("wam"),
-      goalPose);
+      goal_pose);
   sensor_msgs::JointState jp_msg;
   jp_msg.position.resize(DOF);
   jp_msg.velocity.resize(DOF);
@@ -822,12 +822,12 @@ template <size_t DOF>
 void Wam_Node<DOF>::rtCartOrientationCb(const wam_msgs::RTCartOrientation::ConstPtr& msg) {
   wam_state_->setJointGroupPositions("wam", current_joint_position_.position);
   wam_state_->update(); //update all link transforms
-  geometry_msgs::Pose goalPose;
-  goalPose.position = current_tool_pose_.pose.position;
-  goalPose.orientation = msg->orientation;
+  geometry_msgs::Pose goal_pose;
+  goal_pose.position = current_tool_pose_.pose.position;
+  goal_pose.orientation = msg->orientation;
   wam_state_->setFromIK(
       wam_state_->getJointModelGroup("wam"),
-      goalPose);
+      goal_pose);
   sensor_msgs::JointState jp_msg;
   jp_msg.position.resize(DOF);
   jp_msg.velocity.resize(DOF);
@@ -846,12 +846,12 @@ template <size_t DOF>
 void Wam_Node<DOF>::rtCartPoseCb(const wam_msgs::RTCartPose::ConstPtr& msg) {
   wam_state_->setJointGroupPositions("wam", current_joint_position_.position);
   wam_state_->update(); //update all link transforms
-  geometry_msgs::Pose goalPose;
-  goalPose.position = msg->point;
-  goalPose.orientation = msg->orientation;
+  geometry_msgs::Pose goal_pose;
+  goal_pose.position = msg->point;
+  goal_pose.orientation = msg->orientation;
   wam_state_->setFromIK(
       wam_state_->getJointModelGroup("wam"),
-      goalPose);
+      goal_pose);
   sensor_msgs::JointState jp_msg;
   jp_msg.position.resize(DOF);
   jp_msg.velocity.resize(DOF);
@@ -870,7 +870,9 @@ void Wam_Node<DOF>::rtCartPoseCb(const wam_msgs::RTCartPose::ConstPtr& msg) {
  *  Publishes joint positions at kPublishFrequency. 
  *  no_points = (kPublishFrequency * rt_trajectory_duration_).
  *  Joint Position messages are published no_points times, or until update_rt_ is set to true.
- *  step_size = (goalJointPosition - currentJointPosition) / no_points.
+ *  goal_jp = current_joint_position_ + (rt_goal_velocity_ * rt_trajectory_duration_)
+ *  step_size = (goal_jp - current_joint_position_) / no_points.
+ *  timestep = 1/kPublishFrequency
  *  At each timestep, current joint position is increased by step_size, and no_points is reduced by 1.
  */
 template <size_t DOF>
@@ -931,7 +933,7 @@ void Wam_Node<DOF>::rtJointVelocityCb(const wam_msgs::RTJointVelocities::ConstPt
 }
 
 /** Converts Linear and Angular Velocity to Joint Velocity using a pseudoinverse of current jacobian
- * qdot = (jacobian)^(-1) * goal_twist.
+ * qdot = pseudoinverse(jacobian) * goal_twist.
 */
 template <size_t DOF>
 void Wam_Node<DOF>::rtLinearAngularVelocityCb( 
@@ -945,12 +947,14 @@ void Wam_Node<DOF>::rtLinearAngularVelocityCb(
     wam_jacobian = wam_state_->getJacobian(wam_state_->getJointModelGroup("wam"));
     Eigen::VectorXd qdot(DOF);
     Eigen::VectorXd goal_twist(6);
+    //convert direction and magnitude to a vector
     goal_twist(0) = msg->linear_velocity_direction[0] * msg->linear_velocity_magnitude;
     goal_twist(1) = msg->linear_velocity_direction[1] * msg->linear_velocity_magnitude;
     goal_twist(2) = msg->linear_velocity_direction[2] * msg->linear_velocity_magnitude;
     goal_twist(3) = msg->angular_velocity_direction[0] * msg->angular_velocity_magnitude;
     goal_twist(4) = msg->angular_velocity_direction[1] * msg->angular_velocity_magnitude;
     goal_twist(5) = msg->angular_velocity_direction[2] * msg->angular_velocity_magnitude;
+    //convert velocity vector to joint velocity
     Eigen::MatrixXd wam_jacobian_pinv = wam_jacobian.completeOrthogonalDecomposition().pseudoInverse();
     qdot = wam_jacobian_pinv * goal_twist;
     for (int i = 0; i < (int)DOF; i++) {
@@ -966,12 +970,14 @@ void Wam_Node<DOF>::rtLinearAngularVelocityCb(
     wam_jacobian = wam_state_->getJacobian(wam_state_->getJointModelGroup("wam"));
     Eigen::VectorXd qdot(DOF);
     Eigen::VectorXd goal_twist(6);
+    //convert direction and magnitude to a vector
     goal_twist(0) = msg->linear_velocity_direction[0] * msg->linear_velocity_magnitude;
     goal_twist(1) = msg->linear_velocity_direction[1] * msg->linear_velocity_magnitude;
     goal_twist(2) = msg->linear_velocity_direction[2] * msg->linear_velocity_magnitude;
     goal_twist(3) = msg->angular_velocity_direction[0] * msg->angular_velocity_magnitude;
     goal_twist(4) = msg->angular_velocity_direction[1] * msg->angular_velocity_magnitude;
     goal_twist(5) = msg->angular_velocity_direction[2] * msg->angular_velocity_magnitude;
+    //convert velocity vector to joint velocity
     Eigen::MatrixXd wam_jacobian_pinv = wam_jacobian.completeOrthogonalDecomposition().pseudoInverse();
     qdot = wam_jacobian_pinv * goal_twist;
     for (int i = 0; i < (int)DOF; i++) {
@@ -981,7 +987,7 @@ void Wam_Node<DOF>::rtLinearAngularVelocityCb(
 }
 
 /** Converts Angular Velocity to Joint Velocity using a pseudoinverse of current jacobian
- * qdot = (jacobian)^(-1) * goal_twist.
+ * qdot = pseudoinverse(jacobian) * goal_twist.
 */
 template <size_t DOF>
 void Wam_Node<DOF>::rtAngularVelocityCb(const wam_msgs::RTAngularVelocity::ConstPtr& msg) {
@@ -994,12 +1000,14 @@ void Wam_Node<DOF>::rtAngularVelocityCb(const wam_msgs::RTAngularVelocity::Const
     wam_jacobian = wam_state_->getJacobian(wam_state_->getJointModelGroup("wam"));
     Eigen::VectorXd qdot(DOF);
     Eigen::VectorXd goal_twist(6);
+    //convert direction and magnitude to a vector
     goal_twist(0) = 0;
     goal_twist(1) = 0;
     goal_twist(2) = 0;
     goal_twist(3) = msg->direction[0] * msg->magnitude;
     goal_twist(4) = msg->direction[1] * msg->magnitude;
     goal_twist(5) = msg->direction[2] * msg->magnitude;
+    //convert velocity vector to joint velocity
     Eigen::MatrixXd wam_jacobian_pinv = wam_jacobian.completeOrthogonalDecomposition().pseudoInverse();
     qdot = wam_jacobian_pinv * goal_twist;
     for (int i = 0; i < (int)DOF; i++) {
@@ -1015,12 +1023,14 @@ void Wam_Node<DOF>::rtAngularVelocityCb(const wam_msgs::RTAngularVelocity::Const
     wam_jacobian = wam_state_->getJacobian(wam_state_->getJointModelGroup("wam"));
     Eigen::VectorXd qdot(DOF);
     Eigen::VectorXd goal_twist(6);
+    //convert direction and magnitude to a vector
     goal_twist(0) = 0;
     goal_twist(1) = 0;
     goal_twist(2) = 0;
     goal_twist(3) = msg->direction[0] * msg->magnitude;
     goal_twist(4) = msg->direction[1] * msg->magnitude;
     goal_twist(5) = msg->direction[2] * msg->magnitude;
+    //convert velocity vector to joint velocity
     Eigen::MatrixXd wam_jacobian_pinv = wam_jacobian.completeOrthogonalDecomposition().pseudoInverse();
     qdot = wam_jacobian_pinv * goal_twist;
     for (int i = 0; i < (int)DOF; i++) {
@@ -1030,7 +1040,7 @@ void Wam_Node<DOF>::rtAngularVelocityCb(const wam_msgs::RTAngularVelocity::Const
 }
 
 /** Converts Linear Velocity to Joint Velocity using a pseudoinverse of current jacobian.
- * qdot = (jacobian)^(-1) * goal_twist.
+ * qdot = pseudoinverse(jacobian) * goal_twist.
 */
 template <size_t DOF>
 void Wam_Node<DOF>::rtLinearVelocityCb(const wam_msgs::RTLinearVelocity::ConstPtr& msg) {
@@ -1043,12 +1053,14 @@ void Wam_Node<DOF>::rtLinearVelocityCb(const wam_msgs::RTLinearVelocity::ConstPt
     wam_jacobian = wam_state_->getJacobian(wam_state_->getJointModelGroup("wam"));
     Eigen::VectorXd qdot(DOF);
     Eigen::VectorXd goal_twist(6);
+    //convert direction and magnitude to a vector
     goal_twist(0) = msg->direction[0] * msg->magnitude;
     goal_twist(1) = msg->direction[1] * msg->magnitude;
     goal_twist(2) = msg->direction[2] * msg->magnitude;
     goal_twist(3) = 0;
     goal_twist(4) = 0;
     goal_twist(5) = 0;
+    //convert velocity vector to joint velocity
     Eigen::MatrixXd wam_jacobian_pinv = wam_jacobian.completeOrthogonalDecomposition().pseudoInverse();
     qdot = wam_jacobian_pinv * goal_twist;
     for (int i = 0; i < (int)DOF; i++) {
@@ -1070,6 +1082,7 @@ void Wam_Node<DOF>::rtLinearVelocityCb(const wam_msgs::RTLinearVelocity::ConstPt
     goal_twist(3) = 0;
     goal_twist(4) = 0;
     goal_twist(5) = 0;
+    //convert velocity vector to joint velocity
     Eigen::MatrixXd wam_jacobian_pinv = wam_jacobian.completeOrthogonalDecomposition().pseudoInverse();
     qdot = wam_jacobian_pinv * goal_twist;
     for (int i = 0; i < (int)DOF; i++) {
