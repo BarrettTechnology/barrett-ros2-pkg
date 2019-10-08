@@ -234,9 +234,11 @@ public:
         "/wam/moveToCartOrientation", cart_orientation_move_cb_);
     cart_pose_move_srv_ = create_service<wam_srvs::srv::CartPoseMove>(
         "/wam/moveToCartPose", cart_pose_move_cb_);
-    joint_trajectory_move_srv_ = create_service<wam_srvs::srv::JointTrajectoryMove>(
-        "/wam/moveToJointTrajectory", joint_trajectory_move_cb_);
-    set_velocity_limit_srv_ = create_service<wam_srvs::srv::VelocityLimit>("/wam/setVelocityLimit", set_velocity_limit_cb_);
+    joint_trajectory_move_srv_ =
+        create_service<wam_srvs::srv::JointTrajectoryMove>(
+            "/wam/moveToJointTrajectory", joint_trajectory_move_cb_);
+    set_velocity_limit_srv_ = create_service<wam_srvs::srv::VelocityLimit>(
+        "/wam/setVelocityLimit", set_velocity_limit_cb_);
   }
 
  protected:

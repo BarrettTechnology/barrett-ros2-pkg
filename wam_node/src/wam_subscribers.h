@@ -2,7 +2,7 @@
 #define WAM_NODE_SRC_WAM_SUBSCRIBER_
 
 static const int kPublishFrequency = 250;
-rclcpp::Time kRtMsgTimeout(0,500000000);  //Timeout for RT messages: 0.3 seconds
+rclcpp::Time kRtMsgTimeout(0,500000000);  //Timeout for RT messages: 0.5 seconds
 static const double kCartesianSpeed = 0.03; // Default Cartesian Velocity
 const double kDefaultRateLimits = 1;        // 1m/s or 1rad/s
 
@@ -80,6 +80,7 @@ protected:
       rt_cart_orientation_sub_;
   rclcpp::Subscription<wam_msgs::msg::RTJointVelocities>::SharedPtr
       rt_joint_velocity_sub_;
+  /** Function to convert Quaternion to RPY, used for Angular Velocities*/
   math::Vector<3>::type toRPY(Eigen::Quaterniond inquat);
   systems::Wam<DOF> &wam_;
   ProductManager& pm_;
@@ -110,7 +111,7 @@ protected:
   math::Vector<3>::type rt_angular_velocity_cmd_;
   Eigen::Quaterniond rt_cartesian_orientation_cmd_;
   //Libbarrett Systems
-  Multiplier<double, cp_type, cp_type> linear_velocity_mult_;
+  Multiplier<double, cp_type, cp_type> linear_velocity_mult_; //custom libbarrett system, defined in custom_systems.h
   Multiplier<double, math::Vector<3>::type, math::Vector<3>::type> angular_velocity_mult_;
   systems::TupleGrouper<cp_type, Eigen::Quaterniond> rt_pose_cmd_;
   systems::ExposedOutput<jp_type> jp_track_;
@@ -126,8 +127,8 @@ protected:
   systems::ExposedOutput<math::Vector<3>::type> angular_vel_direction_track_, current_rpy_track_; 
   systems::ExposedOutput<Eigen::Quaterniond> current_quat_track_, quat_cmd_track_;
   systems::ExposedOutput<jv_type> jv_track_; //system for RT Joint Velocity command
-  ToQuaternion to_quat_;
-  //subscription callbacks
+  ToQuaternion to_quat_; //custom libbarrett system, defined in custom_systems.h
+  //subscription callbacks. Sets target velocities and positions, used by updateRT()
   void rtJointPositionCb(const wam_msgs::msg::RTJointPositions::SharedPtr msg);
   void rtLinearAngularVelocityCb(const wam_msgs::msg::RTLinearandAngularVelocity::SharedPtr msg);
   void rtAngularVelocityCb(const wam_msgs::msg::RTAngularVelocity::SharedPtr msg);
@@ -152,13 +153,17 @@ template <size_t DOF>
 void WamSubscribers<DOF>::rtJointPositionCb(
     const wam_msgs::msg::RTJointPositions::SharedPtr msg) {
   if (msg->joint_states.size() != DOF) {
-    RCLCPP_ERROR(this->get_logger(), "Invalid Joint Position Command received. Please enter %d Joint Positions and Rate Limits", DOF);
+    RCLCPP_ERROR(this->get_logger(),
+                 "Invalid Joint Position Command received. Please enter %d "
+                 "Joint Positions and Rate Limits",
+                 DOF);
     return;
   }
+  //If joint position control is activated, update values.
   if (rt_joint_position_status_) {
     for (int i = 0; i < (int)DOF; i++) {
       jp_cmd_[i] = msg->joint_states[i];
-      if (msg->rate_limits.size() != DOF) {
+      if (msg->rate_limits.size() != DOF) { //if rate limits not set, use default
         jp_rate_limits_[i] = kDefaultRateLimits;
       } else {
         jp_rate_limits_[i] = msg->rate_limits[i];
@@ -172,6 +177,7 @@ void WamSubscribers<DOF>::rtJointPositionCb(
 template <size_t DOF>
 void WamSubscribers<DOF>::rtLinearAngularVelocityCb(
     const wam_msgs::msg::RTLinearandAngularVelocity::SharedPtr msg) {
+  //If velocity control is activated, update values.
   if (rt_linear_angular_velocity_status_) {
     for (int i = 0; i < 3; i++) {
       rt_linear_velocity_cmd_[i] = msg->linear_velocity_direction[i];
@@ -180,9 +186,13 @@ void WamSubscribers<DOF>::rtLinearAngularVelocityCb(
     new_rt_cmd_ = true;
     if (msg->linear_velocity_magnitude != 0) {
       linear_velocity_mag_ = msg->linear_velocity_magnitude;
+    } else { //use default speed
+      linear_velocity_mag_ = kCartesianSpeed;
     }
     if (msg->angular_velocity_magnitude != 0) {
       angular_velocity_mag_ = msg->angular_velocity_magnitude;
+    } else { //use default speed
+      angular_velocity_mag_ = kCartesianSpeed;
     }
   }
   rt_linear_angular_velocity_msg_time_ =  rclcpp::Clock().now();
@@ -191,6 +201,7 @@ void WamSubscribers<DOF>::rtLinearAngularVelocityCb(
 template <size_t DOF>
 void WamSubscribers<DOF>::rtAngularVelocityCb(
     const wam_msgs::msg::RTAngularVelocity::SharedPtr msg) {
+  //If velocity control is activated, update values.
   if (rt_angular_velocity_status_) {
     for (int i = 0; i < 3; i++) {
       rt_angular_velocity_cmd_[i] = msg->direction[i];
@@ -198,6 +209,8 @@ void WamSubscribers<DOF>::rtAngularVelocityCb(
     new_rt_cmd_ = true;
     if (msg->magnitude != 0) {
       angular_velocity_mag_ = msg->magnitude;
+    } else { //use default speed
+      angular_velocity_mag_ = kCartesianSpeed;
     }
   }
   rt_angular_velocity_msg_time_ =  rclcpp::Clock().now();
@@ -206,6 +219,7 @@ void WamSubscribers<DOF>::rtAngularVelocityCb(
 template <size_t DOF>
 void WamSubscribers<DOF>::rtLinearVelocityCb(
     const wam_msgs::msg::RTLinearVelocity::SharedPtr msg) {
+  //If velocity control is activated, update values.
   if (rt_linear_velocity_status_) {
     for (int i = 0; i < 3; i++) {
       rt_linear_velocity_cmd_[i] = msg->direction[i];
@@ -213,6 +227,8 @@ void WamSubscribers<DOF>::rtLinearVelocityCb(
     new_rt_cmd_ = true;
     if (msg->magnitude != 0) {
       linear_velocity_mag_ = msg->magnitude;
+    } else { //use default speed
+      linear_velocity_mag_ = kCartesianSpeed;
     }
   }
   rt_linear_velocity_msg_time_ =  rclcpp::Clock().now();
@@ -221,12 +237,13 @@ void WamSubscribers<DOF>::rtLinearVelocityCb(
 template <size_t DOF>
 void WamSubscribers<DOF>::rtCartPositionCb(
     const wam_msgs::msg::RTCartPosition::SharedPtr msg) {
+  //If cartesian position control is activated, update values.
   if (rt_cart_position_status_) {
     if (msg->rate_limits.size() == 3) {
       for (int i = 0; i < 3; i++) {
         rt_cartesian_position_rate_limits_[i] = msg->rate_limits[i];
       }
-    } else {
+    } else { //if rate limits not set, use default
       for (int i = 0; i < 3; i++) {
         rt_cartesian_position_rate_limits_[i] = kDefaultRateLimits;
       }
@@ -240,12 +257,13 @@ void WamSubscribers<DOF>::rtCartPositionCb(
 template <size_t DOF>
 void WamSubscribers<DOF>::rtCartPoseCb(
     const wam_msgs::msg::RTCartPose::SharedPtr msg) {
+  //If cart pose control is activated, update values.
   if (rt_cart_pose_status_) {
     if (msg->position_rate_limits.size() == 3) {
       for (int i = 0; i < 3; i++) {
         rt_cartesian_position_rate_limits_[i] = msg->position_rate_limits[i];
       }
-    } else {
+    } else {  //if rate limits not set, use default
       for (int i = 0; i < 3; i++) {
         rt_cartesian_position_rate_limits_[i] = kDefaultRateLimits;
       }
@@ -255,7 +273,7 @@ void WamSubscribers<DOF>::rtCartPoseCb(
     rt_cartesian_orientation_cmd_.y() = msg->orientation.y;
     rt_cartesian_orientation_cmd_.z() = msg->orientation.z;
     rt_cartesian_orientation_cmd_.w() = msg->orientation.w;
-    if (msg->orientation_rate_limits.size() == 4) {
+    if (msg->orientation_rate_limits.size() == 4) { //no ratelimiter for Quaternions
 /*       rt_cartesian_orientation_rl_.x() = msg->orientation_rate_limits[0];
       rt_cartesian_orientation_rl_.y() = msg->orientation_rate_limits[1];
       rt_cartesian_orientation_rl_.z() = msg->orientation_rate_limits[2];
@@ -292,6 +310,7 @@ void WamSubscribers<DOF>::rtCartOrientationCb(
 template <size_t DOF>
 void WamSubscribers<DOF>::rtJointVelocityCb(
     const wam_msgs::msg::RTJointVelocities::SharedPtr msg) {
+  //If velocity control is activated, update values.
   if (msg->velocities.size() != DOF) {
     RCLCPP_ERROR(this->get_logger(), "Invalid Joint Velocity command. Please enter %d velocities", DOF);
     return;
@@ -323,7 +342,9 @@ void WamSubscribers<DOF>::updateRT() {
     }
     rt_joint_position_status_ = true;
     new_rt_cmd_ = false;
+    // Checks if linear velocity message is within timeout
   } else if (rclcpp::Time(rt_linear_angular_velocity_msg_time_.nanoseconds() + kRtMsgTimeout.nanoseconds())  > rclcpp::Clock().now()) {
+    //Checks if systems have been initialized
     if (!rt_linear_angular_velocity_status_) {
       //start with linear velocity at 0
       linear_vel_direction_track_.setValue(cp_type(0, 0, 0));
@@ -431,7 +452,7 @@ void WamSubscribers<DOF>::updateRT() {
     new_rt_cmd_ = false;
   } else if (rclcpp::Time(rt_cart_position_msg_time_.nanoseconds() + kRtMsgTimeout.nanoseconds())  > rclcpp::Clock().now()) {
     if (!rt_cart_position_status_) {
-      //goal CP
+      //Start with goal as current position
       cp_cmd_track_.setValue(wam_.getToolPosition());
       current_quat_track_.setValue(wam_.getToolOrientation());
       //set the value of rate limiter to subscribed rate limits, and limit goal CP by that. 

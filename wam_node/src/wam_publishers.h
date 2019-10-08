@@ -14,7 +14,7 @@ class WamPublishers : public rclcpp::Node {
         "/joint_states", 100);
     joint_velocity_pub_ = this->create_publisher<sensor_msgs::msg::JointState>(
         "/wam/jointVelocity", 100);
-    cart_pose_pub_ =
+    tool_pose_pub_ =
         this->create_publisher<geometry_msgs::msg::Pose>("/wam/ToolPose", 100);
     tool_velocity_pub_ = this->create_publisher<geometry_msgs::msg::Twist>(
         "/wam/toolVelocity", 100);
@@ -22,11 +22,11 @@ class WamPublishers : public rclcpp::Node {
     for (int i = 0; i < (int)DOF; i++) {
       joint_position_msg_.name.at(i) = "q" + std::to_string(i + 1);
     }
-    /*Create a 2ms timer for each publisher. Automatically triggers the callback
+    /*Create a timer for each publisher. Automatically triggers the callback
      * function every 2ms*/
     joint_position_pub_timer_ = this->create_wall_timer(
         2ms, std::bind(&WamPublishers::publishJointPositions, this));
-    cart_pose_pub_timer_ = this->create_wall_timer(
+    tool_pose_pub_timer_ = this->create_wall_timer(
         2ms, std::bind(&WamPublishers::publishCartPose, this));
     tool_velocity_pub_timer_ = this->create_wall_timer(
         2ms, std::bind(&WamPublishers::publishToolVelocity, this));
@@ -43,7 +43,7 @@ class WamPublishers : public rclcpp::Node {
       joint_position_pub_;
   rclcpp::Publisher<sensor_msgs::msg::JointState>::SharedPtr
       joint_velocity_pub_;
-  rclcpp::Publisher<geometry_msgs::msg::Pose>::SharedPtr cart_pose_pub_;
+  rclcpp::Publisher<geometry_msgs::msg::Pose>::SharedPtr tool_pose_pub_;
   rclcpp::Publisher<geometry_msgs::msg::Twist>::SharedPtr tool_velocity_pub_;
   systems::Wam<DOF> &wam_;
   // Libbarrett Data Types
@@ -56,7 +56,7 @@ class WamPublishers : public rclcpp::Node {
   rclcpp::Time current_velocity_pub_time_, prev_velocity_pub_time_;
   sensor_msgs::msg::JointState joint_position_msg_;
   sensor_msgs::msg::JointState joint_velocity_msg_;
-  rclcpp::TimerBase::SharedPtr joint_position_pub_timer_, cart_pose_pub_timer_,
+  rclcpp::TimerBase::SharedPtr joint_position_pub_timer_, tool_pose_pub_timer_,
       tool_velocity_pub_timer_, joint_velocity_pub_timer_;
   bool first_publish_;
 
@@ -84,11 +84,9 @@ math::Vector<3>::type WamPublishers<DOF>::toRPY(Eigen::Quaterniond inquat) {
 template <size_t DOF>
 void WamPublishers<DOF>::publishJointPositions() {
   current_joint_position_ = wam_.getJointPositions();
-  current_joint_velocity_ = wam_.getJointVelocities();
   current_joint_torque_ = wam_.getJointTorques();
   for (int i = 0; i < (int)DOF; i++) {
     joint_position_msg_.position.at(i) = current_joint_position_(i);
-    joint_position_msg_.velocity.at(i) = current_joint_velocity_(i);
     joint_position_msg_.effort.at(i) = current_joint_torque_(i);
   }
   joint_position_pub_->publish(joint_position_msg_);
@@ -114,7 +112,7 @@ void WamPublishers<DOF>::publishCartPose() {
   pose_msg.orientation.y = current_tool_pose_.get<1>().y();
   pose_msg.orientation.z = current_tool_pose_.get<1>().z();
   pose_msg.orientation.w = current_tool_pose_.get<1>().w();
-  cart_pose_pub_->publish(pose_msg);
+  tool_pose_pub_->publish(pose_msg);
 }
 
 template <size_t DOF>
@@ -124,7 +122,7 @@ geometry_msgs::msg::Twist WamPublishers<DOF>::calcToolVelocity() {
       (current_tool_pose_.get<0>()(0) - prev_tool_pose_.get<0>()(0)) /
       ((current_velocity_pub_time_.nanoseconds() -
         prev_velocity_pub_time_.nanoseconds()) *
-       1000000000);
+       1000000000); //convert nanoseconds to seconds
   tool_velocity_msg.linear.y =
       (current_tool_pose_.get<0>()(1) - prev_tool_pose_.get<0>()(1)) /
       ((current_velocity_pub_time_.nanoseconds() -
@@ -137,16 +135,16 @@ geometry_msgs::msg::Twist WamPublishers<DOF>::calcToolVelocity() {
        1000000000);
 
   math::Vector<3>::type current_tool_rpy = toRPY(current_tool_pose_.get<1>());
-  math::Vector<3>::type previous_rpy = toRPY(prev_tool_pose_.get<1>());
-  tool_velocity_msg.angular.x = (current_tool_rpy(0) - previous_rpy(0)) /
+  math::Vector<3>::type previous_tool_rpy = toRPY(prev_tool_pose_.get<1>());
+  tool_velocity_msg.angular.x = (current_tool_rpy(0) - previous_tool_rpy(0)) /
                                 ((current_velocity_pub_time_.nanoseconds() -
                                   prev_velocity_pub_time_.nanoseconds()) *
                                  1000000000);
-  tool_velocity_msg.angular.y = (current_tool_rpy(1) - previous_rpy(1)) /
+  tool_velocity_msg.angular.y = (current_tool_rpy(1) - previous_tool_rpy(1)) /
                                 ((current_velocity_pub_time_.nanoseconds() -
                                   prev_velocity_pub_time_.nanoseconds()) *
                                  1000000000);
-  tool_velocity_msg.angular.z = (current_tool_rpy(2) - previous_rpy(2)) /
+  tool_velocity_msg.angular.z = (current_tool_rpy(2) - previous_tool_rpy(2)) /
                                 ((current_velocity_pub_time_.nanoseconds() -
                                   prev_velocity_pub_time_.nanoseconds()) *
                                  1000000000);
