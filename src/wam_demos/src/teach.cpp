@@ -24,6 +24,11 @@
         * "-t jv" -> record using joint velocities
         * "-t tv" -> record using tool velocities
         * "-t tp" -> record using tool positions
+  * Option defines what record mode to use. Possible values are:
+        * 0 -> record using joint positions
+        * 1 -> record using joint velocities
+        * 2 -> record using tool velocities
+        * 3 -> record using tool positions
 */
 void parseArgs(int argc, char** argv, int& option, std::string& ros_bag_name) {
   if (argc == 3) {  //either one of the args specified
@@ -57,7 +62,7 @@ void parseArgs(int argc, char** argv, int& option, std::string& ros_bag_name) {
       exit(0);
     }
   } else if (argc == 5) {  //both args specified
-    char* flag1(argv[1]);
+    char* flag1(argv[1]); //first flag
     if (strcmp(flag1, "-n") == 0) {
       ros_bag_name = argv[2];
       ROS_INFO("Rosbag name: %s", ros_bag_name.c_str());
@@ -82,7 +87,7 @@ void parseArgs(int argc, char** argv, int& option, std::string& ros_bag_name) {
         exit(0);
       }
     }
-    char* flag(argv[3]);
+    char* flag(argv[3]); //second flag
     if (strcmp(flag, "-n") == 0) {
       ros_bag_name = argv[4];
       ROS_INFO("Rosbag name: %s", ros_bag_name.c_str());
@@ -114,17 +119,18 @@ void parseArgs(int argc, char** argv, int& option, std::string& ros_bag_name) {
     }
   } else {
     // no args specified
+    ROS_WARN("No args specified. Defaulting to record using joint positions")
   }
 }
 
 int main(int argc, char** argv) {
-  ros::init(argc, argv, "wam_Teach");
+  ros::init(argc, argv, "wam_teach");
   ros::NodeHandle n;
   ros::Rate loop_rate(250);
   mkdir("wam_rosbags", S_IRWXU | S_IRWXG | S_IROTH | S_IXOTH); //make a "wam_rosbags" directory to store rosbags
-  std::string ros_bag_name = "wam.bag";
+  std::string ros_bag_name = "wam.bag"; //default bag name
   int option = 0;
-  parseArgs(argc, argv, option, ros_bag_name);
+  parseArgs(argc, argv, option, ros_bag_name); 
   ros_bag_name = "wam_rosbags/" + ros_bag_name;
   Teach teach(
       ros_bag_name,

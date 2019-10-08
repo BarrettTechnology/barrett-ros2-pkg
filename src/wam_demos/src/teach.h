@@ -6,16 +6,20 @@ const double kRateLimits = 0.25;
 class Teach {
  private:
   rosbag::Bag wam_bag_;
+  //command messages
   wam_msgs::RTJointPositions rt_joint_position_cmd_;
-  sensor_msgs::JointState current_joint_position_;
   wam_msgs::RTJointVelocities rt_joint_velocity_cmd_;
   wam_msgs::RTCartPose wam_cart_pose_cmd_;
   wam_msgs::RTLinearandAngularVelocity wam_tool_velocity_cmd_;
+  
+  sensor_msgs::JointState current_joint_position_;
   //indicators for recording rosbags
   bool joint_position_teach_, tool_pose_teach_, tool_velocity_teach_, joint_velocity_teach_;
   std::string bag_name_;
   bool teaching_;
-  bool first_write_; //True if first message being written. First message contains start position
+  /**True if first message has not been written. 
+   * First message contains start JP */
+  bool first_write_;
   ros::ServiceClient idle_srv_;
   int option_;
  public:
