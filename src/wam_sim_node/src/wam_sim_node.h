@@ -2,6 +2,7 @@
 #define SRC_WAM_MOVEIT_NODE_SRC_WAM_MOVEIT_NODE_
 
 #include <thread>
+#include <fstream>
 #include <tf2_geometry_msgs/tf2_geometry_msgs.h>
 #include "sensor_msgs/JointState.h"
 #include "geometry_msgs/PoseStamped.h"
