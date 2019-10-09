@@ -1,15 +1,20 @@
-#ifndef WAM_NODE_SRC_WAM_PUBLISHER_
-#define WAM_NODE_SRC_WAM_PUBLISHER_
+#ifndef WAM_NODE_SRC_WAM_PUBLISHER_H_
+#define WAM_NODE_SRC_WAM_PUBLISHER_H_
 #include <chrono>
 using namespace std::chrono_literals;
+
+std::vector<std::string> kBhandJointNames = {
+    "bhand_j11_joint", "bhand_j21_joint", "bhand_j12_joint", "bhand_j22_joint",
+    "bhand_j32_joint", "bhand_j13_joint", "bhand_j23_joint", "bhand_j33_joint"};
 
 template <size_t DOF>
 class WamPublishers : public rclcpp::Node {
   BARRETT_UNITS_TEMPLATE_TYPEDEFS(DOF);
  public:
-  explicit WamPublishers(systems::Wam<DOF> &wam)
-      : Node("WamPublishers"), wam_(wam) {
+  explicit WamPublishers(systems::Wam<DOF> &wam, ProductManager &pm, bool found_hand)
+      : Node("WamPublishers"), wam_(wam), pm_(pm) {
     first_publish_ = true;
+    found_hand_ = found_hand;
     joint_position_pub_ = this->create_publisher<sensor_msgs::msg::JointState>(
         "/joint_states", 100);
     joint_velocity_pub_ = this->create_publisher<sensor_msgs::msg::JointState>(
@@ -39,6 +44,7 @@ class WamPublishers : public rclcpp::Node {
   }
 
  protected:
+  bool found_hand_;
   rclcpp::Publisher<sensor_msgs::msg::JointState>::SharedPtr
       joint_position_pub_;
   rclcpp::Publisher<sensor_msgs::msg::JointState>::SharedPtr
@@ -46,6 +52,7 @@ class WamPublishers : public rclcpp::Node {
   rclcpp::Publisher<geometry_msgs::msg::Pose>::SharedPtr tool_pose_pub_;
   rclcpp::Publisher<geometry_msgs::msg::Twist>::SharedPtr tool_velocity_pub_;
   systems::Wam<DOF> &wam_;
+  ProductManager &pm_;
   // Libbarrett Data Types
   pose_type current_tool_pose_;
   pose_type prev_tool_pose_;
@@ -173,4 +180,4 @@ void WamPublishers<DOF>::publishToolVelocity() {
   }
 }
 
-#endif  // WAM_NODE_SRC_WAM_PUBLISHER_
+#endif  // WAM_NODE_SRC_WAM_PUBLISHER_H_

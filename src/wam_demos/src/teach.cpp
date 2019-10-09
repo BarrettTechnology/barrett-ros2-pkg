@@ -119,7 +119,7 @@ void parseArgs(int argc, char** argv, int& option, std::string& ros_bag_name) {
     }
   } else {
     // no args specified
-    ROS_WARN("No args specified. Defaulting to record using joint positions")
+    ROS_WARN("No args specified. Defaulting to record using joint positions");
   }
 }
 

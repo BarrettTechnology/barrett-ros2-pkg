@@ -1,13 +1,13 @@
-#ifndef WAM_NODE_SRC_WAM_SERVICES_
-#define WAM_NODE_SRC_WAM_SERVICES_
+#ifndef WAM_NODE_SRC_WAM_SERVICES_H_
+#define WAM_NODE_SRC_WAM_SERVICES_H_
 
 template <size_t DOF>
 class WamServices : public rclcpp::Node {
   BARRETT_UNITS_TEMPLATE_TYPEDEFS(DOF);
 public:
   explicit WamServices(systems::Wam<DOF> &wam, ProductManager &pm)
-      : Node("wam_node"), wam_(wam), pm_(pm) {
-    auto move_home_cb_ =
+      : Node("WamServices"), wam_(wam), pm_(pm) {
+    auto move_home_cb =
         [this](
             const std::shared_ptr<rmw_request_id_t> request_header,
             const std::shared_ptr<wam_srvs::srv::MoveToHome::Request> request,
@@ -20,7 +20,7 @@ public:
         response->response = true;
       }
     };
-    auto gravity_compensate_cb_ =
+    auto gravity_compensate_cb =
         [this](const std::shared_ptr<rmw_request_id_t> request_header,
                const std::shared_ptr<wam_srvs::srv::GravityCompensate::Request>
                    request,
@@ -37,7 +37,7 @@ public:
         response->response = true;
       }
     };
-    auto idle_cb_ =
+    auto idle_cb =
         [this](const std::shared_ptr<rmw_request_id_t> request_header,
                const std::shared_ptr<wam_srvs::srv::Idle::Request> request,
                std::shared_ptr<wam_srvs::srv::Idle::Response> response) -> void {
@@ -48,7 +48,7 @@ public:
         response->response = true;
       }
     };
-    auto hold_cart_position_cb_ =
+    auto hold_cart_position_cb =
         [this](const std::shared_ptr<rmw_request_id_t> request_header,
                const std::shared_ptr<wam_srvs::srv::HoldCartPosition::Request> request,
                std::shared_ptr<wam_srvs::srv::HoldCartPosition::Response> response) -> void {
@@ -63,7 +63,7 @@ public:
         response->response = true;
       }
     };
-    auto hold_joint_positioin_cb_ =
+    auto hold_joint_positioin_cb =
         [this](const std::shared_ptr<rmw_request_id_t> request_header,
                const std::shared_ptr<wam_srvs::srv::HoldJointPosition::Request> request,
                std::shared_ptr<wam_srvs::srv::HoldJointPosition::Response> response) -> void {
@@ -109,7 +109,7 @@ public:
         response->response = true;
       }
         };
-    auto joint_move_cb_ =
+    auto joint_move_cb =
         [this](
             const std::shared_ptr<rmw_request_id_t> request_header,
             const std::shared_ptr<wam_srvs::srv::JointMove::Request> request,
@@ -128,7 +128,7 @@ public:
         response->response = true;
       }
     };
-    auto cart_position_move_cb_ =
+    auto cart_position_move_cb =
         [this](
             const std::shared_ptr<rmw_request_id_t> request_header,
             const std::shared_ptr<wam_srvs::srv::CartPositionMove::Request> request,
@@ -142,7 +142,7 @@ public:
       this->wam_.moveTo(cp, false);
       response->response = true;
     };
-    auto cart_orientation_move_cb_ =
+    auto cart_orientation_move_cb =
         [this](
             const std::shared_ptr<rmw_request_id_t> request_header,
             const std::shared_ptr<wam_srvs::srv::CartOrientationMove::Request>
@@ -160,7 +160,7 @@ public:
       this->wam_.moveTo(goal_ortn, false);
       response->response = true;
     };
-    auto cart_pose_move_cb_ =
+    auto cart_pose_move_cb =
         [this](const std::shared_ptr<rmw_request_id_t> request_header,
                const std::shared_ptr<wam_srvs::srv::CartPoseMove::Request> request,
                std::shared_ptr<wam_srvs::srv::CartPoseMove::Response> response)
@@ -178,7 +178,7 @@ public:
       this->wam_.moveTo(pose, false);
       response->response = true;
     };
-    auto joint_trajectory_move_cb_ =
+    auto joint_trajectory_move_cb =
         [this](const std::shared_ptr<rmw_request_id_t> request_header,
             const std::shared_ptr<wam_srvs::srv::JointTrajectoryMove::Request> request,
             std::shared_ptr<wam_srvs::srv::JointTrajectoryMove::Response> response)
@@ -201,7 +201,7 @@ public:
       }
       response->response = true;
     };
-    auto set_velocity_limit_cb_ =
+    auto set_velocity_limit_cb =
         [this](const std::shared_ptr<rmw_request_id_t> request_header,
             const std::shared_ptr<wam_srvs::srv::VelocityLimit::Request> request,
             std::shared_ptr<wam_srvs::srv::VelocityLimit::Response> response)
@@ -213,32 +213,32 @@ public:
       (void)response;
     };
     move_to_home_srv_ =
-        create_service<wam_srvs::srv::MoveToHome>("/wam/moveHome", move_home_cb_);
+        create_service<wam_srvs::srv::MoveToHome>("/wam/moveHome", move_home_cb);
     gravity_comp_srv_ = create_service<wam_srvs::srv::GravityCompensate>(
-        "/wam/gravityCompensate", gravity_compensate_cb_);
-    idle_srv_ = create_service<wam_srvs::srv::Idle>("/wam/idle", idle_cb_);
+        "/wam/gravityCompensate", gravity_compensate_cb);
+    idle_srv_ = create_service<wam_srvs::srv::Idle>("/wam/idle", idle_cb);
     hold_cart_position_srv_ = create_service<wam_srvs::srv::HoldCartPosition>(
-        "/wam/holdCartPosition", hold_cart_position_cb_);
+        "/wam/holdCartPosition", hold_cart_position_cb);
     hold_joint_position_srv_ = create_service<wam_srvs::srv::HoldJointPosition>(
-        "/wam/holdJointPosition", hold_joint_positioin_cb_);
+        "/wam/holdJointPosition", hold_joint_positioin_cb);
     hold_cart_orientation_srv_ =
         create_service<wam_srvs::srv::HoldCartOrientation>(
             "/wam/holdCartOrientation", hold_cart_orientation_);
     hold_cart_pose_srv_ = create_service<wam_srvs::srv::HoldCartPose>(
         "/wam/holdCartPose", hold_cart_pose_);
     joint_move_srv_ = create_service<wam_srvs::srv::JointMove>(
-        "/wam/moveToJointPosition", joint_move_cb_);
+        "/wam/moveToJointPosition", joint_move_cb);
     cart_position_move_srv_ = create_service<wam_srvs::srv::CartPositionMove>(
-        "/wam/moveToCartPosition", cart_position_move_cb_);
+        "/wam/moveToCartPosition", cart_position_move_cb);
     cart_orientation_move_srv_ = create_service<wam_srvs::srv::CartOrientationMove>(
-        "/wam/moveToCartOrientation", cart_orientation_move_cb_);
+        "/wam/moveToCartOrientation", cart_orientation_move_cb);
     cart_pose_move_srv_ = create_service<wam_srvs::srv::CartPoseMove>(
-        "/wam/moveToCartPose", cart_pose_move_cb_);
+        "/wam/moveToCartPose", cart_pose_move_cb);
     joint_trajectory_move_srv_ =
         create_service<wam_srvs::srv::JointTrajectoryMove>(
-            "/wam/moveToJointTrajectory", joint_trajectory_move_cb_);
+            "/wam/moveToJointTrajectory", joint_trajectory_move_cb);
     set_velocity_limit_srv_ = create_service<wam_srvs::srv::VelocityLimit>(
-        "/wam/setVelocityLimit", set_velocity_limit_cb_);
+        "/wam/setVelocityLimit", set_velocity_limit_cb);
   }
 
  protected:
@@ -266,4 +266,4 @@ public:
   systems::Wam<DOF> &wam_;
   ProductManager &pm_;
 };
-#endif // WAM_NODE_SRC_WAM_SERVICES_
+#endif // WAM_NODE_SRC_WAM_SERVICES_H_

@@ -657,7 +657,7 @@
   </joint>
   
   <joint name="bhand_j11_joint" type="revolute">
-     <origin xyz="-0.02475 0.0 0.0395" rpy="0.0 0 1.57079633" /> 
+     <origin xyz="-0.02475 0.0 0.0395" rpy="0.0 0 -1.57079633" /> 
      <parent link="bhand_base"/>
      <child link="bhand_link11" />
      <axis xyz="0 0 1"/>
@@ -667,7 +667,7 @@
   </joint >
   
   <joint name="bhand_j21_joint" type="revolute">
-     <origin xyz="0.02475 0.0 0.0395" rpy="0.0 0.0 1.57079633" /> 
+     <origin xyz="0.02475 0.0 0.0395" rpy="0.0 0.0 -1.57079633" /> 
      <parent link="bhand_base"/>
      <child link="bhand_link21" />
      <axis xyz="0 0 1"/>

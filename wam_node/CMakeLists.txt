@@ -23,13 +23,13 @@ find_package(builtin_interfaces REQUIRED)
 find_package (rclcpp REQUIRED)
 find_package(wam_srvs REQUIRED)
 find_package(wam_msgs REQUIRED)
+find_package(bhand_srvs REQUIRED)
 find_package(geometry_msgs REQUIRED)
 find_package(trajectory_msgs REQUIRED)
 
 find_package(Barrett REQUIRED)
 include_directories(${BARRETT_INCLUDE_DIRS})
-link_directories(${BARRETT_LIBRARY_DIRS})
-add_definitions(${BARRETT_DEFINITIONS})
+
 
 ##add executables
 add_executable(wam_node
@@ -44,6 +44,7 @@ ament_target_dependencies(wam_node
   "Barrett"
   "std_srvs"
   "wam_msgs"
+  "bhand_srvs"
 )
 
 target_link_libraries(wam_node ${BARRETT_LIBRARIES})

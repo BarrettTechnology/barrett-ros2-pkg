@@ -1,5 +1,5 @@
-#ifndef WAM_NODE_SRC_WAM_SUBSCRIBER_
-#define WAM_NODE_SRC_WAM_SUBSCRIBER_
+#ifndef WAM_NODE_SRC_WAM_SUBSCRIBER_H_
+#define WAM_NODE_SRC_WAM_SUBSCRIBER_H_
 
 static const int kPublishFrequency = 250;
 rclcpp::Time kRtMsgTimeout(0,500000000);  //Timeout for RT messages: 0.5 seconds
@@ -521,4 +521,4 @@ void WamSubscribers<DOF>::updateRT() {
   }
 }
 
-#endif // WAM_NODE_SRC_WAM_SUBSCRIBER_
+#endif // WAM_NODE_SRC_WAM_SUBSCRIBER_H_
