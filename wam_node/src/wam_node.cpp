@@ -35,8 +35,8 @@
 //Custom BarrettHand srvs
 #include "bhand_srvs/srv/close_grasp.hpp"
 #include "bhand_srvs/srv/close_spread.hpp"
-#include "bhand_srvs/srv/finger_positions.hpp"
-#include "bhand_srvs/srv/finger_velocities.hpp"
+#include "bhand_srvs/srv/finger_position.hpp"
+#include "bhand_srvs/srv/finger_velocity.hpp"
 #include "bhand_srvs/srv/grasp_position.hpp"
 #include "bhand_srvs/srv/grasp_velocity.hpp"
 #include "bhand_srvs/srv/open_grasp.hpp"

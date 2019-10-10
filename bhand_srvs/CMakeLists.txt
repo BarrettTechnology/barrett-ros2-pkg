@@ -26,8 +26,8 @@ find_package(std_msgs REQUIRED)
 set(srv_files
   "srv/CloseGrasp.srv"
   "srv/CloseSpread.srv"
-  "srv/FingerPositions.srv"
-  "srv/FingerVelocities.srv"
+  "srv/FingerPosition.srv"
+  "srv/FingerVelocity.srv"
   "srv/GraspPosition.srv"
   "srv/GraspVelocity.srv"
   "srv/OpenGrasp.srv"

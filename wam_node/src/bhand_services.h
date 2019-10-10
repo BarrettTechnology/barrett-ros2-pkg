@@ -9,9 +9,9 @@ class BhandServices : public rclcpp::Node {
     // BarrettHand Finger Position Callback
     auto finger_position_cb =
         [this](const std::shared_ptr<rmw_request_id_t> request_header,
-               const std::shared_ptr<bhand_srvs::srv::FingerPositions::Request>
+               const std::shared_ptr<bhand_srvs::srv::FingerPosition::Request>
                    request,
-               std::shared_ptr<bhand_srvs::srv::FingerPositions::Response>
+               std::shared_ptr<bhand_srvs::srv::FingerPosition::Response>
                    response) -> void {
       /*To avoid compiler warning for unused variable*/
       (void)request_header;
@@ -61,9 +61,9 @@ class BhandServices : public rclcpp::Node {
     // BarrettHand Finger Velocity Callback
     auto finger_velocity_cb =
         [this](const std::shared_ptr<rmw_request_id_t> request_header,
-               const std::shared_ptr<bhand_srvs::srv::FingerVelocities::Request>
+               const std::shared_ptr<bhand_srvs::srv::FingerVelocity::Request>
                    request,
-               std::shared_ptr<bhand_srvs::srv::FingerVelocities::Response>
+               std::shared_ptr<bhand_srvs::srv::FingerVelocity::Response>
                    response) -> void {
       /*To avoid compiler warning for unused variable*/
       (void)request_header;
@@ -165,14 +165,14 @@ class BhandServices : public rclcpp::Node {
       response->response = true;
     };
     // Create Services
-    finger_position_srv_ = create_service<bhand_srvs::srv::FingerPositions>(
+    finger_position_srv_ = create_service<bhand_srvs::srv::FingerPosition>(
         "/bhand/moveToFingerPositions", finger_position_cb);
     grasp_position_srv_ = create_service<bhand_srvs::srv::GraspPosition>(
         "/bhand/moveToGraspPosition", grasp_position_cb);
     spread_position_srv_ = create_service<bhand_srvs::srv::SpreadPosition>(
         "/bhand/moveToSpreadPosition", spread_position_cb);
-    finger_velocity_srv_ = create_service<bhand_srvs::srv::FingerVelocities>(
-        "/bhand/moveToFingerVelocity", finger_velocity_cb);
+    finger_velocity_srv_ = create_service<bhand_srvs::srv::FingerVelocity>(
+        "/bhand/moveToFingerVelocities", finger_velocity_cb);
     grasp_velocity_srv_ = create_service<bhand_srvs::srv::GraspVelocity>(
         "/bhand/moveToGraspVelocity", grasp_velocity_cb);
     spread_velocity_srv_ = create_service<bhand_srvs::srv::SpreadVelocity>(
@@ -189,10 +189,10 @@ class BhandServices : public rclcpp::Node {
 
  protected:
   Hand& hand_;
-  rclcpp::Service<bhand_srvs::srv::FingerPositions>::SharedPtr finger_position_srv_;
+  rclcpp::Service<bhand_srvs::srv::FingerPosition>::SharedPtr finger_position_srv_;
   rclcpp::Service<bhand_srvs::srv::GraspPosition>::SharedPtr grasp_position_srv_;
   rclcpp::Service<bhand_srvs::srv::SpreadPosition>::SharedPtr spread_position_srv_;
-  rclcpp::Service<bhand_srvs::srv::FingerVelocities>::SharedPtr finger_velocity_srv_;
+  rclcpp::Service<bhand_srvs::srv::FingerVelocity>::SharedPtr finger_velocity_srv_;
   rclcpp::Service<bhand_srvs::srv::GraspVelocity>::SharedPtr grasp_velocity_srv_;
   rclcpp::Service<bhand_srvs::srv::SpreadVelocity>::SharedPtr spread_velocity_srv_;
   rclcpp::Service<bhand_srvs::srv::OpenGrasp>::SharedPtr open_grasp_srv_;
