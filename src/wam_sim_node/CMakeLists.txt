@@ -70,3 +70,9 @@ add_executable(wam_sim_node
 )
 
 target_link_libraries(wam_sim_node ${catkin_LIBRARIES})
+
+add_executable(bhand_sim_node  
+    src/bhand_sim_node.cpp
+)
+
+target_link_libraries(bhand_sim_node ${catkin_LIBRARIES})

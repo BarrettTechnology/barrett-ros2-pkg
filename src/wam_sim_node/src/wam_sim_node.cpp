@@ -4,7 +4,6 @@
 #include <moveit/robot_model/robot_model.h>
 #include <moveit/robot_state/robot_state.h>
 #include "wam_sim_node.h"
-
 template <size_t DOF>
 int wam_main(bool foundHand, bool foundFTS) {
   ros::NodeHandle n;
@@ -21,10 +20,6 @@ int wam_main(bool foundHand, bool foundFTS) {
   spinner.stop();
   //Loop Rate for ROS spin
   ros::Rate loop_rate(kPublishFrequency);
-  if (foundHand) {
-    moveit::planning_interface::MoveGroupInterface bhand_interface("barrett_hand");
-    wam_node.bhand_interface_ = &bhand_interface;
-  }
   // Wam Publishers
   wam_node.tool_pose_publisher_ = n.advertise<geometry_msgs::PoseStamped>("/wam/ToolPose", 100);
   wam_node.tool_velocity_publisher_ = n.advertise<geometry_msgs::Twist>("/wam/toolVelocity", 100);
@@ -49,12 +44,6 @@ int wam_main(bool foundHand, bool foundFTS) {
   ros::ServiceServer velocity_limit_srv = n.advertiseService("/wam/setVelocityLimit", &Wam_Node<DOF>::setVelocityLimitCb, &wam_node); 
   //FOR TESTING ONLY. Moves WAM Simulation to a Random Position
   ros::ServiceServer rand_pos_move_srv = n.advertiseService("/wam/moveToRandomPosition", &Wam_Node<DOF>::randomMoveCb, &wam_node);
-
-  if (foundHand) {
-    //FOR TESTING ONLY. Moves Barrett Hand to a Random Position
-    ros::ServiceServer bhand_rand_move_srv = n.advertiseService("/bhand/moveToRandomPosition", &Wam_Node<DOF>::bhandRandomMoveCb, &wam_node);
-  } 
-
   //Wam Subscribers for Real-Time control
   ros::Subscriber cur_joint_pos_sub = n.subscribe("/joint_states", 100, &Wam_Node<DOF>::currentJointPositionCb, &wam_node);
   ros::Subscriber rt_joint_position_sub = n.subscribe("/wam/RTJointPositionCMD", 100, &Wam_Node<DOF>::rtJointPositionCb, &wam_node);
@@ -85,7 +74,7 @@ int main(int argc, char** argv) {
      5 -> 7 DOF link
      6 -> 7 DOF link with Barrett Hand 
      7 -> 7 DOF link with Force/Torque Sensor
-     8 -> 7 DOF link with Barrett Hand and Force/Torque Sensor */
+     8 -> 7 DOF link with Barrett Hand and Force/Torque Sensorz */
   if (argc == 2) {
     int config = atoi(argv[1]);
     switch (config) {

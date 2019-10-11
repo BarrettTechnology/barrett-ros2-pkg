@@ -13,6 +13,7 @@
   </group>
   <group if="$(arg 4dofhand)">
     <node pkg="wam_sim_node" type="wam_sim_node" name="wam_sim_node" args="2" output="screen"/>
+    <node pkg="wam_sim_node" type="bhand_sim_node" name="bhand_sim_node" args="4" output="screen"/>
     <include file="$(find wam_moveit_hand)/launch/wam_moveit.launch"/>
   </group>
   <group if="$(arg 4doffts)">
@@ -21,6 +22,7 @@
   </group>
   <group if="$(arg 4dofhandfts)">
     <node pkg="wam_sim_node" type="wam_sim_node" name="wam_sim_node" args="4" output="screen"/>
+    <node pkg="wam_sim_node" type="bhand_sim_node" name="bhand_sim_node" args="4" output="screen"/>
     <include file="$(find wam_moveit_hand_fts)/launch/wam_moveit.launch"/>
   </group>
   <group if="$(arg 7dof)">
@@ -29,6 +31,7 @@
   </group>
   <group if="$(arg 7dofhand)">
     <node pkg="wam_sim_node" type="wam_sim_node" name="wam_sim_node" args="6" output="screen"/>
+    <node pkg="wam_sim_node" type="bhand_sim_node" name="bhand_sim_node" args="7" output="screen"/>
     <include file="$(find wam_moveit_7w_hand)/launch/wam_moveit.launch"/>
   </group>
   <group if="$(arg 7doffts)">
@@ -37,6 +40,7 @@
   </group>
   <group if="$(arg 7dofhandfts)">
     <node pkg="wam_sim_node" type="wam_sim_node" name="wam_sim_node" args="8" output="screen"/>
+    <node pkg="wam_sim_node" type="bhand_sim_node" name="bhand_sim_node" args="7" output="screen"/>
     <include file="$(find wam_moveit_7w_hand_fts)/launch/wam_moveit.launch"/>
   </group>
 </launch>

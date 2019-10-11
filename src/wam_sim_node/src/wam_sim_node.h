@@ -52,8 +52,6 @@ template <size_t DOF>
 class Wam_Node {
  public:
   robot_state::RobotStatePtr wam_state_;
-  /**moveit planning interface for barrett hand*/
-  moveit::planning_interface::MoveGroupInterface* bhand_interface_;
   ros::Publisher tool_pose_publisher_;
   ros::Publisher tool_velocity_publisher_;
   ros::Publisher joint_velocity_publisher_;
@@ -90,11 +88,6 @@ class Wam_Node {
    *  Trajectory can be terminated by calling /wam/idle.
    */
   bool randomMoveCb(std_srvs::Empty::Request& request, std_srvs::Empty::Response& response);
-
-  /** Callback for /bhand/moveToRandomPosition service. 
-   *  Sets the target for bhand_interface_ to a random joint position and asyncronously executes the trajectory.
-   */
-  bool bhandRandomMoveCb(std_srvs::Empty::Request& request, std_srvs::Empty::Response& response);
 
   /** Callback for /wam/idle service. 
    *  Stops any trajectory execution, if active.
@@ -255,6 +248,9 @@ Wam_Node<DOF>::Wam_Node(
   rt_velocity_status_ = false;
   first_rt_msg_ = true;
   trajectory_status_ = false;
+  current_joint_position_.position.resize(DOF);
+  current_joint_position_.velocity.resize(DOF);
+  current_joint_position_.name.resize(DOF);
   home_jp_.position = parseHomeData();
   home_jp_.velocity.resize(DOF);
   home_jp_.effort.resize(DOF);
@@ -461,27 +457,6 @@ bool Wam_Node<DOF>::randomMoveCb(std_srvs::Empty::Request& request,
     wam_interface_.asyncExecute(wam_plan);
   } else {
     ROS_ERROR("Could not move WAM to Random Position");
-  }
-  spinner.stop();
-  return true;
-}
-
-template <size_t DOF>
-bool Wam_Node<DOF>::bhandRandomMoveCb(std_srvs::Empty::Request& request, std_srvs::Empty::Response& response) {
-  bhand_interface_->stop();
-  ros::AsyncSpinner spinner(2);
-  spinner.start();
-  bhand_interface_->setStartStateToCurrentState();
-  bhand_interface_->setMaxVelocityScalingFactor(kMaxVelocityScalingFactor);
-  bhand_interface_->setRandomTarget();
-  moveit::planning_interface::MoveGroupInterface::Plan wam_plan;
-  bool success = (bhand_interface_->plan(wam_plan) ==
-                  moveit::planning_interface::MoveItErrorCode::SUCCESS);
-  if (success) {
-    ROS_INFO("Moving Barrett Hand to Random Position");
-    bhand_interface_->asyncExecute(wam_plan);
-  } else {
-    ROS_ERROR("Could not move Barrett Hand to Random Position");
   }
   spinner.stop();
   return true;
@@ -770,7 +745,12 @@ void Wam_Node<DOF>::publishWAM() {
 
 template <size_t DOF>
 void Wam_Node<DOF>::currentJointPositionCb(const sensor_msgs::JointState::ConstPtr& msg) {
-    current_joint_position_ = *msg;
+    //only BarrettHand being controlled
+    if (msg->name[0].compare("bhand_j11_joint") == 0) {
+      current_joint_position_ = previous_joint_position_;
+    } else {
+      current_joint_position_ = *msg;
+    }
 }
 
 template <size_t DOF>
