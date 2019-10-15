@@ -1,3 +1,4 @@
+
 # barrett-ros2-pkg
 > ROS2 package for the Barrett WAM and related products
 
@@ -7,7 +8,23 @@
 
 - [barrett-ros2-pkg](#barrett-ros2-pkg)
 	- [Overview](#overview)
-	- [Usage](#usage)
+	- [Pre-Requisites](#pre-requisites)
+	- [Installation](#installation)
+	- [Running WAM Simulation](#running-wam-simulation)
+		- [WAM Simlation with 4DOF Link](#wam-simulation-with-4dof-link)
+		- [WAM Simlation with 4DOF Link and Force/Torque Sensor](#wam-simulation-with-4dof-link-and-forcetorque-sensor)
+		- [WAM Simlation with 4DOF Link and BarrettHand](#wam-simulation-with-4dof-link-and-barrett-hand)
+		- [WAM Simlation with 4DOF Link, BarrettHand and Force/Torque Sensor](#wam-simulation-with-4dof-link-barrett-hand-and-forcetorque-sensor)
+		- [WAM Simlation with 7DOF Link](#wam-simulation-with-7dof-link)
+		- [WAM Simlation with 7DOF Link and Force/Torque Sensor](#wam-simulation-with-7dof-link-and-forcetorque-sensor)
+		- [WAM Simlation with 7DOF Link and BarrettHand](#wam-simulation-with-7dof-link-and-barrett-hand)
+		- [WAM Simlation with 7DOF Link, BarrettHand and Force/Torque Sensor](#wam-simulation-with-7dof-link-barrett-hand-and-forcetorque-sensor)
+	- [Running WAM Node](#running-wam-node)
+	- [Running WAM Demos](#running-wam-demos)
+		- [Teach and Play](#teach-and-play)
+	- [Subscribed Topics](#subscribed-topics)
+	- [Published Topics](#published-topics)
+	- [Services](#services)
 	- [Contributing](#contributing)
 	- [Resources](#resources)
 
@@ -19,7 +36,7 @@ This repository includes the following components:
 - wam_sim - a WAM simulation
 - TBD
 
-### Pre-Requisites
+## Pre-Requisites
 Perform an install of ROS 2 Dashing Diademata [via Debian](https://index.ros.org//doc/ros2/Installation/Dashing/Linux-Install-Debians/) (recommended) or [source](https://index.ros.org/doc/ros2/Installation/Dashing/Linux-Development-Setup/). You will need the `robot_state_publisher` package to run the wam simulator:
 ```sh
 sudo apt-get install ros-dashing-robot-state-publisher
@@ -46,7 +63,7 @@ sudo apt-get install ros-melodic-moveit
 **Do not source or add any of the ROS distros to `bashrc`**.
 
 Also install [Libbarret 2.0.0](https://git.barrett.com/software/libbarrett), which is a real-time controls library written in C++ that runs the WAM Arm.
-### Installation instructions
+## Installation
 Clone the repo to your home directory:
 ```sh
 cd ~
@@ -66,7 +83,7 @@ Source the `ros1_bridge` before running any of the launch files, or add it to `b
 ```sh
 echo 'source ~/ros1-bridge-ws/install/local_setup.bash' >> ~/.bashrc
 ```
-### Running the Simulation
+## Running WAM Simulation
 **Note: The simulation requires a new terminal with ROS2 sourced first, and then ROS1. This is a requirement to run the ```ros1_bridge```.**
 
 Source ROS2 and all the packages by running the source script:
@@ -77,7 +94,7 @@ Source ROS1 and build all the packages by sourcing the `sourceROS1.sh`:
 ```sh
 source ~/barrett-ros2-pkg/sourceROS1.sh
 ```
-#### WAM Simulation with 4DOF Link: 
+### WAM Simulation with 4DOF Link: 
 Launch the simulation: `ros2 launch wam_sim wam_4DOF_sim.launch.py`
 
 **Note: The simulation will not work with the WAM Arm attached. If you wish to run the simulation in conjunction with `wam_node`, run the empty simulation:**
@@ -85,7 +102,7 @@ Launch the simulation: `ros2 launch wam_sim wam_4DOF_sim.launch.py`
 source ~/barrett-ros2-pkg/source.sh
 ros2 launch wam_sim wam_empty_4DOF_sim.launch.py
 ```
-#### WAM Simulation with 4DOF Link and Force/Torque Sensor: 
+### WAM Simulation with 4DOF Link and Force/Torque Sensor: 
 Launch the simulation: `ros2 launch wam_sim wam_4DOF_fts_sim.launch.py`
 
 **Note: The simulation will not work with the WAM Arm attached. If you wish to run the simulation in conjunction with `wam_node`, run the empty simulation:**
@@ -93,7 +110,7 @@ Launch the simulation: `ros2 launch wam_sim wam_4DOF_fts_sim.launch.py`
 source ~/barrett-ros2-pkg/source.sh
 ros2 launch wam_sim wam_empty_4DOF_fts_sim.launch.py
 ```
-#### WAM Simulation with 4DOF Link and Barrett Hand: 
+### WAM Simulation with 4DOF Link and Barrett Hand: 
 Launch the simulation: `ros2 launch wam_sim wam_4DOF_hand_sim.launch.py`
 
 **Note: The simulation will not work with the WAM Arm attached. If you wish to run the simulation in conjunction with `wam_node`, run the empty simulation:**
@@ -102,7 +119,7 @@ source ~/barrett-ros2-pkg/source.sh
 ros2 launch wam_sim wam_empty_4DOF_hand_sim.launch.py
 ```
 
-#### WAM Simulation with 4DOF Link, Barrett Hand and Force/Torque Sensor: 
+### WAM Simulation with 4DOF Link, Barrett Hand and Force/Torque Sensor: 
 Launch the simulation: `ros2 launch wam_sim wam_4DOF_hand_fts_sim.launch.py`
 
 **Note: The simulation will not work with the WAM Arm attached. If you wish to run the simulation in conjunction with `wam_node`, run the empty simulation:**
@@ -110,7 +127,7 @@ Launch the simulation: `ros2 launch wam_sim wam_4DOF_hand_fts_sim.launch.py`
 source ~/barrett-ros2-pkg/source.sh
 ros2 launch wam_sim wam_empty_4DOF_hand_fts_sim.launch.py
 ```
-#### WAM Simulation with 7DOF Link: 
+### WAM Simulation with 7DOF Link: 
 Launch the simulation: `ros2 launch wam_sim wam_7DOF_sim.launch.py`
 
 **Note: The simulation will not work with the WAM Arm attached. If you wish to run the simulation in conjunction with `wam_node`, run the empty simulation:**
@@ -118,7 +135,7 @@ Launch the simulation: `ros2 launch wam_sim wam_7DOF_sim.launch.py`
 source ~/barrett-ros2-pkg/source.sh
 ros2 launch wam_sim wam_empty_7DOF_sim.launch.py
 ```
-#### WAM Simulation with 7DOF Link and Force/Torque Sensor: 
+### WAM Simulation with 7DOF Link and Force/Torque Sensor: 
 Launch the simulation: `ros2 launch wam_sim wam_7DOF_fts_sim.launch.py`
 
 **Note: The simulation will not work with the WAM Arm attached. If you wish to run the simulation in conjunction with `wam_node`, run the empty simulation:**
@@ -126,7 +143,7 @@ Launch the simulation: `ros2 launch wam_sim wam_7DOF_fts_sim.launch.py`
 source ~/barrett-ros2-pkg/source.sh
 ros2 launch wam_sim wam_empty_7DOF_fts_sim.launch.py
 ```
-#### WAM Simulation with 7DOF Link and Barrett Hand: 
+### WAM Simulation with 7DOF Link and Barrett Hand: 
 Launch the simulation: `ros2 launch wam_sim wam_7DOF_hand_sim.launch.py`
 
 **Note: The simulation will not work with the WAM Arm attached. If you wish to run the simulation in conjunction with `wam_node`, run the empty simulation:**
@@ -134,7 +151,7 @@ Launch the simulation: `ros2 launch wam_sim wam_7DOF_hand_sim.launch.py`
 source ~/barrett-ros2-pkg/source.sh
 ros2 launch wam_sim wam_empty_7DOF_hand_sim.launch.py
 ```
-#### WAM Simulation with 7DOF Link, Barrett Hand and Force/Torque Sensor: 
+### WAM Simulation with 7DOF Link, Barrett Hand and Force/Torque Sensor: 
 Launch the simulation: `ros2 launch wam_sim wam_7DOF_hand_fts_sim.launch.py`
 
 **Note: The simulation will not work with the WAM Arm attached. If you wish to run the simulation in conjunction with `wam_node`, run the empty simulation:**
@@ -142,15 +159,15 @@ Launch the simulation: `ros2 launch wam_sim wam_7DOF_hand_fts_sim.launch.py`
 source ~/barrett-ros2-pkg/source.sh
 ros2 launch wam_sim wam_empty_7DOF_hand_fts_sim.launch.py
 ```
-### Running WAM Node
+## Running WAM Node
 **Note: The WAM Node requires a new terminal with ROS2 sourced first, and then ROS1. This is a requirement to run the ```ros1_bridge```.**
-Source ROS1 and ROS2 in a new terminal and launch ```wam_node``` **with the WAM Arm connected**:
+Source ROS1 and ROS2 in a new terminal and launch ```wam_node``` **with the WAM Arm or BarrettHand connected**:
 ```sh
 source ~/barrett-ros2-pkg/source.sh
 source ~/barrett-ros2-pkg/sourceROS1.sh
 ros2 launch wam_node wam_node.launch.py
 ```
-### Running WAM Demos
+## Running WAM Demos
 ##### Teach and Play
 Run either ```wam_node``` or ```wam_sim``` as described above.
 
@@ -172,7 +189,7 @@ The rosbags are saved in the ```wam_rosbags``` folder.
 source ~/barrett-ros2-pkg/sourceROS1.sh
 rosrun wam_demos <bag-name>
 ```
-### Subscribed Topics:
+## Subscribed Topics:
 To check all the available Topics, run either ```wam_node``` or ```wam_sim``` as described above, and run ```ros2 topic list```
 
 * **`/wam/RTJointPositionCMD`** **Type**: *wam_msgs/RTJointPositions*
@@ -200,7 +217,7 @@ Topic to command continuous end-effector cartesian positions to the WAM.
 
 Topic to command continuous joint velocities to the WAM.
 
-### Published Topics:
+## Published Topics:
 To check all the available Topics, run either ```wam_node``` or ```wam_sim``` as described above, and run ```ros2 topic list```
 
 * **`/wam/ToolPose`** **Type**: [*geometry_msgs/PoseStamped*](http://docs.ros.org/melodic/api/geometry_msgs/html/msg/PoseStamped.html)
@@ -210,7 +227,9 @@ Current end-effector pose of the WAM
 
 Current joint positions of the WAM
 
-### Services:
+## Services
+
+### Wam Services:
 To check all the available services, run either ```wam_node``` or ```wam_sim``` as described above, and run ```ros2 service list```
 
 * **`/wam/moveToJointPosition`** **Type**: *wam_srvs/JointMove*
@@ -251,7 +270,40 @@ Service to command the WAM to hold it's current end-effector cartesian pose. The
 Service to command the WAM to activate or deactivate gravity compensation.
 * **`/wam/setVelocityLimit`** **Type**: *wam_srvs/VelocityLimit*
 
-Service to set a joint velocity limit for the WAM. Default value: 1rad/s
+Service to set a joint velocity limit for the WAM. Default value: 1rad/s.
+
+### BarrettHand Services:
+* **`/bhand/closeGrasp`** **Type**: *bhand_srvs/CloseGrasp*
+
+Service to close the BarrettHand grasp.
+* **`/bhand/openGrasp`** **Type**: *bhand_srvs/OpenGrasp*
+
+Service to open the BarrettHand grasp.
+* **`/bhand/openSpread`** **Type**: *bhand_srvs/OpenSpread*
+
+Service to open the BarrettHand Spread.
+* **`/bhand/closeSpread`** **Type**: *bhand_srvs/CloseSpread*
+
+Service to close the  BarrettHand Spread.
+
+* **`/bhand/moveToFingerPositions`** **Type**: *bhand_srvs/FingerPosition*
+
+Service to move the BarrettHand fingers to commanded position.
+* **`/bhand/moveToGraspPosition`** **Type**: *bhand_srvs/GraspPosition*
+
+Service to move the BarrettHand grasp to desired position
+* **`/bhand/moveToSpreadPosition`** **Type**: *bhand_srvs/SpreadPosition*
+
+Service to move the BarrettHand spread to desired position
+* **`/bhand/moveToFingerVelocities`** **Type**: *bhand_srvs/FingerVelocity*
+
+Service to command the BarrettHand Fingers to move at a desired velocity. The fingers move until they reach their joint limits, or until **`bhand/idle`** is called. 
+* **`/bhand/moveToGraspVelocity`** **Type**: *bhand_srvs/GraspVelocity*
+
+Service to command the BarrettHand Grasp to move at a desired velocity. The grasp moves until they reach their joint limits, or until **`bhand/idle`** is called. 
+* **`/bhand/moveToSpreadVelocity`** **Type**: *bhand_srvs/SpreadVelocity*
+
+Service to command the BarrettHand Spread to move at a desired velocity. The spread moves until they reach their joint limits, or until **`bhand/idle`** is called.
 
 ## Contributing
 Please see [CONTRIBUTING.md](CONTRIBUTING.md)
@@ -259,4 +311,3 @@ Please see [CONTRIBUTING.md](CONTRIBUTING.md)
 ## Resources
 
 [moveit](http://wiki.ros.org/moveit)
-
