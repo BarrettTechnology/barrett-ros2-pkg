@@ -25,6 +25,8 @@
 	- [Subscribed Topics](#subscribed-topics)
 	- [Published Topics](#published-topics)
 	- [Services](#services)
+		- [WAM Services](#wam-services)
+		- [BarrettHand Services](#barretthand-services)
 	- [Contributing](#contributing)
 	- [Resources](#resources)
 
