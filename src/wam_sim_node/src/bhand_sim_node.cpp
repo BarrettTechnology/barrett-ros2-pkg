@@ -13,8 +13,6 @@ int bhand_main(int argc, char** argv) {
       "barrett_hand");
   auto joint_position_publisher = n.advertise<sensor_msgs::JointState>("/joint_states", 100);
   Bhand_Node<DOF> bhand_node(bhand_interface, joint_position_publisher);
-  //  ros::Subscriber bhand_joint_pos_sub = n_.subscribe("/joint_states", 100,
-  //  &Bhand_Node<DOF>::currentJointPositionCb, &bhand_node);
   ros::ServiceServer close_grasp_srv = n.advertiseService(
       "/bhand/closeGrasp", &Bhand_Node<DOF>::closeGraspCb, &bhand_node);
   ros::ServiceServer finger_position_srv = n.advertiseService(
