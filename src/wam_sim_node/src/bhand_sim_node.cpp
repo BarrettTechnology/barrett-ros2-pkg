@@ -51,14 +51,17 @@ int main(int argc, char** argv) {
   } else {
     if (atoi(argv[1]) == 4) {
       // 4DOF WAM+BarrettHand
-      ROS_ERROR("Starting BarrettHand Simulation with 4DOF WAM ");
+      ROS_INFO("Starting BarrettHand Simulation with 4DOF WAM ");
       return bhand_main<4>(argc, argv);
     } else if (atoi(argv[1]) == 7) {
       // 7DOF WAM+BarrettHand
-      ROS_ERROR("Starting BarrettHand Simulation with 7DOF WAM");
+      ROS_INFO("Starting BarrettHand Simulation with 7DOF WAM");
       return bhand_main<7>(argc, argv);
-    } else {
-      ROS_ERROR("Invalid DOF argument specified. Enter either 4 or 7");
+    } else if (atoi(argv[1]) == 0) {
+      ROS_INFO("Starting standalone BarrettHand Simulation");
+      return bhand_main<0>(argc, argv);
+    }else {
+      ROS_FATAL("Invalid DOF argument specified. Enter either 4 7 or 0");
     }
   }
 }

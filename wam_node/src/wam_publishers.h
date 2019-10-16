@@ -23,10 +23,6 @@ class WamPublishers : public rclcpp::Node {
         this->create_publisher<geometry_msgs::msg::Pose>("/wam/ToolPose", 100);
     tool_velocity_pub_ = this->create_publisher<geometry_msgs::msg::Twist>(
         "/wam/toolVelocity", 100);
-    joint_position_msg_.name.resize(DOF);
-    for (int i = 0; i < (int)DOF; i++) {
-      joint_position_msg_.name.at(i) = "q" + std::to_string(i + 1);
-    }
     /*Create a timer for each publisher. Automatically triggers the callback
      * function every 2ms*/
     joint_position_pub_timer_ = this->create_wall_timer(
@@ -37,14 +33,32 @@ class WamPublishers : public rclcpp::Node {
         2ms, std::bind(&WamPublishers::publishToolVelocity, this));
     joint_velocity_pub_timer_ = this->create_wall_timer(
         2ms, std::bind(&WamPublishers::publishJointVelocities, this));
-
-    joint_position_msg_.position.resize(DOF);
-    joint_position_msg_.effort.resize(DOF);
-    joint_velocity_msg_.velocity.resize(DOF);
+    if (found_hand_) {  // if hand is present, publish hand joint states
+      hand_ = pm.getHand();
+      joint_position_msg_.position.resize(DOF + kBhandJointNames.size());
+      joint_position_msg_.effort.resize(DOF + kBhandJointNames.size());
+      joint_velocity_msg_.velocity.resize(DOF + kBhandJointNames.size());
+      joint_position_msg_.name.resize(DOF + kBhandJointNames.size());
+      for (int i = 0; i < (int)DOF; i++) {
+        joint_position_msg_.name.at(i) = "q" + std::to_string(i + 1);
+      }
+      for (int j = DOF; j < (int)(DOF+kBhandJointNames.size()); j++) {
+        joint_position_msg_.name.at(j) = kBhandJointNames.at(j-DOF);
+      }
+    } else {
+      joint_position_msg_.position.resize(DOF);
+      joint_position_msg_.effort.resize(DOF);
+      joint_velocity_msg_.velocity.resize(DOF);
+      joint_position_msg_.name.resize(DOF);
+      for (int i = 0; i < (int)DOF; i++) {
+        joint_position_msg_.name.at(i) = "q" + std::to_string(i + 1);
+      }
+    }
   }
 
  protected:
   bool found_hand_;
+  Hand *hand_;
   rclcpp::Publisher<sensor_msgs::msg::JointState>::SharedPtr
       joint_position_pub_;
   rclcpp::Publisher<sensor_msgs::msg::JointState>::SharedPtr
@@ -96,6 +110,20 @@ void WamPublishers<DOF>::publishJointPositions() {
     joint_position_msg_.position.at(i) = current_joint_position_(i);
     joint_position_msg_.effort.at(i) = current_joint_torque_(i);
   }
+  // If hand is present, publish hand joint states
+  if (found_hand_) {
+    hand_->update();
+    Hand::jp_type hi = hand_->getInnerLinkPosition();  // get finger positions information
+    Hand::jp_type ho = hand_->getOuterLinkPosition();
+    for (int i = 0; i < 3; i++) {
+      joint_position_msg_.position[i + 2 + DOF] = hi[i];
+    }
+    for (int j = 0; j < 3; j++) {
+      joint_position_msg_.position[j + 5 + DOF] = ho[j];
+    }
+    joint_position_msg_.position[DOF] = -hi[3];
+    joint_position_msg_.position[DOF+1] = hi[3];
+  }
   joint_position_pub_->publish(joint_position_msg_);
 }
 
@@ -105,7 +133,7 @@ void WamPublishers<DOF>::publishJointVelocities() {
   for (int i = 0; i < (int)DOF; i++) {
     joint_velocity_msg_.velocity.at(i) = current_joint_velocity_(i);
   }
-  joint_position_pub_->publish(joint_velocity_msg_);
+  joint_velocity_pub_->publish(joint_velocity_msg_);
 }
 
 template <size_t DOF>
@@ -128,33 +156,27 @@ geometry_msgs::msg::Twist WamPublishers<DOF>::calcToolVelocity() {
   tool_velocity_msg.linear.x =
       (current_tool_pose_.get<0>()(0) - prev_tool_pose_.get<0>()(0)) /
       ((current_velocity_pub_time_.nanoseconds() -
-        prev_velocity_pub_time_.nanoseconds()) *
-       1000000000); //convert nanoseconds to seconds
+        prev_velocity_pub_time_.nanoseconds())) * 1000000000; //convert nanoseconds to seconds
   tool_velocity_msg.linear.y =
       (current_tool_pose_.get<0>()(1) - prev_tool_pose_.get<0>()(1)) /
       ((current_velocity_pub_time_.nanoseconds() -
-        prev_velocity_pub_time_.nanoseconds()) *
-       1000000000);
+        prev_velocity_pub_time_.nanoseconds())) * 1000000000;
   tool_velocity_msg.linear.z =
       (current_tool_pose_.get<0>()(2) - prev_tool_pose_.get<0>()(2)) /
       ((current_velocity_pub_time_.nanoseconds() -
-        prev_velocity_pub_time_.nanoseconds()) *
-       1000000000);
+        prev_velocity_pub_time_.nanoseconds())) * 1000000000;
 
   math::Vector<3>::type current_tool_rpy = toRPY(current_tool_pose_.get<1>());
   math::Vector<3>::type previous_tool_rpy = toRPY(prev_tool_pose_.get<1>());
   tool_velocity_msg.angular.x = (current_tool_rpy(0) - previous_tool_rpy(0)) /
                                 ((current_velocity_pub_time_.nanoseconds() -
-                                  prev_velocity_pub_time_.nanoseconds()) *
-                                 1000000000);
+                                  prev_velocity_pub_time_.nanoseconds())) * 1000000000;
   tool_velocity_msg.angular.y = (current_tool_rpy(1) - previous_tool_rpy(1)) /
                                 ((current_velocity_pub_time_.nanoseconds() -
-                                  prev_velocity_pub_time_.nanoseconds()) *
-                                 1000000000);
+                                  prev_velocity_pub_time_.nanoseconds())) * 1000000000;
   tool_velocity_msg.angular.z = (current_tool_rpy(2) - previous_tool_rpy(2)) /
                                 ((current_velocity_pub_time_.nanoseconds() -
-                                  prev_velocity_pub_time_.nanoseconds()) *
-                                 1000000000);
+                                  prev_velocity_pub_time_.nanoseconds())) * 1000000000;
   return tool_velocity_msg;
 }
 

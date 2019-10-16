@@ -70,6 +70,7 @@ int wam_main(ProductManager &pm, systems::Wam<DOF> *wam,
              bool found_wam, bool found_hand) {
   BARRETT_UNITS_TEMPLATE_TYPEDEFS(DOF);
   rclcpp::Rate loop_rate(kPublishFrequency);
+  SafetyModule *sm = pm.getSafetyModule();
   if (found_wam) {
     wam->gravityCompensate(true);
     pm.getSafetyModule()->setVelocityLimit(1.5);
@@ -99,7 +100,7 @@ int wam_main(ProductManager &pm, systems::Wam<DOF> *wam,
       subscriber_node->updateRT();
       loop_rate.sleep();
     }
-    pm.getSafetyModule()->waitForMode(SafetyModule::IDLE);
+    customWaitForMode(SafetyModule::IDLE, sm, subscriber_node);
     rclcpp::shutdown();
   } else if (found_wam && !found_hand) { //found only wam, no hand
     auto publish_node = std::make_shared<WamPublishers<DOF>>(*wam, pm, found_hand);
@@ -113,7 +114,7 @@ int wam_main(ProductManager &pm, systems::Wam<DOF> *wam,
       subscriber_node->updateRT();
       loop_rate.sleep();
     }
-    pm.getSafetyModule()->waitForMode(SafetyModule::IDLE);
+    customWaitForMode(SafetyModule::IDLE, sm, subscriber_node);
     rclcpp::shutdown();
   } else if (found_hand && !found_wam) { //found only hand. Launch a BhandPublish node
     Hand *hand = pm.getHand();
