@@ -3,9 +3,10 @@
 #include "rclcpp/rclcpp.hpp"
 // Standard ROS messages
 #include "geometry_msgs/msg/point.hpp"
-#include "geometry_msgs/msg/pose.hpp"
+#include "geometry_msgs/msg/pose_stamped.hpp"
 #include "geometry_msgs/msg/quaternion.hpp"
 #include "geometry_msgs/msg/twist.hpp"
+#include "std_msgs/msg/bool.hpp"
 #include "sensor_msgs/msg/joint_state.hpp"
 #include "trajectory_msgs/msg/joint_trajectory.hpp"
 #include "trajectory_msgs/msg/joint_trajectory_point.hpp"
@@ -76,7 +77,6 @@ int wam_main(ProductManager &pm, systems::Wam<DOF> *wam,
     pm.getSafetyModule()->setVelocityLimit(1.5);
     pm.getSafetyModule()->setTorqueLimit(3.0);
   }
-
   if (found_wam && found_hand) { //found wam and hand.
     Hand *hand = pm.getHand();
     jp_type jp_init = wam->getJointPositions();
@@ -177,13 +177,15 @@ int main(int argc, char **argv) {
   //Check if WAM present
   if (customWaitForWAM(pm, node)) {
     pm.wakeAllPucks();
-    RCLCPP_INFO(node->get_logger(), "Found WAM");
     if (pm.foundWam3()) {
-      return wam_main(pm, pm.getWam3(true, NULL), true, found_hand);
+      RCLCPP_INFO(node->get_logger(), "Found 3DOF WAM");
+      return wam_main<3>(pm, pm.getWam3(true, NULL), true, found_hand);
     } else if (pm.foundWam4()) {
-      return wam_main(pm, pm.getWam4(true, NULL), true, found_hand);
+      RCLCPP_INFO(node->get_logger(), "Found 4DOF WAM");
+      return wam_main<4>(pm, pm.getWam4(true, NULL), true, found_hand);
     } else if (pm.foundWam7()) {
-      return wam_main(pm, pm.getWam7(true, NULL), true, found_hand);
+      RCLCPP_INFO(node->get_logger(), "Found 7DOF WAM");
+      return wam_main<7>(pm, pm.getWam7(true, NULL), true, found_hand);
     } else {
       RCLCPP_FATAL(node->get_logger(), "No WAM was found. Perhaps you have found a bug in ProductManager::waitForWam().");
     }

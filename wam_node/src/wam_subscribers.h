@@ -1,17 +1,20 @@
 #ifndef WAM_NODE_SRC_WAM_SUBSCRIBER_H_
 #define WAM_NODE_SRC_WAM_SUBSCRIBER_H_
+#include <boost/tuple/tuple.hpp>
 
+#include <barrett/log.h>
 static const int kPublishFrequency = 250;
 rclcpp::Time kRtMsgTimeout(0,500000000);  //Timeout for RT messages: 0.5 seconds
 static const double kCartesianSpeed = 0.03; // Default Cartesian Velocity
 const double kDefaultRateLimits = 1;        // 1m/s or 1rad/s
-
 template <size_t DOF>
 class WamSubscribers : public rclcpp::Node {
   BARRETT_UNITS_TEMPLATE_TYPEDEFS(DOF);
 
  public:
   void updateRT();
+  bool logging;
+  void startLogging();
   explicit WamSubscribers(systems::Wam<DOF>& wam, ProductManager& pm)
       : Node("WamSubscribers"),
         wam_(wam),
@@ -115,6 +118,8 @@ protected:
   Multiplier<double, math::Vector<3>::type, math::Vector<3>::type> angular_velocity_mult_;
   systems::TupleGrouper<cp_type, Eigen::Quaterniond> rt_pose_cmd_;
   systems::ExposedOutput<jp_type> jp_track_;
+  systems::TupleGrouper<double, jp_type> tg_;
+  typedef boost::tuple<double, jp_type> tuple_type_;
   systems::RateLimiter<jp_type> joint_rate_limiter_;
   systems::RateLimiter<cp_type> cartesian_rate_limiter_;
   /**Rate limiter does not work with Eigen::Quaterniond*/
@@ -326,6 +331,38 @@ void WamSubscribers<DOF>::rtJointVelocityCb(
 }
 
 template <size_t DOF>
+void WamSubscribers<DOF>::startLogging() {
+  systems::TupleGrouper<double, jp_type> tg;
+	systems::forceConnect(ramp_.output, tg.template getInput<0>());
+	systems::forceConnect(jp_track_.output, tg.template getInput<1>());
+	typedef boost::tuple<double, jp_type> tuple_type;
+	const size_t PERIOD_MULTIPLIER = 1;
+  	char tmpFile[] = "/tmp/btXXXXXX";
+	if (mkstemp(tmpFile) == -1) {
+		printf("ERROR: Couldn't create temporary file!\n");
+	}
+	systems::PeriodicDataLogger<tuple_type> logger(
+			pm_.getExecutionManager(),
+			new log::RealTimeWriter<tuple_type>(tmpFile, PERIOD_MULTIPLIER * pm_.getExecutionManager()->getPeriod()),
+			PERIOD_MULTIPLIER);
+
+	ramp_.start();
+	connect(tg.output, logger.input);
+	printf("Logging started.\n");
+  while (logging) {
+
+  }
+	logger.closeLog();
+	printf("Logging stopped.\n");
+
+	log::Reader<tuple_type> lr(tmpFile);
+	lr.exportCSV("ROS_TEST_");
+	std::remove(tmpFile);
+
+
+}
+
+template <size_t DOF>
 void WamSubscribers<DOF>::updateRT() {
   // Checks if joint position message is within timeout
   if (rclcpp::Time(rt_joint_position_msg_time_.nanoseconds() + kRtMsgTimeout.nanoseconds())  > rclcpp::Clock().now()) {
@@ -334,11 +371,15 @@ void WamSubscribers<DOF>::updateRT() {
       //start at current position
       jp_track_.setValue(wam_.getJointPositions());
       joint_rate_limiter_.setLimit(jp_rate_limits_);
-      systems::forceConnect(jp_track_.output, joint_rate_limiter_.input);
-      wam_.trackReferenceSignal(joint_rate_limiter_.output);
+     // systems::forceConnect(jp_track_.output, joint_rate_limiter_.input);
+   //  wam_.trackReferenceSignal(joint_rate_limiter_.output);
+       wam_.trackReferenceSignal(jp_track_.output);
+      logging = true;
+      std::thread thread(&WamSubscribers::startLogging,this);
+      thread.detach();
     } else if (new_rt_cmd_) {
       jp_track_.setValue(jp_cmd_);
-      joint_rate_limiter_.setLimit(jp_rate_limits_);
+     // joint_rate_limiter_.setLimit(jp_rate_limits_);
     }
     rt_joint_position_status_ = true;
     new_rt_cmd_ = false;
@@ -347,9 +388,17 @@ void WamSubscribers<DOF>::updateRT() {
     //Checks if systems have been initialized
     if (!rt_linear_angular_velocity_status_) {
       //start with linear velocity at 0
-      linear_vel_direction_track_.setValue(cp_type(0, 0, 0));
+      cp_type start_cp;
+      start_cp(0) = 0;
+      start_cp(1) = 0;
+      start_cp(2) = 0;
+      linear_vel_direction_track_.setValue(start_cp);
       //start with angular velocity at 0
-      angular_vel_direction_track_.setValue(math::Vector<3>::type(0, 0, 0));
+      math::Vector<3>::type start_rpy;
+      start_rpy(0) = 0;
+      start_rpy(1) = 0;
+      start_rpy(2) = 0;
+      angular_vel_direction_track_.setValue(start_rpy);
       current_cp_track_.setValue(wam_.getToolPosition());
       current_rpy_track_.setValue(toRPY(wam_.getToolOrientation()));
       /* Set ramp slope to goal linear velocity magnitude
@@ -501,7 +550,11 @@ void WamSubscribers<DOF>::updateRT() {
     new_rt_cmd_ = false;
   } else if (rclcpp::Time(rt_joint_velocity_msg_time_.nanoseconds() + kRtMsgTimeout.nanoseconds())  > rclcpp::Clock().now()) {
     if (!rt_joint_velocity_status_) {
-      jv_track_.setValue(jv_type(0));
+      jv_type jv_start;
+      for (int i = 0; i < (int)DOF; i++) {
+        jv_start(i) = 0;
+      }
+      jv_track_.setValue(jv_start);
       wam_.trackReferenceSignal(jv_track_.output);
     } else if(new_rt_cmd_) {
       jv_track_.setValue(rt_joint_velocity_cmd_);
@@ -516,7 +569,8 @@ void WamSubscribers<DOF>::updateRT() {
     rt_joint_position_status_ = rt_linear_angular_velocity_status_ = rt_linear_velocity_status_ = 
     rt_angular_velocity_status_ = rt_cart_pose_status_ = rt_cart_position_status_ = 
     rt_cart_orientation_status_ = rt_joint_velocity_status_ = false;
-    wam_.moveTo(wam_.getJointPositions()); 
+    wam_.moveTo(wam_.getJointPositions());
+    logging = false;
     RCLCPP_ERROR(this->get_logger(),"RT Control timed-out");
   }
 }

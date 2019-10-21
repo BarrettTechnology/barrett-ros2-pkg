@@ -1,7 +1,7 @@
 #ifndef SRC_WAM_DEMOS_SRC_TEACH_
 #define SRC_WAM_DEMOS_SRC_TEACH_
 
-const double kRateLimits = 0.25;
+const double kRateLimits = 1;
 
 class Teach {
  private:
@@ -74,10 +74,10 @@ void Teach::wamToolPoseCb(
     wam_cart_pose_cmd_.orientation = msg->pose.orientation;
     wam_bag_.write("/wam/RTCartPoseCMD", ros::Time::now(), wam_cart_pose_cmd_);
     for (int i = 0; i < 3; i++) {
-        wam_cart_pose_cmd_.position_rate_limits.at(i) = kRateLimits;
-        wam_cart_pose_cmd_.orientation_rate_limits.at(i) = kRateLimits;
+        wam_cart_pose_cmd_.position_rate_limits.at(i) = kRateLimits * 0.1;
+        wam_cart_pose_cmd_.orientation_rate_limits.at(i) = kRateLimits * 0.1;
     }
-    wam_cart_pose_cmd_.orientation_rate_limits.at(3) = kRateLimits;
+    wam_cart_pose_cmd_.orientation_rate_limits.at(3) = kRateLimits * 0.1;
   }
 }
 

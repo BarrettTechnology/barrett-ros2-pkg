@@ -29,6 +29,7 @@ void playJointPositions(std::string bag_name, ros::Publisher rt_joint_position_p
       wam_srvs::JointMove wam_jp_srv;
       sensor_msgs::JointState::ConstPtr start_joint_position = message_instance.instantiate<sensor_msgs::JointState>();
       wam_jp_srv.request.joint_state.position = start_joint_position->position;
+      ROS_INFO_STREAM("Moving WAM to start pose " << *start_joint_position);
       if (!joint_position_move_client.call(wam_jp_srv)) { //move to start position at first check
         ROS_ERROR("Could not move to start Pose");
         exit(0);
@@ -103,7 +104,7 @@ void playJointVelocities(std::string bag_name, ros::Publisher rt_jv_pub,
       }
       prev_msg_time = current_msg_time;
       prevTime = current_time;
-      rt_jv_pub.publish(*rt_bag_msg);
+      rt_jv_pub.publish(rt_bag_msg);
     }
   }
   wam_bag.close();
@@ -244,7 +245,7 @@ int main(int argc, char** argv) {
   ros::NodeHandle n;
   trajStatus = true;
   std::string input;
-  ros::Rate loop_rate(250);
+  ros::Rate loop_rate(50);
   std::string ros_bag_name = "wam.bag";
   if (argc > 1) {
     ros_bag_name = argv[1];

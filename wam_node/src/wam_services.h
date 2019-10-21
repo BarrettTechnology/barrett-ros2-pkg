@@ -117,14 +117,14 @@ public:
       (void)request_header;
       jp_type jp;
       if (DOF != request->joint_state.position.size()) {
-        RCLCPP_ERROR(this->get_logger(), "Invalid Command. Please enter %f Joint Positions", DOF);
+        RCLCPP_ERROR(this->get_logger(), "Invalid Command. Please enter %lu Joint Positions", DOF);
         response->response = false; //notify client that move not initialized
       } else {
         RCLCPP_INFO(this->get_logger(), "Moving WAM to commanded Joint Positions");
         for (int i = 0; i < (int)DOF; i++) {
           jp(i) = request->joint_state.position[i];
         }
-        this->wam_.moveTo(jp, false);
+        this->wam_.moveTo(jp);
         response->response = true;
       }
     };

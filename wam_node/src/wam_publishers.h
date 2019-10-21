@@ -17,16 +17,17 @@ class WamPublishers : public rclcpp::Node {
     found_hand_ = found_hand;
     joint_position_pub_ = this->create_publisher<sensor_msgs::msg::JointState>(
         "/joint_states", 100);
+    trajectory_status_pub_ = this->create_publisher<std_msgs::msg::Bool>("wam/trajectoryStatus", 100);
     joint_velocity_pub_ = this->create_publisher<sensor_msgs::msg::JointState>(
         "/wam/jointVelocity", 100);
     tool_pose_pub_ =
-        this->create_publisher<geometry_msgs::msg::Pose>("/wam/ToolPose", 100);
+        this->create_publisher<geometry_msgs::msg::PoseStamped>("/wam/ToolPose", 100);
     tool_velocity_pub_ = this->create_publisher<geometry_msgs::msg::Twist>(
         "/wam/toolVelocity", 100);
     /*Create a timer for each publisher. Automatically triggers the callback
      * function every 2ms*/
     joint_position_pub_timer_ = this->create_wall_timer(
-        2ms, std::bind(&WamPublishers::publishJointPositions, this));
+        20ms, std::bind(&WamPublishers::publishJointPositions, this));
     tool_pose_pub_timer_ = this->create_wall_timer(
         2ms, std::bind(&WamPublishers::publishCartPose, this));
     tool_velocity_pub_timer_ = this->create_wall_timer(
@@ -63,8 +64,9 @@ class WamPublishers : public rclcpp::Node {
       joint_position_pub_;
   rclcpp::Publisher<sensor_msgs::msg::JointState>::SharedPtr
       joint_velocity_pub_;
-  rclcpp::Publisher<geometry_msgs::msg::Pose>::SharedPtr tool_pose_pub_;
+  rclcpp::Publisher<geometry_msgs::msg::PoseStamped>::SharedPtr tool_pose_pub_;
   rclcpp::Publisher<geometry_msgs::msg::Twist>::SharedPtr tool_velocity_pub_;
+  rclcpp::Publisher<std_msgs::msg::Bool>::SharedPtr trajectory_status_pub_;
   systems::Wam<DOF> &wam_;
   ProductManager &pm_;
   // Libbarrett Data Types
@@ -130,23 +132,36 @@ void WamPublishers<DOF>::publishJointPositions() {
 template <size_t DOF>
 void WamPublishers<DOF>::publishJointVelocities() {
   current_joint_velocity_ = wam_.getJointVelocities();
+  std_msgs::msg::Bool trajectory_status_msg;
+  int no_zeros = 0;
   for (int i = 0; i < (int)DOF; i++) {
     joint_velocity_msg_.velocity.at(i) = current_joint_velocity_(i);
+    if ((joint_velocity_msg_.velocity.at(i) >= -0.07) && (joint_velocity_msg_.velocity.at(i) <= 0.07)) {
+      no_zeros = no_zeros + 1;
+    }
+  }
+  if (no_zeros == DOF) {
+    trajectory_status_msg.data = false;
+    trajectory_status_pub_->publish(trajectory_status_msg);
+  } else {
+    trajectory_status_msg.data = true;
+    trajectory_status_pub_->publish(trajectory_status_msg);
   }
   joint_velocity_pub_->publish(joint_velocity_msg_);
 }
 
 template <size_t DOF>
 void WamPublishers<DOF>::publishCartPose() {
-  geometry_msgs::msg::Pose pose_msg;
+  geometry_msgs::msg::PoseStamped pose_msg;
+  pose_msg.header.stamp = rclcpp::Node::now();
   current_tool_pose_ = wam_.getToolPose();
-  pose_msg.position.x = current_tool_pose_.get<0>()(0);
-  pose_msg.position.y = current_tool_pose_.get<0>()(1);
-  pose_msg.position.z = current_tool_pose_.get<0>()(2);
-  pose_msg.orientation.x = current_tool_pose_.get<1>().x();
-  pose_msg.orientation.y = current_tool_pose_.get<1>().y();
-  pose_msg.orientation.z = current_tool_pose_.get<1>().z();
-  pose_msg.orientation.w = current_tool_pose_.get<1>().w();
+  pose_msg.pose.position.x = current_tool_pose_.get<0>()(0);
+  pose_msg.pose.position.y = current_tool_pose_.get<0>()(1);
+  pose_msg.pose.position.z = current_tool_pose_.get<0>()(2);
+  pose_msg.pose.orientation.x = current_tool_pose_.get<1>().x();
+  pose_msg.pose.orientation.y = current_tool_pose_.get<1>().y();
+  pose_msg.pose.orientation.z = current_tool_pose_.get<1>().z();
+  pose_msg.pose.orientation.w = current_tool_pose_.get<1>().w();
   tool_pose_pub_->publish(pose_msg);
 }
 
