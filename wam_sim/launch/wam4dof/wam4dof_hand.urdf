@@ -286,13 +286,18 @@
 	<visual>
       <origin rpy="0 0 0" xyz="0 0 0"/>
       <geometry name="link_bhand_base_visual">
-        <mesh filename="package://wam_sim/launch/wam7dof/meshes/bhand_base.mesh" />
+        <mesh filename="package://wam_sim/launch/wam4dof/meshes/bhand_base.mesh" />
       </geometry>
+      <material
+        name="">
+        <color
+          rgba="0.792156862745098 0.819607843137255 0.933333333333333 1" />
+      </material>
     </visual>
     <collision>
       <origin rpy="0 0 0" xyz="0 0 0"/>
       <geometry name="link_bhand_base_collision">
-        <mesh filename="package://wam_sim/launch/wam7dof/meshes/bhand_base.mesh" />
+        <mesh filename="package://wam_sim/launch/wam4dof/meshes/bhand_base.mesh" />
       </geometry>
       <contact_coefficients kd="1.0" kp="1000.0" mu="0"/>
     </collision>
@@ -310,13 +315,18 @@
 	<visual>
       <origin rpy="0 0 0" xyz="0 0 0"/>
       <geometry name="link_bhand_f11_visual">
-        <mesh filename="package://wam_sim/launch/wam7dof/meshes/bhand_link1.mesh" />
+        <mesh filename="package://wam_sim/launch/wam4dof/meshes/bhand_link1.mesh" />
       </geometry>
+      <material
+        name="">
+        <color
+          rgba="0.796078431372549 0.796078431372549 0.752941176470588 1" />
+      </material>
     </visual>
     <collision>
       <origin rpy="0 0 0" xyz="0 0 0"/>
       <geometry name="link_bhand_f11_collision">
-        <mesh filename="package://wam_sim/launch/wam7dof/meshes/bhand_link1.mesh" />
+        <mesh filename="package://wam_sim/launch/wam4dof/meshes/bhand_link1.mesh" />
       </geometry>
       <contact_coefficients kd="1.0" kp="1000.0" mu="0"/>
     </collision>
@@ -332,13 +342,18 @@
 	<visual>
       <origin rpy="0 0 0" xyz="0 0 0"/>
       <geometry name="link_bhand_f21_visual">
-        <mesh filename="package://wam_sim/launch/wam7dof/meshes/bhand_link1.mesh" />
+        <mesh filename="package://wam_sim/launch/wam4dof/meshes/bhand_link1.mesh" />
       </geometry>
+      <material
+        name="">
+        <color
+          rgba="0.796078431372549 0.796078431372549 0.752941176470588 1" />
+      </material>
     </visual>
     <collision>
       <origin rpy="0 0 0" xyz="0 0 0"/>
       <geometry name="link_bhand_f21_collision">
-        <mesh filename="package://wam_sim/launch/wam7dof/meshes/bhand_link1.mesh" />
+        <mesh filename="package://wam_sim/launch/wam4dof/meshes/bhand_link1.mesh" />
       </geometry>
       <contact_coefficients kd="1.0" kp="1000.0" mu="0"/>
     </collision>
@@ -354,13 +369,18 @@
 	<visual>
       <origin rpy="0 0 0" xyz="0 0 0"/>
       <geometry name="link_bhand_f12_visual">
-        <mesh filename="package://wam_sim/launch/wam7dof/meshes/bhand_link2.mesh" />
+        <mesh filename="package://wam_sim/launch/wam4dof/meshes/bhand_link2.mesh" />
       </geometry>
+      <material
+        name="">
+        <color
+          rgba="0.796078431372549 0.796078431372549 0.752941176470588 1" />
+      </material>
     </visual>
     <collision>
       <origin rpy="0 0 0" xyz="0 0 0"/>
       <geometry name="link_bhand_f12_collision">
-        <mesh filename="package://wam_sim/launch/wam7dof/meshes/bhand_link2.mesh" />
+        <mesh filename="package://wam_sim/launch/wam4dof/meshes/bhand_link2.mesh" />
       </geometry>
       <contact_coefficients kd="1.0" kp="1000.0" mu="0"/>
     </collision>
@@ -376,13 +396,18 @@
 	<visual>
       <origin rpy="0 0 0" xyz="0 0 0"/>
       <geometry name="link_bhand_f22_visual">
-        <mesh filename="package://wam_sim/launch/wam7dof/meshes/bhand_link2.mesh" />
+        <mesh filename="package://wam_sim/launch/wam4dof/meshes/bhand_link2.mesh" />
       </geometry>
+      <material
+        name="">
+        <color
+          rgba="0.796078431372549 0.796078431372549 0.752941176470588 1" />
+      </material>
     </visual>
     <collision>
       <origin rpy="0 0 0" xyz="0 0 0"/>
       <geometry name="link_bhand_f22_collision">
-        <mesh filename="package://wam_sim/launch/wam7dof/meshes/bhand_link2.mesh" />
+        <mesh filename="package://wam_sim/launch/wam4dof/meshes/bhand_link2.mesh" />
       </geometry>
       <contact_coefficients kd="1.0" kp="1000.0" mu="0"/>
     </collision>
@@ -398,13 +423,18 @@
 	<visual>
       <origin rpy="0 0 0" xyz="0 0 0"/>
       <geometry name="link_bhand_f32_visual">
-        <mesh filename="package://wam_sim/launch/wam7dof/meshes/bhand_link2.mesh" />
+        <mesh filename="package://wam_sim/launch/wam4dof/meshes/bhand_link2.mesh" />
       </geometry>
+      <material
+        name="">
+        <color
+          rgba="0.796078431372549 0.796078431372549 0.752941176470588 1" />
+      </material>
     </visual>
     <collision>
       <origin rpy="0 0 0" xyz="0 0 0"/>
       <geometry name="link_bhand_f32_collision">
-        <mesh filename="package://wam_sim/launch/wam7dof/meshes/bhand_link2.mesh" />
+        <mesh filename="package://wam_sim/launch/wam4dof/meshes/bhand_link2.mesh" />
       </geometry>
       <contact_coefficients kd="1.0" kp="1000.0" mu="0"/>
     </collision>
@@ -420,13 +450,18 @@
 	<visual>
       <origin rpy="0 0 0" xyz="0 0 0"/>
       <geometry name="link_bhand_f13_visual">
-        <mesh filename="package://wam_sim/launch/wam7dof/meshes/bhand_link3.mesh" />
+        <mesh filename="package://wam_sim/launch/wam4dof/meshes/bhand_link3.mesh" />
       </geometry>
+      <material
+        name="">
+        <color
+          rgba="0.796078431372549 0.796078431372549 0.752941176470588 1" />
+      </material>
     </visual>
     <collision>
       <origin rpy="0 0 0" xyz="0 0 0"/>
       <geometry name="link_bhand_f13_collision">
-        <mesh filename="package://wam_sim/launch/wam7dof/meshes/bhand_link3.mesh" />
+        <mesh filename="package://wam_sim/launch/wam4dof/meshes/bhand_link3.mesh" />
       </geometry>
       <contact_coefficients kd="1.0" kp="1000.0" mu="0"/>
     </collision>
@@ -442,13 +477,18 @@
 	<visual>
       <origin rpy="0 0 0" xyz="0 0 0"/>
       <geometry name="link_bhand_f23_visual">
-        <mesh filename="package://wam_sim/launch/wam7dof/meshes/bhand_link3.mesh" />
+        <mesh filename="package://wam_sim/launch/wam4dof/meshes/bhand_link3.mesh" />
       </geometry>
+      <material
+        name="">
+        <color
+          rgba="0.796078431372549 0.796078431372549 0.752941176470588 1" />
+      </material>
     </visual>
     <collision>
       <origin rpy="0 0 0" xyz="0 0 0"/>
       <geometry name="link_bhand_f23_collision">
-        <mesh filename="package://wam_sim/launch/wam7dof/meshes/bhand_link3.mesh" />
+        <mesh filename="package://wam_sim/launch/wam4dof/meshes/bhand_link3.mesh" />
       </geometry>
       <contact_coefficients kd="1.0" kp="1000.0" mu="0"/>
     </collision>
@@ -464,13 +504,18 @@
 	<visual>
       <origin rpy="0 0 0" xyz="0 0 0"/>
       <geometry name="link_bhand_f33_visual">
-        <mesh filename="package://wam_sim/launch/wam7dof/meshes/bhand_link3.mesh" />
+        <mesh filename="package://wam_sim/launch/wam4dof/meshes/bhand_link3.mesh" />
       </geometry>
+      <material
+        name="">
+        <color
+          rgba="0.796078431372549 0.796078431372549 0.752941176470588 1" />
+      </material>
     </visual>
     <collision>
       <origin rpy="0 0 0" xyz="0 0 0"/>
       <geometry name="link_bhand_f33_collision">
-        <mesh filename="package://wam_sim/launch/wam7dof/meshes/bhand_link3.mesh" />
+        <mesh filename="package://wam_sim/launch/wam4dof/meshes/bhand_link3.mesh" />
       </geometry>
       <contact_coefficients kd="1.0" kp="1000.0" mu="0"/>
     </collision>
@@ -479,24 +524,24 @@
 <joint name="bhand_base_joint" type="fixed">
     <parent link="FourthLink"/>
     <child link="bhand_base" />
-    <origin xyz="0.0 0.045 0.355" rpy="0 0 0.0" />
+    <origin xyz="0.0 0.045 0.36" rpy="0 0 0.0" />
   </joint>
   
   <joint name="bhand_j11_joint" type="revolute">
-     <origin xyz="-0.02475 0.0 0.0395" rpy="0.0 0 1.57079633" /> 
+     <origin xyz="-0.02475 0.0 0.0395" rpy="0.0 0 -1.57079633" /> 
      <parent link="bhand_base"/>
      <child link="bhand_link11" />
-     <axis xyz="0 0 1"/>
+     <axis xyz="0 0 -1"/>
      <limit effort="30" velocity="1.5" lower="0.0" upper="3.14159265" />
      <joint_properties damping="100.0" friction="1000.0" />
      <dynamics damping="1000"/>
   </joint >
   
   <joint name="bhand_j21_joint" type="revolute">
-     <origin xyz="0.02475 0.0 0.0395" rpy="0.0 0.0 1.57079633" /> 
+     <origin xyz="0.02475 0.0 0.0395" rpy="0.0 0.0 -1.57079633" /> 
      <parent link="bhand_base"/>
      <child link="bhand_link21" />
-     <axis xyz="0 0 1"/>
+     <axis xyz="0 0 -1"/>
      <limit effort="30" velocity="1.5" lower="-3.14159265" upper="0.0" />
      <joint_properties damping="100.0" friction="1000.0" />
      <dynamics damping="1000"/>

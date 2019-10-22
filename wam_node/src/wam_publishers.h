@@ -123,8 +123,8 @@ void WamPublishers<DOF>::publishJointPositions() {
     for (int j = 0; j < 3; j++) {
       joint_position_msg_.position[j + 5 + DOF] = ho[j];
     }
-    joint_position_msg_.position[DOF] = -hi[3];
-    joint_position_msg_.position[DOF+1] = hi[3];
+    joint_position_msg_.position[DOF] = hi[3];
+    joint_position_msg_.position[DOF+1] = -hi[3];
   }
   joint_position_pub_->publish(joint_position_msg_);
 }

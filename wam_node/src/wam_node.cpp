@@ -176,6 +176,9 @@ int main(int argc, char **argv) {
   bool found_hand = pm.foundHand();
   //Check if WAM present
   if (customWaitForWAM(pm, node)) {
+    if (found_hand) {
+      RCLCPP_INFO(node->get_logger(), "Found Barrett Hand");
+    }
     pm.wakeAllPucks();
     if (pm.foundWam3()) {
       RCLCPP_INFO(node->get_logger(), "Found 3DOF WAM");
