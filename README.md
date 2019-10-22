@@ -11,6 +11,7 @@
 	- [Pre-Requisites](#pre-requisites)
 	- [Installation](#installation)
 	- [Running WAM Simulation](#running-wam-simulation)
+	    - [Standalone BarrettHand Simulation](#standalone-barretthand-simulation)
 		- [WAM Simlation with 4DOF Link](#wam-simulation-with-4dof-link)
 		- [WAM Simlation with 4DOF Link and Force/Torque Sensor](#wam-simulation-with-4dof-link-and-forcetorque-sensor)
 		- [WAM Simlation with 4DOF Link and BarrettHand](#wam-simulation-with-4dof-link-and-barrett-hand)
@@ -64,7 +65,7 @@ sudo apt-get install ros-melodic-moveit
 ```
 **Do not source or add any of the ROS distros to `bashrc`**.
 
-Also install [Libbarret 2.0.0](https://git.barrett.com/software/libbarrett), which is a real-time controls library written in C++ that runs the WAM Arm.
+Also install [Libbarrett 2.0.0](https://git.barrett.com/software/libbarrett), which is a real-time controls library written in C++ that runs the WAM Arm.
 ## Installation
 Clone the repo to your home directory:
 ```sh
@@ -95,6 +96,14 @@ source ~/barrett-ros2-pkg/source.sh
 Source ROS1 and build all the packages by sourcing the `sourceROS1.sh`:
 ```sh
 source ~/barrett-ros2-pkg/sourceROS1.sh
+```
+### Standalone BarrettHand Simulation:
+ Launch the simulation: `ros2 launch wam_sim barrett_hand_sim.launch.py`
+
+**Note: The simulation will not work with the BarrettHand attached. If you wish to run the simulation in conjunction with `wam_node`, run the empty simulation:**
+```sh
+source ~/barrett-ros2-pkg/source.sh
+ros2 launch bhand_empty_sim.launch.py
 ```
 ### WAM Simulation with 4DOF Link: 
 Launch the simulation: `ros2 launch wam_sim wam_4DOF_sim.launch.py`
@@ -163,7 +172,7 @@ ros2 launch wam_sim wam_empty_7DOF_hand_fts_sim.launch.py
 ```
 ## Running WAM Node
 **Note: The WAM Node requires a new terminal with ROS2 sourced first, and then ROS1. This is a requirement to run the ```ros1_bridge```.**
-Source ROS1 and ROS2 in a new terminal and launch ```wam_node``` **with the WAM Arm or BarrettHand connected**:
+Source ROS1 and ROS2 in a new terminal and launch ```wam_node``` **with the WAM Arm or BarrettHand connected via the CAN bus**:
 ```sh
 source ~/barrett-ros2-pkg/source.sh
 source ~/barrett-ros2-pkg/sourceROS1.sh
