@@ -43,7 +43,7 @@ class WamPublishers : public rclcpp::Node {
       for (int i = 0; i < (int)DOF; i++) {
         joint_position_msg_.name.at(i) = "q" + std::to_string(i + 1);
       }
-      for (int j = DOF; j < (int)(DOF+kBhandJointNames.size()); j++) {
+      for (int j = DOF; j < (int)(DOF+kBhandJointNames.size()); j++) { //publish Bhand joint states
         joint_position_msg_.name.at(j) = kBhandJointNames.at(j-DOF);
       }
     } else {
