@@ -55,7 +55,7 @@ class Wam_Node {
   ros::Publisher tool_pose_publisher_;
   ros::Publisher tool_velocity_publisher_;
   ros::Publisher joint_velocity_publisher_;
-  ros::Publisher joint_position_publisher_;
+  ros::Publisher joint_trajectory_publisher_;
   /*  Publisher for trajectory_status. Trajectory Status is true if Joint Velocity > 0*/
   ros::Publisher trajectory_status_publisher_;
 
@@ -198,8 +198,10 @@ class Wam_Node {
    * starts with all joint values at 0
    */
   Wam_Node(moveit::planning_interface::MoveGroupInterface& wam_interface__,
-           ros::Publisher joint_position_publisher__);
+           ros::Publisher joint_trajectory_publisher__);
  private:
+ /**Function to convert goal joint state to a trajectory with 2 points containing start and goal joint state for ROS_CONTROL with Gazebo*/
+ trajectory_msgs::JointTrajectory setTrajectoryMsg(std::vector<double> goal_jp, std::vector<double> start_jp, double end_time);
   /** Parses the Zero Cal config file and returns Joint Positions for Home pose.*/ 
   std::vector<double> parseHomeData();
   /**moveit planning interface for WAM*/
@@ -237,9 +239,9 @@ class Wam_Node {
 template <size_t DOF>
 Wam_Node<DOF>::Wam_Node(
     moveit::planning_interface::MoveGroupInterface& wam_interface__,
-    ros::Publisher joint_position_publisher__)
+    ros::Publisher joint_trajectory_publisher__)
     : wam_interface_(wam_interface__),
-      joint_position_publisher_(joint_position_publisher__) {
+      joint_trajectory_publisher_(joint_trajectory_publisher__) {
   wam_interface_.setPoseReferenceFrame("base_link");
   wam_interface_.setMaxVelocityScalingFactor(kMaxVelocityScalingFactor);
   wam_interface_.setGoalTolerance(kGoalTolerance);
@@ -255,13 +257,32 @@ Wam_Node<DOF>::Wam_Node(
   home_jp_.velocity.resize(DOF);
   home_jp_.effort.resize(DOF);
   home_jp_.name.resize(DOF);
-  home_jp_.header.stamp = ros::Time::now();
   for (int i = 0; i < (int)DOF; i++) {
     home_jp_.name.at(i) = "q" + std::to_string(i + 1);
     home_jp_.velocity.at(i) = 0;
     home_jp_.effort.at(i) = 0;
   }
-  //joint_position_publisher_.publish(home_jp_);
+  wam_interface_.setJointValueTarget(home_jp_.position);
+  wam_interface_.asyncMove(); //plan and move to target position
+}
+
+template <size_t DOF>
+trajectory_msgs::JointTrajectory Wam_Node<DOF>::setTrajectoryMsg(std::vector<double> goal_jp, std::vector<double> start_jp, double end_time) {
+  trajectory_msgs::JointTrajectory joint_trajectory;
+  joint_trajectory.joint_names.resize(DOF);
+  trajectory_msgs::JointTrajectoryPoint point1, point2;
+  point1.positions.resize(DOF);
+  point2.positions.resize(DOF);
+  for (int i = 0; i < (int)DOF; i++) {
+    joint_trajectory.joint_names[i] = "q" + std::to_string(i+1);
+    point1.positions[i] = start_jp[i];
+    point2.positions[i] = goal_jp[i];
+  }
+  point1.time_from_start = ros::Duration(0);
+  point2.time_from_start = ros::Duration(end_time);
+  joint_trajectory.points.push_back(point1);
+  joint_trajectory.points.push_back(point2);
+  return joint_trajectory;
 }
 
 template <size_t DOF>
@@ -284,7 +305,7 @@ std::vector<double> Wam_Node<DOF>::parseHomeData() {
     const char *cur = line.c_str();
     const char *next = cur;
     for (int i = 0; i < (int)DOF; ++i) {
-      home_jp[i] = strtod(cur, (char **)&next);
+      home_jp[i] = strtod(cur, (char **)&next); //convert string to double
       if (cur == next) {
         std::cout << "Error reading zerocal.conf file!" << std::endl;
       } else {
@@ -317,7 +338,7 @@ bool Wam_Node<DOF>::jointMoveCb(wam_srvs::JointMove::Request& request,
   if (success) {
     ROS_INFO_STREAM("Moving WAM to Joint Positions:\n" << request.joint_state);
     //execute plan in a non blocking manner. Allows for stopping trajectory by calling /wam/idle
-    wam_interface_.asyncExecute(wam_plan);
+    wam_interface_.execute(wam_plan);
     ROS_INFO("Plan Executed");
     response.response = true;
   } else {
@@ -681,14 +702,23 @@ sensor_msgs::JointState Wam_Node<DOF>::calcJointVelocity() {
   joint_velocity.velocity.resize(DOF);
   int no_zeros = 0; //check how many joint velocities are 0. If all are 0, then set trajectory_status_ to false.
   for (int i = 0; i < (int)DOF; i++) {
-    joint_velocity.velocity.at(i) =
-        (current_joint_position_.position.at(i) - previous_joint_position_.position.at(i)) /
-        (current_velocity_pub_time_.toSec() - previous_velocity_pub_time_.toSec());
-    /* Check if joint Velocity is greater than limit * 0.1. If true, throw error */
-    if (joint_velocity.velocity.at(i) > ((kMaxVelocityScalingFactor * kMaxVelocity) + 0.1)) {
-   //   ROS_ERROR("Velocity Limit reached");
-    } 
-    if (joint_velocity.velocity.at(i) == 0) {
+    joint_velocity.velocity.at(i) = (current_joint_position_.position.at(i) -
+                                     previous_joint_position_.position.at(i)) /
+                                    (current_velocity_pub_time_.toSec() -
+                                     previous_velocity_pub_time_.toSec());
+    if (isinf(joint_velocity.velocity.at(i)) || isnan(joint_velocity.velocity.at(i))) {
+      joint_velocity.velocity.at(i) = 0;
+    }
+    /* Check if joint Velocity is greater than limit + 0.1. If true, throw error */
+    if (!isinf(joint_velocity.velocity.at(i)) &&
+        !isnan(joint_velocity.velocity.at(i)) && (
+            joint_velocity.velocity.at(i) >
+            ((kMaxVelocityScalingFactor * kMaxVelocity) + 0.1))) {
+      ROS_ERROR("Velocity Limit reached");
+    }
+    if (!isinf(joint_velocity.velocity.at(i)) &&
+        !isnan(joint_velocity.velocity.at(i)) &&
+                (joint_velocity.velocity.at(i) == 0)) {
       no_zeros = no_zeros + 1;
     }
   }
@@ -756,22 +786,13 @@ void Wam_Node<DOF>::currentJointPositionCb(const sensor_msgs::JointState::ConstP
 template <size_t DOF>
 void Wam_Node<DOF>::rtJointPositionCb(const wam_msgs::RTJointPositions::ConstPtr& msg) {
   sensor_msgs::JointState joint_position_msg;
+  trajectory_msgs::JointTrajectory joint_traj_msg;
+  trajectory_msgs::JointTrajectoryPoint point1, point2;
   if (msg->joint_states.size() != DOF) {
     ROS_ERROR("Invalid number of Joint Positions received. Please enter %lu Joint Positions", DOF);
     return;
   } else {
-    joint_position_msg.position.resize(DOF);
-    joint_position_msg.velocity.resize(DOF);
-    joint_position_msg.effort.resize(DOF);
-    joint_position_msg.name.resize(DOF);
-    joint_position_msg.header.stamp = ros::Time::now();
-    for (int i = 0; i < msg->joint_states.size(); i++){
-      joint_position_msg.name.at(i) = "q" + std::to_string(i+1);
-      joint_position_msg.position.at(i) = msg->joint_states.at(i);
-      joint_position_msg.velocity.at(i) = 0;
-      joint_position_msg.effort.at(i) = 0;
-    }
-    joint_position_publisher_.publish(joint_position_msg);
+    joint_trajectory_publisher_.publish(setTrajectoryMsg(msg->joint_states, current_joint_position_.position, 0.0001));
   } 
 }
 
@@ -785,18 +806,9 @@ void Wam_Node<DOF>::rtCartPositionCb(const wam_msgs::RTCartPosition::ConstPtr& m
   wam_state_->setFromIK(
       wam_state_->getJointModelGroup("wam"),
       goal_pose);
-  sensor_msgs::JointState jp_msg;
-  jp_msg.position.resize(DOF);
-  jp_msg.velocity.resize(DOF);
-  jp_msg.effort.resize(DOF);
-  jp_msg.name.resize(DOF);
-  wam_state_->copyJointGroupPositions("wam", jp_msg.position);
-  for (int i = 0; i < (int)DOF; i++) {
-    jp_msg.name.at(i) = "q" + std::to_string(i + 1);
-    jp_msg.velocity.at(i) = 0;
-    jp_msg.effort.at(i) = 0;
-  }
-  joint_position_publisher_.publish(jp_msg);
+  std::vector<double> goal_jp;
+  wam_state_->copyJointGroupPositions("wam", goal_jp);
+  joint_trajectory_publisher_.publish(setTrajectoryMsg(goal_jp, current_joint_position_.position, 0.0001));
 }
 
 template <size_t DOF>
@@ -809,18 +821,9 @@ void Wam_Node<DOF>::rtCartOrientationCb(const wam_msgs::RTCartOrientation::Const
   wam_state_->setFromIK(
       wam_state_->getJointModelGroup("wam"),
       goal_pose);
-  sensor_msgs::JointState jp_msg;
-  jp_msg.position.resize(DOF);
-  jp_msg.velocity.resize(DOF);
-  jp_msg.effort.resize(DOF);
-  jp_msg.name.resize(DOF);
-  wam_state_->copyJointGroupPositions("wam", jp_msg.position);
-  for (int i = 0; i < (int)DOF; i++) {
-    jp_msg.name.at(i) = "q" + std::to_string(i + 1);
-    jp_msg.velocity.at(i) = 0;
-    jp_msg.effort.at(i) = 0;
-  }
-  joint_position_publisher_.publish(jp_msg);
+  std::vector<double> goal_jp;
+  wam_state_->copyJointGroupPositions("wam", goal_jp);
+  joint_trajectory_publisher_.publish(setTrajectoryMsg(goal_jp, current_joint_position_.position, 0.0001));
 }
 
 template <size_t DOF>
@@ -833,18 +836,9 @@ void Wam_Node<DOF>::rtCartPoseCb(const wam_msgs::RTCartPose::ConstPtr& msg) {
   wam_state_->setFromIK(
       wam_state_->getJointModelGroup("wam"),
       goal_pose);
-  sensor_msgs::JointState jp_msg;
-  jp_msg.position.resize(DOF);
-  jp_msg.velocity.resize(DOF);
-  jp_msg.effort.resize(DOF);
-  jp_msg.name.resize(DOF);
-  wam_state_->copyJointGroupPositions("wam", jp_msg.position);
-  for (int i = 0; i < (int)DOF; i++) {
-    jp_msg.name.at(i) = "q" + std::to_string(i + 1);
-    jp_msg.velocity.at(i) = 0;
-    jp_msg.effort.at(i) = 0;
-  }
-  joint_position_publisher_.publish(jp_msg);
+  std::vector<double> goal_jp;
+  wam_state_->copyJointGroupPositions("wam", goal_jp);
+  joint_trajectory_publisher_.publish(setTrajectoryMsg(goal_jp, current_joint_position_.position, 0.0001));
 }
 
 /** Updates Joint Positions based on Joint Velocity, for kRtTimeout_s time. 
@@ -876,21 +870,19 @@ void Wam_Node<DOF>::jointVelocityThreadCb() {
       goal_jp.position.at(i) = current_joint_position_.position.at(i) + (rt_goal_velocity_.at(i) * rt_trajectory_duration_);
       step_size.push_back((goal_jp.position.at(i) - current_joint_position_.position.at(i)) / no_points);
     }
-    jp_msg = current_joint_position_;
+    joint_trajectory_publisher_.publish(setTrajectoryMsg(goal_jp.position, current_joint_position_.position, kRtTimeout_s));
+/*    // jp_msg = current_joint_position_;
     while (rt_velocity_status_ && no_points != 0) {
       if (update_rt_){
         break;
       }
       for (int i = 0; i < (int)DOF; i++) {
-        jp_msg.name.at(i) = "q" + std::to_string(i + 1);
-        jp_msg.velocity.at(i) = 0;
-        jp_msg.effort.at(i) = 0;
         jp_msg.position.at(i) = jp_msg.position.at(i) + step_size.at(i);
       }
-      joint_position_publisher_.publish(jp_msg);
+     joint_trajectory_publisher_.publish(setTrajectoryMsg(jp_msg.position, current_joint_position_.position));
       loop_rate.sleep();
       no_points = no_points - 1;
-    }
+    } */
   }
   first_rt_msg_ = true;
 }

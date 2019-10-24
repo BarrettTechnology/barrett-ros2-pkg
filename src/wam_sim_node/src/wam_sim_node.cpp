@@ -8,10 +8,11 @@ template <size_t DOF>
 int wam_main(bool foundHand, bool foundFTS) {
   ros::NodeHandle n;
   //Publisher for sending Joint States to simulated WAM
-  auto joint_position_publisher = n.advertise<sensor_msgs::JointState>("/joint_states", 100);
+ // auto joint_position_publisher = n.advertise<sensor_msgs::JointState>("/joint_states", 100);
+  auto joint_trajectory_publisher = n.advertise<trajectory_msgs::JointTrajectory>("/joint_trajectory_controller/command", 100);
   //Moveit planning interface for WAM.
   moveit::planning_interface::MoveGroupInterface wam_interface("wam");
-  Wam_Node<DOF> wam_node(wam_interface, joint_position_publisher);
+  Wam_Node<DOF> wam_node(wam_interface, joint_trajectory_publisher);
   //AsyncSpinner with 2 threads for proper communication with Moveit Motion Planning
   ros::AsyncSpinner spinner(2);
   spinner.start();

@@ -37,13 +37,6 @@ void playJointPositions(std::string bag_name, ros::Publisher rt_joint_position_p
         ROS_ERROR("Could not move to start Pose");
         exit(0);
       }
-      while (!trajStatus) {
-        //wait for trajectory to start
-      }
-
-      while (trajStatus) {
-        //wait for trajectory to end
-      }
       first_check = false;
       prev_msg_time = current_msg_time;
     }
@@ -84,13 +77,6 @@ void playJointVelocities(std::string bag_name, ros::Publisher rt_jv_pub,
       } else if (!wam_jp_srv.response.response) {
         ROS_ERROR("Could not move to start Pose");
         exit(0);
-      }
-      while (!trajStatus) {
-        //wait for trajectory to start
-      }
-
-      while (trajStatus) {
-        //wait for trajectory to end
       }
       first_check = false;
       prev_msg_time = current_msg_time;
@@ -135,13 +121,6 @@ void playToolPoses(std::string bag_name, ros::Publisher rt_tp_pub,
         ROS_ERROR("Could not move to start Pose");
         exit(0);
       }
-      while (!trajStatus) {
-        //wait for trajectory to start
-      }
-
-      while (trajStatus) {
-        //wait for trajectory to end
-      }
       first_check = false;
       prev_msg_time = current_msg_time;
     }
@@ -181,13 +160,6 @@ void playToolVelocities(std::string bag_name, ros::Publisher rt_tv_pub,
       } else if (!wam_jp_srv.response.response) {
         ROS_ERROR("Could not move to start Pose");
         exit(0);
-      }
-      while (!trajStatus) {
-        //wait for trajectory to start
-      }
-
-      while (trajStatus) {
-        //wait for trajectory to end
       }
       first_check = false;
       prev_msg_time = current_msg_time;
