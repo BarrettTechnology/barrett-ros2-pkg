@@ -261,7 +261,7 @@ Wam_Node<DOF>::Wam_Node(
     home_jp_.velocity.at(i) = 0;
     home_jp_.effort.at(i) = 0;
   }
-  joint_position_publisher_.publish(home_jp_);
+  //joint_position_publisher_.publish(home_jp_);
 }
 
 template <size_t DOF>
