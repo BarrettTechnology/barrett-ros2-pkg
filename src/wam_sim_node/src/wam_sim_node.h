@@ -686,7 +686,7 @@ sensor_msgs::JointState Wam_Node<DOF>::calcJointVelocity() {
         (current_velocity_pub_time_.toSec() - previous_velocity_pub_time_.toSec());
     /* Check if joint Velocity is greater than limit * 0.1. If true, throw error */
     if (joint_velocity.velocity.at(i) > ((kMaxVelocityScalingFactor * kMaxVelocity) + 0.1)) {
-      ROS_ERROR("Velocity Limit reached");
+   //   ROS_ERROR("Velocity Limit reached");
     } 
     if (joint_velocity.velocity.at(i) == 0) {
       no_zeros = no_zeros + 1;
