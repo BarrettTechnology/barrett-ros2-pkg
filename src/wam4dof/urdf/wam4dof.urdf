@@ -167,7 +167,7 @@
     <collision>
       <origin rpy="0 0 0" xyz="0 0 0"/>
       <geometry name="link_bhand_ftsensor_collision">
-        <mesh filename="package://wam7dof/meshes/bhand_ftsensor.stl" />
+        <mesh filename="package://wam7dof/meshes/bhand_ftsensor.mesh" />
       </geometry>
       <contact_coefficients kd="1.0" kp="1000.0" mu="0"/>
     </collision>

@@ -59,9 +59,12 @@ You will also need colcon to build the package:
 sudo apt install python3-colcon-common-extensions
 ```
 Also, perform an install of [ROS Melodic](http://wiki.ros.org/melodic/Installation/Ubuntu) (needed for ```wam_sim```). 
-You will also need the Moveit package:
+You will also need the `moveit` , `joint-state-controller` , `joint-trajectory-controller`  and `position-controllers` packages:
 ```sh
 sudo apt-get install ros-melodic-moveit
+sudo apt-get install ros-melodic-position-controllers
+sudo apt-get install ros-melodic-joint-state-controller
+sudo apt-get install ros-melodic-joint-trajectory-controller
 ```
 **Do not source or add any of the ROS distros to `bashrc`**.
 
