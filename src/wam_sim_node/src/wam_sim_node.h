@@ -778,7 +778,7 @@ void Wam_Node<DOF>::currentJointPositionCb(const sensor_msgs::JointState::ConstP
     //only BarrettHand being controlled
     if (msg->name[0].compare("bhand_j11_joint") == 0) {
       current_joint_position_ = previous_joint_position_;
-    } else {
+    } else { //WAM and BarrettHand controlled
       current_joint_position_ = *msg;
     }
 }
