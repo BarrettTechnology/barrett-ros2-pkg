@@ -13,6 +13,7 @@
 	- [Running WAM Simulation](#running-wam-simulation)
 	    - [Standalone BarrettHand Simulation](#standalone-barretthand-simulation)
 		- [WAM Simlation with 4DOF Link](#wam-simulation-with-4dof-link)
+		- [WAM Simulation with 4DOF Link, Camera and IR Sensor](#wam-simulation-with-4dof-link-camera-and-ir-sensor)
 		- [WAM Simlation with 4DOF Link and Force/Torque Sensor](#wam-simulation-with-4dof-link-and-forcetorque-sensor)
 		- [WAM Simlation with 4DOF Link and BarrettHand](#wam-simulation-with-4dof-link-and-barrett-hand)
 		- [WAM Simlation with 4DOF Link, BarrettHand and Force/Torque Sensor](#wam-simulation-with-4dof-link-barrett-hand-and-forcetorque-sensor)
@@ -110,6 +111,14 @@ ros2 launch bhand_empty_sim.launch.py
 ```
 ### WAM Simulation with 4DOF Link: 
 Launch the simulation: `ros2 launch wam_sim wam_4DOF_sim.launch.py`
+
+**Note: The simulation will not work with the WAM Arm attached. If you wish to run the simulation in conjunction with `wam_node`, run the empty simulation:**
+```sh
+source ~/barrett-ros2-pkg/source.sh
+ros2 launch wam_sim wam_empty_4DOF_sim.launch.py
+```
+### WAM Simulation with 4DOF Link, Camera and IR Sensor:
+Launch the simulation: `ros2 launch wam_sim wam_4DOF_camera.launch.py`
 
 **Note: The simulation will not work with the WAM Arm attached. If you wish to run the simulation in conjunction with `wam_node`, run the empty simulation:**
 ```sh
