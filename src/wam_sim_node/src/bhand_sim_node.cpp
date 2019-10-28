@@ -1,0 +1,65 @@
+#include <moveit/robot_model/robot_model.h>
+#include <moveit/robot_model_loader/robot_model_loader.h>
+#include <moveit/robot_state/robot_state.h>
+#include <ros/ros.h>
+#include <iostream>
+#include "bhand_sim_node.h"
+
+template <size_t DOF>
+int bhand_main(int argc, char** argv) {
+  ros::init(argc, argv, "bhand_sim_node");
+  ros::NodeHandle n;
+  moveit::planning_interface::MoveGroupInterface bhand_interface(
+      "barrett_hand");
+  auto joint_position_publisher = n.advertise<sensor_msgs::JointState>("/joint_states", 100);
+  Bhand_Node<DOF> bhand_node(bhand_interface, joint_position_publisher);
+  ros::ServiceServer close_grasp_srv = n.advertiseService(
+      "/bhand/closeGrasp", &Bhand_Node<DOF>::closeGraspCb, &bhand_node);
+  ros::ServiceServer finger_position_srv = n.advertiseService(
+      "/bhand/moveToFingerPositions", &Bhand_Node<DOF>::fingerPositionCb, &bhand_node);
+  ros::ServiceServer grasp_position_srv = n.advertiseService(
+      "/bhand/moveToGraspPosition", &Bhand_Node<DOF>::graspPositionCb, &bhand_node);
+  ros::ServiceServer spread_position_cb = n.advertiseService(
+      "/bhand/moveToSpreadPosition", &Bhand_Node<DOF>::spreadPositionCb, &bhand_node);
+  ros::ServiceServer finger_velocity_cb = n.advertiseService(
+      "/bhand/moveToFingerVelocities", &Bhand_Node<DOF>::fingerVelocityCb, &bhand_node);
+  ros::ServiceServer grasp_velocity_cb = n.advertiseService(
+      "/bhand/moveToGraspVelocity", &Bhand_Node<DOF>::graspVelocityCb, &bhand_node);
+  ros::ServiceServer spread_velocity_srv = n.advertiseService(
+      "/bhand/moveToSpreadVelocity", &Bhand_Node<DOF>::spreadVelocityCb, &bhand_node);
+  ros::ServiceServer open_grasp_srv = n.advertiseService(
+      "/bhand/openGrasp", &Bhand_Node<DOF>::openGraspCb, &bhand_node);
+  ros::ServiceServer open_spread_srv = n.advertiseService(
+      "/bhand/openSpread", &Bhand_Node<DOF>::openSpreadCb, &bhand_node);
+  ros::ServiceServer close_spread_srv = n.advertiseService(
+      "/bhand/closeSpread", &Bhand_Node<DOF>::closeSpreadCb, &bhand_node);
+  
+  ros::Subscriber cur_joint_pos_sub = n.subscribe("/joint_states", 100, &Bhand_Node<DOF>::currentJointPositionCb, &bhand_node);
+  ros::Rate loop_rate(kPublishFrequency);
+  while (ros::ok()) {
+    ros::spinOnce();
+    loop_rate.sleep();
+  }
+  return 0;
+}
+
+int main(int argc, char** argv) {
+  if (argc != 4) {
+    ROS_FATAL("No DOF argument specified");
+  } else {
+    if (atoi(argv[1]) == 4) {
+      // 4DOF WAM+BarrettHand
+      ROS_INFO("Starting BarrettHand Simulation with 4DOF WAM ");
+      return bhand_main<4>(argc, argv);
+    } else if (atoi(argv[1]) == 7) {
+      // 7DOF WAM+BarrettHand
+      ROS_INFO("Starting BarrettHand Simulation with 7DOF WAM");
+      return bhand_main<7>(argc, argv);
+    } else if (atoi(argv[1]) == 0) {
+      ROS_INFO("Starting standalone BarrettHand Simulation");
+      return bhand_main<0>(argc, argv);
+    }else {
+      ROS_FATAL("Invalid DOF argument specified. Enter either 4 7 or 0");
+    }
+  }
+}

@@ -23,13 +23,13 @@ find_package(builtin_interfaces REQUIRED)
 find_package (rclcpp REQUIRED)
 find_package(wam_srvs REQUIRED)
 find_package(wam_msgs REQUIRED)
+find_package(bhand_srvs REQUIRED)
 find_package(geometry_msgs REQUIRED)
 find_package(trajectory_msgs REQUIRED)
 
 find_package(Barrett REQUIRED)
 include_directories(${BARRETT_INCLUDE_DIRS})
-link_directories(${BARRETT_LIBRARY_DIRS})
-add_definitions(${BARRETT_DEFINITIONS})
+
 
 ##add executables
 add_executable(wam_node
@@ -44,28 +44,14 @@ ament_target_dependencies(wam_node
   "Barrett"
   "std_srvs"
   "wam_msgs"
+  "bhand_srvs"
 )
 
-add_executable(wam_node_sim
-  src/wam_node_sim.cpp
-)
-ament_target_dependencies(wam_node_sim
-  "rclcpp"
-  "sensor_msgs"
-  "geometry_msgs"
-  "trajectory_msgs"
-  "wam_srvs"
-  "std_srvs"
-)
 target_link_libraries(wam_node ${BARRETT_LIBRARIES})
 
 #install
 install(TARGETS
   wam_node
-DESTINATION lib/${PROJECT_NAME}
-)
-install(TARGETS
-  wam_node_sim
 DESTINATION lib/${PROJECT_NAME}
 )
 install(DIRECTORY

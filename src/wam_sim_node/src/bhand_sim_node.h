@@ -1,0 +1,507 @@
+#ifndef SRC_WAM_MOVEIT_NODE_SRC_BHAND_SIM_NODE_H_
+#define SRC_WAM_MOVEIT_NODE_SRC_BHAND_SIM_NODE_H_
+// Bhand Custom srvs
+#include <thread>
+#include "bhand_srvs/CloseGrasp.h"
+#include "bhand_srvs/CloseSpread.h"
+#include "bhand_srvs/FingerPosition.h"
+#include "bhand_srvs/FingerVelocity.h"
+#include "bhand_srvs/GraspPosition.h"
+#include "bhand_srvs/GraspVelocity.h"
+#include "bhand_srvs/OpenGrasp.h"
+#include "bhand_srvs/OpenSpread.h"
+#include "bhand_srvs/SpreadPosition.h"
+#include "bhand_srvs/SpreadVelocity.h"
+#include "sensor_msgs/JointState.h"
+#include <moveit/move_group_interface/move_group_interface.h>
+
+const double kGoalTolerance = 0.01; //defines goal tolerance for moveit control
+const double kPublishFrequency = 250;
+double kMaxVelocityScalingFactor = 1;  //Set a scaling factor for optionally reducing the maximum joint velocity in moveit
+std::vector<std::string> kBhandJointNames = {
+    "bhand_j11_joint", "bhand_j12_joint", "bhand_j13_joint", "bhand_j21_joint",
+    "bhand_j22_joint", "bhand_j23_joint", "bhand_j32_joint", "bhand_j33_joint"};
+std::vector<double> kBhandUpperJointLimits = {3.14159265, 2.44346095, 2.44346095, 0, 2.44346095, 2.44346095, 2.44346095, 2.44346095};
+std::vector<double> kBhandLowerJointLimits = {0, 0, 0, -3.14159265, 0, 0, 0, 0};
+template <size_t DOF>
+
+class Bhand_Node {
+ public:
+  /** Callback for /bhand/closeGrasp service.
+   */
+  bool closeGraspCb(bhand_srvs::CloseGrasp::Request& request,
+                    bhand_srvs::CloseGrasp::Response& response);
+
+  /** Callback for /bhand/closeSpread service.
+   */
+  bool closeSpreadCb(bhand_srvs::CloseSpread::Request& request,
+                     bhand_srvs::CloseSpread::Response& response);
+
+  /** Callback for /bhand/moveToFingerPosition service.
+   */
+  bool fingerPositionCb(bhand_srvs::FingerPosition::Request& request,
+                        bhand_srvs::FingerPosition::Response& response);
+
+  /** Callback for /bhand/moveToFingerVelocity service.
+   */
+  bool fingerVelocityCb(bhand_srvs::FingerVelocity::Request& request,
+                        bhand_srvs::FingerVelocity::Response& response);
+
+  /** Callback for /bhand/moveToGraspPosition service.
+   */
+  bool graspPositionCb(bhand_srvs::GraspPosition::Request& request,
+                       bhand_srvs::GraspPosition::Response& response);
+
+  /** Callback for /bhand/moveToGraspVelocity service.
+   */
+  bool graspVelocityCb(bhand_srvs::GraspVelocity::Request& request,
+                       bhand_srvs::GraspVelocity::Response& response);
+
+  /** Callback for /bhand/openGrasp service.
+   */
+  bool openGraspCb(bhand_srvs::OpenGrasp::Request& request,
+                   bhand_srvs::OpenGrasp::Response& response);
+
+  /** Callback for /bhand/openSpread service.
+   */
+  bool openSpreadCb(bhand_srvs::OpenSpread::Request& request,
+                    bhand_srvs::OpenSpread::Response& response);
+
+  /** Callback for /bhand/moveToSpreadPosition service.
+   */
+  bool spreadPositionCb(bhand_srvs::SpreadPosition::Request& request,
+                        bhand_srvs::SpreadPosition::Response& response);
+
+  /** Callback for /bhand/moveToSpreadVelocity service.
+   */
+  bool spreadVelocityCb(bhand_srvs::SpreadVelocity::Request& request,
+                        bhand_srvs::SpreadVelocity::Response& response);
+  // Subscriber callback to monitor /joint_states topic
+  void currentJointPositionCb(const sensor_msgs::JointState::ConstPtr& msg);
+  Bhand_Node(moveit::planning_interface::MoveGroupInterface& bhand_interface__,
+             ros::Publisher bhand_joint_position_publisher__);
+
+ protected:
+  /**function to set value of a joint indexed by name in a
+   * sensor_msgs::JointState message */
+  void setValue(sensor_msgs::JointState& joint_state, std::string joint_name, double value);
+  /**function to add a constant to value of a joint indexed by name in a
+   * sensor_msgs::JointState message */
+  void addValue(sensor_msgs::JointState& joint_state, std::string joint_name,
+                double value);
+  /**function to check if a joint indexed by its name is within its upper and
+   * lower limit*/
+  bool checkJointLimits(sensor_msgs::JointState& joint_state,
+                        std::string joint_name, double upper_limit,
+                        double lower_limit);
+  /**Represents index of Bhand joint states in the /joint_state topic.
+   * If DOF is 4 or 7, Bhand is connected to WAM in simulation,
+   * bhand_jp_index_ = 4 or 7 to ignore WAM joint states If no WAM present in 
+   * simulation, bhand_jp_index = 0.
+   */
+  int bhand_jp_index_;
+  // True if Bhand Velocity control is active. Set to false after Bhand/idle
+  // called.
+  bool velocity_status_;
+  void jointVelocityThreadCb(std::vector<double> goal_velocity);
+  sensor_msgs::JointState current_joint_position_;
+  /**moveit planning interface for barrett hand*/
+  moveit::planning_interface::MoveGroupInterface& bhand_interface_;
+  ros::Publisher bhand_joint_position_publisher_;
+#endif  // SRC_WAM_MOVEIT_NODE_SRC_BHAND_SIM_NODE_H_
+};
+
+template <size_t DOF>
+Bhand_Node<DOF>::Bhand_Node(
+    moveit::planning_interface::MoveGroupInterface& bhand_interface__, ros::Publisher bhand_joint_position_publisher__)
+    : bhand_interface_(bhand_interface__), bhand_joint_position_publisher_(bhand_joint_position_publisher__) {
+  bhand_interface_.setPoseReferenceFrame("bhand_base");
+  bhand_interface_.setMaxVelocityScalingFactor(kMaxVelocityScalingFactor);
+  bhand_interface_.setGoalTolerance(kGoalTolerance);
+  bhand_interface_.startStateMonitor();
+  //Set bhand_jp_index_ based on DOF
+  if (DOF == 4) {
+    bhand_jp_index_ = 4;
+  } else if (DOF == 7) {
+    bhand_jp_index_ = 7;
+  } else {
+    bhand_jp_index_ = 0;
+  }
+  current_joint_position_.position.resize(kBhandJointNames.size());
+  current_joint_position_.name.resize(kBhandJointNames.size());
+  velocity_status_= false;
+}
+template <size_t DOF>
+void Bhand_Node<DOF>::setValue(sensor_msgs::JointState& joint_state, std::string joint_name, double value) {
+  int index = 0;
+  while (joint_state.name[index].compare(joint_name) != 0) {
+    index = index + 1;
+  }
+  joint_state.position[index] = value;
+}
+template <size_t DOF>
+void Bhand_Node<DOF>::addValue(sensor_msgs::JointState& joint_state,
+                               std::string joint_name, double value) {
+  int index = 0;
+  while (joint_state.name[index].compare(joint_name) != 0) {
+    index = index + 1;
+  }
+  joint_state.position[index] = joint_state.position[index] + value;
+}
+
+template <size_t DOF>
+bool Bhand_Node<DOF>::checkJointLimits(sensor_msgs::JointState& joint_state,
+                                       std::string joint_name,
+                                       double upper_limit, double lower_limit) {
+  int index = 0;
+  while (joint_state.name[index].compare(joint_name) != 0) {
+    index = index + 1;
+  }
+  if (joint_state.position[index] > upper_limit || joint_state.position[index] < lower_limit) {
+    return false;
+  } else {
+    return true;
+  }
+}
+// set current_joint_position_ to bhand joint states, ignoring WAM joint states
+template <size_t DOF>
+void Bhand_Node<DOF>::currentJointPositionCb(
+    const sensor_msgs::JointState::ConstPtr& msg) {
+  //Check if message has only WAM joint states
+  if (msg->name.size() == DOF) {
+    //Do nothing
+  } else if (msg->name[0].compare(kBhandJointNames[0]) == 0) { //check if message has only Bhand Joint states
+    // only Bhand joint states being published
+    for (int i = 0; i < kBhandJointNames.size(); i++) {
+      current_joint_position_.position[i] = msg->position[i];
+      current_joint_position_.name[i] = msg->name[i];
+    }
+  } else { //both WAM and Bhand joint states published
+    for (int i = 0; i < kBhandJointNames.size(); i++) {
+      current_joint_position_.position[i] = msg->position[bhand_jp_index_ + i];
+      current_joint_position_.name[i] = msg->name[bhand_jp_index_ + i];
+    }
+  }
+}
+
+template <size_t DOF>
+void Bhand_Node<DOF>::jointVelocityThreadCb(std::vector<double> goal_velocity) {
+  //Check if limits reached, check if velocity status is true. If limits reached set status to false
+  bool limit_reached = false;
+  //set loop_rate to publish messages at the correct rate
+  ros::Rate loop_rate(kPublishFrequency);
+  sensor_msgs::JointState goal_jp;
+  std::vector<double> step_size = goal_velocity;
+  //divide goal_velocity with kPublishFrequency, to get the step size 
+  std::transform(step_size.begin(), step_size.end(), step_size.begin(),
+                 std::bind(std::divides<double>(), std::placeholders::_1, kPublishFrequency));
+  while (!limit_reached && velocity_status_) {
+    if (!velocity_status_) {
+      ROS_INFO("Status set to false");
+    }
+    goal_jp = current_joint_position_;
+    //add step_size to goal_jp
+    for (int i = 0; i < kBhandJointNames.size(); i++) {
+      addValue(goal_jp, kBhandJointNames[i], step_size[i]);
+    }
+    //check if joint limits are reached
+    for (int i = 0; i < kBhandJointNames.size(); i++) {
+      if (!checkJointLimits(goal_jp, kBhandJointNames[i],
+                            kBhandUpperJointLimits[i] + kGoalTolerance,
+                            kBhandLowerJointLimits[i] - kGoalTolerance)) {
+        limit_reached = true;
+      }
+    }
+    //publish goal jp message
+    goal_jp.header.stamp = ros::Time::now();
+    bhand_joint_position_publisher_.publish(goal_jp);
+    //wait for sleep time
+    loop_rate.sleep();
+  }
+}
+
+template <size_t DOF>
+bool Bhand_Node<DOF>::closeGraspCb(bhand_srvs::CloseGrasp::Request& request,
+                              bhand_srvs::CloseGrasp::Response& response) {
+  bhand_interface_.stop();
+  velocity_status_ = false;
+  ros::AsyncSpinner spinner(2);
+  sensor_msgs::JointState goal_jp = current_joint_position_;
+  //bhand_j12_joint, bhand_j22_joint, bhand_j32_joint to 2.39
+  //bhand_j13_joint, bhand_j23_joint, bhand_j33_joint to 0.7975
+  setValue(goal_jp, "bhand_j12_joint", 2.39);
+  setValue(goal_jp, "bhand_j22_joint", 2.39);
+  setValue(goal_jp, "bhand_j32_joint", 2.39);
+  setValue(goal_jp, "bhand_j13_joint", 0.7975);
+  setValue(goal_jp, "bhand_j23_joint", 0.7975);
+  setValue(goal_jp, "bhand_j33_joint", 0.7975);
+  
+  spinner.start();
+  bhand_interface_.setStartStateToCurrentState();
+  bhand_interface_.setJointValueTarget(goal_jp);
+  moveit::planning_interface::MoveGroupInterface::Plan bhand_plan;
+  bool success = (bhand_interface_.plan(bhand_plan) ==
+                  moveit::planning_interface::MoveItErrorCode::SUCCESS);
+  if (success) {
+    ROS_INFO("Closing BarrettHand Grasp");
+    // execute plan in a non blocking manner. Allows for stopping trajectory by
+    // calling /bhand/idle
+    bhand_interface_.asyncExecute(bhand_plan);
+    response.response = true;
+  } else {
+    ROS_ERROR("Could not open BarrettHand Grasp");
+    response.response = false;
+  }
+  spinner.stop();
+}
+
+template <size_t DOF>
+bool Bhand_Node<DOF>::closeSpreadCb(
+    bhand_srvs::CloseSpread::Request& request,
+    bhand_srvs::CloseSpread::Response& response) {
+  bhand_interface_.stop();
+  velocity_status_ = false;
+  ros::AsyncSpinner spinner(2);
+  sensor_msgs::JointState goal_jp = current_joint_position_;
+  //bhand_j11_joint set to 3.14 and bhand_j21_joint set to -3.14
+  setValue(goal_jp, "bhand_j11_joint", 3.14);
+  setValue(goal_jp, "bhand_j21_joint", -3.14);
+  spinner.start();
+  bhand_interface_.setStartStateToCurrentState();
+  bhand_interface_.setJointValueTarget(goal_jp);
+  moveit::planning_interface::MoveGroupInterface::Plan bhand_plan;
+  bool success = (bhand_interface_.plan(bhand_plan) ==
+                  moveit::planning_interface::MoveItErrorCode::SUCCESS);
+  if (success) {
+    ROS_INFO("Closing BarrettHand Grasp");
+    // execute plan in a non blocking manner. Allows for stopping trajectory by
+    // calling /bhand/idle
+    bhand_interface_.asyncExecute(bhand_plan);
+    response.response = true;
+  } else {
+    ROS_ERROR("Could not open BarrettHand Grasp");
+    response.response = false;
+  }
+  spinner.stop();
+}
+
+template <size_t DOF>
+bool Bhand_Node<DOF>::fingerPositionCb(
+    bhand_srvs::FingerPosition::Request& request,
+    bhand_srvs::FingerPosition::Response& response) {
+  bhand_interface_.stop();
+  velocity_status_ = false;
+  ros::AsyncSpinner spinner(2);
+  sensor_msgs::JointState goal_jp = current_joint_position_;
+  //bhand_j11_joint set to 3.14 and bhand_j21_joint set to -3.14
+  setValue(goal_jp, "bhand_j12_joint", request.position[0]);
+  setValue(goal_jp, "bhand_j22_joint", request.position[1]);
+  setValue(goal_jp, "bhand_j32_joint", request.position[2]);
+  spinner.start();
+  bhand_interface_.setStartStateToCurrentState();
+  bhand_interface_.setJointValueTarget(goal_jp);
+  moveit::planning_interface::MoveGroupInterface::Plan bhand_plan;
+  bool success = (bhand_interface_.plan(bhand_plan) ==
+                  moveit::planning_interface::MoveItErrorCode::SUCCESS);
+  if (success) {
+    ROS_INFO("Closing BarrettHand Grasp");
+    // execute plan in a non blocking manner. Allows for stopping trajectory by
+    // calling /bhand/idle
+    bhand_interface_.asyncExecute(bhand_plan);
+    response.response = true;
+  } else {
+    ROS_ERROR("Could not open BarrettHand Grasp");
+    response.response = false;
+  }
+  spinner.stop();
+}
+
+template <size_t DOF>
+bool Bhand_Node<DOF>::fingerVelocityCb(
+    bhand_srvs::FingerVelocity::Request& request,
+    bhand_srvs::FingerVelocity::Response& response) {
+  bhand_interface_.stop();
+  velocity_status_ = false;  // stop any existing velocity control
+  std::vector<double> goal_velocity;
+  goal_velocity.resize(kBhandJointNames.size());
+  if (request.velocity.size() == 3) {
+    // bhand_j12_joint, bhand_j22_joint and bhand_j32_joint velocities set to requested value.
+    goal_velocity[1] = request.velocity[0];
+    goal_velocity[4] = request.velocity[1];
+    goal_velocity[6] = request.velocity[2];
+    velocity_status_ = true;
+    std::thread jointVelocityThread(&Bhand_Node::jointVelocityThreadCb, this,
+                                    goal_velocity);
+    jointVelocityThread.detach();
+  } else {
+    ROS_ERROR("Invalid Finger Velocity Commands sent");
+  }
+}
+
+template <size_t DOF>
+bool Bhand_Node<DOF>::graspPositionCb(
+    bhand_srvs::GraspPosition::Request& request,
+    bhand_srvs::GraspPosition::Response& response) {
+  bhand_interface_.stop();
+  velocity_status_ = false;
+  ros::AsyncSpinner spinner(2);
+  sensor_msgs::JointState goal_jp = current_joint_position_;
+  //bhand_j11_joint set to 3.14 and bhand_j21_joint set to -3.14
+  setValue(goal_jp, "bhand_j12_joint", request.position);
+  setValue(goal_jp, "bhand_j22_joint", request.position);
+  setValue(goal_jp, "bhand_j32_joint", request.position);
+  setValue(goal_jp, "bhand_j13_joint", request.position*0.33343);
+  setValue(goal_jp, "bhand_j23_joint", request.position*0.33343);
+  setValue(goal_jp, "bhand_j33_joint", request.position*0.33343);
+  spinner.start();
+  bhand_interface_.setStartStateToCurrentState();
+  bhand_interface_.setJointValueTarget(goal_jp);
+  moveit::planning_interface::MoveGroupInterface::Plan bhand_plan;
+  bool success = (bhand_interface_.plan(bhand_plan) ==
+                  moveit::planning_interface::MoveItErrorCode::SUCCESS);
+  if (success) {
+    ROS_INFO("Closing BarrettHand Grasp");
+    // execute plan in a non blocking manner. Allows for stopping trajectory by
+    // calling /bhand/idle
+    bhand_interface_.asyncExecute(bhand_plan);
+    response.response = true;
+  } else {
+    ROS_ERROR("Could not open BarrettHand Grasp");
+    response.response = false;
+  }
+  spinner.stop();
+}
+
+template <size_t DOF>
+bool Bhand_Node<DOF>::graspVelocityCb(
+    bhand_srvs::GraspVelocity::Request& request,
+    bhand_srvs::GraspVelocity::Response& response) {
+  bhand_interface_.stop();
+  velocity_status_ = false;  // stop any existing velocity control
+  std::vector<double> goal_velocity;
+  goal_velocity.resize(kBhandJointNames.size());
+  // bhand_j12_joint, bhand_j22_joint and bhand_j32_joint velocities set to
+  // requested value.
+  goal_velocity[1] = request.velocity;
+  goal_velocity[4] = request.velocity;
+  goal_velocity[6] = request.velocity;
+  // bhand_j13_joint, bhand_j23_joint and bhand_j33_joint velocities set to
+  // requested value * 0.33343.
+  goal_velocity[2] = request.velocity * 0.33343;
+  goal_velocity[5] = request.velocity * 0.33343;
+  goal_velocity[7] = request.velocity * 0.33343;
+  velocity_status_ = true;
+  std::thread jointVelocityThread(&Bhand_Node::jointVelocityThreadCb, this,
+                                  goal_velocity);
+  jointVelocityThread.detach();
+}
+
+template <size_t DOF>
+bool Bhand_Node<DOF>::openGraspCb(bhand_srvs::OpenGrasp::Request& request,
+                                  bhand_srvs::OpenGrasp::Response& response) {
+  bhand_interface_.stop();
+  velocity_status_ = false;
+  ros::AsyncSpinner spinner(2);
+  sensor_msgs::JointState goal_jp = current_joint_position_;
+  //bhand_j12_joint, bhand_j22_joint, bhand_j32_joint to 0
+  //bhand_j13_joint, bhand_j23_joint, bhand_j33_joint to 0
+  setValue(goal_jp, "bhand_j12_joint", 0);
+  setValue(goal_jp, "bhand_j22_joint", 0);
+  setValue(goal_jp, "bhand_j32_joint", 0);
+  setValue(goal_jp, "bhand_j13_joint", 0);
+  setValue(goal_jp, "bhand_j23_joint", 0);
+  setValue(goal_jp, "bhand_j33_joint", 0);
+  spinner.start();
+  bhand_interface_.setStartStateToCurrentState();
+  bhand_interface_.setJointValueTarget(goal_jp);
+  moveit::planning_interface::MoveGroupInterface::Plan bhand_plan;
+  bool success = (bhand_interface_.plan(bhand_plan) ==
+                  moveit::planning_interface::MoveItErrorCode::SUCCESS);
+  if (success) {
+    ROS_INFO("Closing BarrettHand Grasp");
+    // execute plan in a non blocking manner. Allows for stopping trajectory by
+    // calling /bhand/idle
+    bhand_interface_.asyncExecute(bhand_plan);
+    response.response = true;
+  } else {
+    ROS_ERROR("Could not open BarrettHand Grasp");
+    response.response = false;
+  }
+  spinner.stop();
+}
+
+template <size_t DOF>
+bool Bhand_Node<DOF>::openSpreadCb(bhand_srvs::OpenSpread::Request& request,
+                                   bhand_srvs::OpenSpread::Response& response) {
+  bhand_interface_.stop();
+  velocity_status_ = false;
+  ros::AsyncSpinner spinner(2);
+  sensor_msgs::JointState goal_jp = current_joint_position_;
+  //bhand_j11_joint and bhand_j21_joint set to 0
+  setValue(goal_jp, "bhand_j11_joint", 0);
+  setValue(goal_jp, "bhand_j21_joint", 0);
+  spinner.start();
+  bhand_interface_.setStartStateToCurrentState();
+  bhand_interface_.setJointValueTarget(goal_jp);
+  moveit::planning_interface::MoveGroupInterface::Plan bhand_plan;
+  bool success = (bhand_interface_.plan(bhand_plan) ==
+                  moveit::planning_interface::MoveItErrorCode::SUCCESS);
+  if (success) {
+    ROS_INFO("Closing BarrettHand Grasp");
+    // execute plan in a non blocking manner. Allows for stopping trajectory by
+    // calling /bhand/idle
+    bhand_interface_.asyncExecute(bhand_plan);
+    response.response = true;
+  } else {
+    ROS_ERROR("Could not open BarrettHand Grasp");
+    response.response = false;
+  }
+  spinner.stop();
+}
+
+template <size_t DOF>
+bool Bhand_Node<DOF>::spreadPositionCb(
+    bhand_srvs::SpreadPosition::Request& request,
+    bhand_srvs::SpreadPosition::Response& response) {
+  bhand_interface_.stop();
+  velocity_status_ = false;
+  ros::AsyncSpinner spinner(2);
+  sensor_msgs::JointState goal_jp = current_joint_position_;
+  //bhand_j11_joint set to 3.14 and bhand_j21_joint set to -3.14
+  setValue(goal_jp, "bhand_j11_joint", request.position);
+  setValue(goal_jp, "bhand_j21_joint", -request.position);
+  spinner.start();
+  bhand_interface_.setStartStateToCurrentState();
+  bhand_interface_.setJointValueTarget(goal_jp);
+  moveit::planning_interface::MoveGroupInterface::Plan bhand_plan;
+  bool success = (bhand_interface_.plan(bhand_plan) ==
+                  moveit::planning_interface::MoveItErrorCode::SUCCESS);
+  if (success) {
+    ROS_INFO("Closing BarrettHand Grasp");
+    // execute plan in a non blocking manner. Allows for stopping trajectory by
+    // calling /bhand/idle
+    bhand_interface_.asyncExecute(bhand_plan);
+    response.response = true;
+  } else {
+    ROS_ERROR("Could not open BarrettHand Grasp");
+    response.response = false;
+  }
+  spinner.stop();
+}
+
+template <size_t DOF>
+bool Bhand_Node<DOF>::spreadVelocityCb(
+    bhand_srvs::SpreadVelocity::Request& request,
+    bhand_srvs::SpreadVelocity::Response& response) {
+  bhand_interface_.stop();
+  velocity_status_ = false;  // stop any existing velocity control
+  std::vector<double> goal_velocity;
+  goal_velocity.resize(kBhandJointNames.size());
+  // bhand_j11_joint, bhand_j21_joint velocities set to requested value.
+  goal_velocity[0] = request.velocity;
+  goal_velocity[3] = request.velocity;
+  velocity_status_ = true;
+  std::thread jointVelocityThread(&Bhand_Node::jointVelocityThreadCb, this,
+                                  goal_velocity);
+  jointVelocityThread.detach();
+}

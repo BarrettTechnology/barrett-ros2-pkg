@@ -24,6 +24,7 @@ add_service_files(
   JointTrajectoryMove.srv
   CartPositionMove.srv
   JointMove.srv
+  VelocityLimit.srv
 )
 
 generate_messages(

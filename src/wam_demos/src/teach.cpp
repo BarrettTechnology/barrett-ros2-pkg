@@ -4,104 +4,152 @@
 #include <iostream>
 #include <thread>
 #include <sys/stat.h>
+#include <math.h>
 #include "sensor_msgs/JointState.h"
 #include "std_msgs/Header.h"
 #include "wam_msgs/RTJointPositions.h"
 #include "wam_srvs/JointMove.h"
 #include "wam_srvs/Idle.h"
-
-const double rate_limits = 0.25;
-
-class Teach {
- private:
-  rosbag::Bag wam_bag;
-  wam_msgs::RTJointPositions wam_jp;
-  bool is_bag_open;
-  std::string bag_name;
-  bool teaching;
-  ros::ServiceClient move_to_jp_srv_client;
-  ros::ServiceClient idle_srv;
-  ros::Publisher rt_jp_pub;
- public:
-  void wam_joint_position_cb(const sensor_msgs::JointState::ConstPtr& msg);
-  void start_teaching();
-  void stop_teaching();
-  void play();
-  Teach(std::string bag_name_, ros::Publisher rt_jp_pub_,
-                 ros::ServiceClient move_to_jp_srv_client_,
-                 ros::ServiceClient idle_srv_) {
-    bag_name = bag_name_;
-    rt_jp_pub = rt_jp_pub_;
-    is_bag_open = false;
-    teaching = false;
-    idle_srv = idle_srv_;
-    move_to_jp_srv_client = move_to_jp_srv_client_;
+#include "geometry_msgs/PoseStamped.h"
+#include "geometry_msgs/Twist.h"
+#include "wam_msgs/RTLinearandAngularVelocity.h"
+#include "wam_msgs/RTCartPose.h"
+#include "wam_msgs/RTJointVelocities.h"
+#include "teach.h"
+/**Function to parse args 
+ * Possible args are:
+    * -n <bag_name>
+    * -t <record_type>
+        * "-t jp" -> record using joint positions
+        * "-t jv" -> record using joint velocities
+        * "-t tv" -> record using tool velocities
+        * "-t tp" -> record using tool positions
+  * Option defines what record mode to use. Possible values are:
+        * 0 -> record using joint positions
+        * 1 -> record using joint velocities
+        * 2 -> record using tool velocities
+        * 3 -> record using tool positions
+*/
+void parseArgs(int argc, char** argv, int& option, std::string& ros_bag_name) {
+  if (argc == 3) {  //either one of the args specified
+    char* flag(argv[1]);
+    if (strcmp(flag, "-n") == 0) { //argv[2] is name
+      ros_bag_name = argv[2];
+      ROS_INFO("Rosbag name: %s", ros_bag_name.c_str());
+    } else if (strcmp(flag, "-t") == 0) { //argv[2] is record_type
+      char* record_mode(argv[2]);
+      if (strcmp(record_mode, "jp") == 0) {
+        option = 0;
+        ROS_INFO("Recording using joint positions");
+      } else if (strcmp(record_mode, "tp") == 0) {
+        option = 1;
+        ROS_INFO("Recording using tool poses");
+      } else if (strcmp(record_mode, "tv") == 0) {
+        option = 2;
+        ROS_INFO("Recording using tool velocities");
+      } else if (strcmp(record_mode, "jv") == 0) {
+        option = 3;
+        ROS_INFO("Recording using joint velocities");
+      } else {
+        ROS_ERROR(
+            "Incorrect recording data type specified: must be jp, tp, tv or "
+            "jv.");
+        exit(0);
+      }
+    } else {
+      ROS_ERROR("Invalid flag. Usage: %s -n <bag-name> -t <record-type>",
+                argv[0]);
+      exit(0);
+    }
+  } else if (argc == 5) {  //both args specified
+    char* flag1(argv[1]); //first flag
+    if (strcmp(flag1, "-n") == 0) {
+      ros_bag_name = argv[2];
+      ROS_INFO("Rosbag name: %s", ros_bag_name.c_str());
+    } else if (strcmp(flag1, "-t") == 0) {
+      char* record_mode(argv[2]);
+      if (strcmp(record_mode, "jp") == 0) {
+        option = 0;
+        ROS_INFO("Recording using joint positions");
+      } else if (strcmp(record_mode, "tp") == 0) {
+        option = 1;
+        ROS_INFO("Recording using tool poses");
+      } else if (strcmp(record_mode, "tv") == 0) {
+        option = 2;
+        ROS_INFO("Recording using tool velocities");
+      } else if (strcmp(record_mode, "jv") == 0) {
+        option = 3;
+        ROS_INFO("Recording using joint velocities");
+      } else {
+        ROS_ERROR(
+            "Incorrect recording data type specified: must be jp, tp, tv or "
+            "jv.");
+        exit(0);
+      }
+    }
+    char* flag(argv[3]); //second flag
+    if (strcmp(flag, "-n") == 0) {
+      ros_bag_name = argv[4];
+      ROS_INFO("Rosbag name: %s", ros_bag_name.c_str());
+    } else if (strcmp(flag, "-t") == 0) {
+      char* record_mode(argv[4]);
+      if (strcmp(record_mode, "jp") == 0) {
+        option = 0;
+        ROS_INFO("Recording using joint positions");
+      } else if (strcmp(record_mode, "tp") == 0) {
+        option = 1;
+        ROS_INFO("Recording using tool poses");
+      } else if (strcmp(record_mode, "tv") == 0) {
+        option = 2;
+        ROS_INFO("Recording using tool velocities");
+      } else if (strcmp(record_mode, "jv") == 0) {
+        option = 3;
+        ROS_INFO("Recording using joint velocities");
+      } else {
+        ROS_ERROR(
+            "Incorrect recording data type specified: must be jp, tp, tv or "
+            "jv.");
+        exit(0);
+      }
+    }
+     else {
+      ROS_ERROR("Invalid flag. Usage: %s -n <bag-name> -t <record-type>",
+                argv[0]);
+      exit(0);
+    }
+  } else {
+    // no args specified
+    ROS_WARN("No args specified. Defaulting to record using joint positions");
   }
-};
-
-void Teach::wam_joint_position_cb(
-    const sensor_msgs::JointState::ConstPtr& msg) {
-  wam_jp.joint_states.resize(msg->position.size());
-  wam_jp.rate_limits.resize(msg->position.size());
-  for (int i = 0; i < msg->position.size(); i++) {
-    wam_jp.joint_states.at(i) = msg->position.at(i);
-    wam_jp.rate_limits.at(i) = rate_limits;
-  }
-  if (is_bag_open) {
-    wam_bag.write("/wam/RTJointPositionCMD", ros::Time::now(), wam_jp);
-  }
-}
-
-void Teach::start_teaching() {
-  is_bag_open = true;
-  wam_bag.open(bag_name, rosbag::bagmode::Write);
-  teaching = true;
-  wam_srvs::Idle idle_srv_call;
-  idle_srv_call.request.idle = true;
-  if (!idle_srv.call(idle_srv_call)) {
-    ROS_ERROR("Could not idle WAM");
-    exit(0);
-  } else if (!idle_srv_call.response.response) {
-    ROS_ERROR("Could not idle WAM");
-    exit(0);
-  }
-  ros::Rate loop_rate(250);
-  while (ros::ok() && teaching) {
-    ros::spinOnce();
-    loop_rate.sleep();
-  }
-}
-
-void Teach::stop_teaching() {
-  is_bag_open = false;
-  wam_bag.close();
-  teaching = false;
 }
 
 int main(int argc, char** argv) {
-  ros::init(argc, argv, "wam_Teach");
+  ros::init(argc, argv, "wam_teach");
   ros::NodeHandle n;
   ros::Rate loop_rate(250);
-  mkdir("wam_rosbags", S_IRWXU | S_IRWXG | S_IROTH | S_IXOTH);
-  std::string rosBagName = "wam.bag";
-  if (argc > 1) {
-    rosBagName = argv[1];
-  }
-  rosBagName = "wam_rosbags/" + rosBagName;
+  mkdir("wam_rosbags", S_IRWXU | S_IRWXG | S_IROTH | S_IXOTH); //make a "wam_rosbags" directory to store rosbags
+  std::string ros_bag_name = "wam.bag"; //default bag name
+  int option = 0;
+  parseArgs(argc, argv, option, ros_bag_name); 
+  ros_bag_name = "wam_rosbags/" + ros_bag_name;
   Teach teach(
-      rosBagName,
-      n.advertise<wam_msgs::RTJointPositions>("/wam/RTJointPositionCMD", 100),
-      n.serviceClient<wam_srvs::JointMove>("/wam/moveToJointPosition"),
-      n.serviceClient<wam_srvs::Idle>("/wam/idle"));
+      ros_bag_name,
+      n.serviceClient<wam_srvs::Idle>("/wam/idle"), option);
   ros::Subscriber wam_jp_sub =
-      n.subscribe("/joint_states", 100, &Teach::wam_joint_position_cb,
-                  &teach);
+      n.subscribe("/joint_states", 100, &Teach::wamJointPositionCb, &teach);
+  ros::Subscriber wam_jv_sub = n.subscribe(
+      "/wam/jointVelocity", 100, &Teach::wamJointVelocityCb, &teach);
+  ros::Subscriber wam_tp_sub =
+      n.subscribe("/wam/ToolPose", 100, &Teach::wamToolPoseCb, &teach);
+  ros::Subscriber wam_tv_sub = n.subscribe(
+      "/wam/toolVelocity", 100, &Teach::wamToolVelocityCb, &teach);
   std::string input;
   ROS_INFO("Press any key to start Teaching");
   getline(std::cin, input);
-  std::thread teachThread(&Teach::start_teaching, &teach);
-  teachThread.detach();
   ROS_INFO("Press any key to stop teaching");
+  ros::spinOnce();
+  std::thread teach_thread(&Teach::startTeaching, &teach);
+  teach_thread.detach();
   getline(std::cin, input);
-  teach.stop_teaching();
+  teach.stopTeaching();
 }

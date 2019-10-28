@@ -3,7 +3,12 @@ source /opt/ros/dashing/setup.bash
 cd wam_msgs
 colcon build
 source install/setup.bash
+
 cd ../wam_srvs
+colcon build
+source install/setup.bash
+
+cd ../bhand_srvs
 colcon build
 source install/setup.bash
 
@@ -12,3 +17,4 @@ colcon build
 
 cd ../wam_sim
 colcon build
+cd ..
