@@ -18,7 +18,7 @@ add_message_files(
   RTCartPose.msg
   RTLinearVelocity.msg
   RTAngularVelocity.msg
-  RTPoseVelocity.msg
+  RTLinearandAngularVelocity.msg
   RTJointVelocities.msg
 )
 generate_messages(
