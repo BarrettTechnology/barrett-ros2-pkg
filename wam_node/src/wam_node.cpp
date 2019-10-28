@@ -3,6 +3,7 @@
 #include "geometry_msgs/msg/point.hpp"
 #include "geometry_msgs/msg/quaternion.hpp"
 #include "geometry_msgs/msg/pose.hpp"
+#include "geometry_msgs/msg/twist.hpp"
 #include "rclcpp/rclcpp.hpp"
 #include "sensor_msgs/msg/joint_state.hpp"
 #include "trajectory_msgs/msg/joint_trajectory.hpp"
@@ -28,7 +29,7 @@
 #include "wam_msgs/msg/rt_cart_pose.hpp"
 #include "wam_msgs/msg/rt_angular_velocity.hpp"
 #include "wam_msgs/msg/rt_linear_velocity.hpp"
-#include "wam_msgs/msg/rt_pose_velocity.hpp"
+#include "wam_msgs/msg/rt_linearand_angular_velocity.hpp"
 
 #include <barrett/products/product_manager.h>
 #include <barrett/standard_main_function.h>
@@ -41,8 +42,8 @@
 #include "CustomSystems.h"
 using namespace std::chrono_literals;
 using namespace barrett;
-static const int PUBLISH_FREQ = 500;
-rclcpp::Time rt_msg_timeout(0,30000000);  //Timeout for RT messages: 0.3 seconds
+static const int PUBLISH_FREQ = 250;
+rclcpp::Time rt_msg_timeout(0,500000000);  //Timeout for RT messages: 0.3 seconds
 static const double SPEED = 0.03; // Default Cartesian Velocity
 //Simple Function for converting Quaternion to RPY
 math::Vector<3>::type toRPY(Eigen::Quaterniond inquat)
@@ -52,7 +53,6 @@ math::Vector<3>::type toRPY(Eigen::Quaterniond inquat)
   tf2::Matrix3x3(q).getRPY(newRPY[0], newRPY[1], newRPY[2]);
   return newRPY;
 }
-
 
 template <size_t DOF>
 class Wam_Services : public rclcpp::Node {
@@ -306,33 +306,47 @@ class Wam_Publishers : public rclcpp::Node {
 protected:
   rclcpp::Publisher<sensor_msgs::msg::JointState>::SharedPtr jp_pub;
   rclcpp::Publisher<geometry_msgs::msg::Pose>::SharedPtr pose_pub;
+  rclcpp::Publisher<geometry_msgs::msg::Twist>::SharedPtr toolVelocityPub;
   // Libbarrett
   systems::Wam<DOF> &wam;
   pose_type wam_tool_pose;
+  pose_type curToolPose, prevToolPose;
+  rclcpp::Time curVelPublishTime, prevVelPublishTime;
   Eigen::Quaterniond wam_tool_orientation;
   jp_type js;
   jv_type jv;
+  jt_type jt;
+  bool firstPublish;
+  geometry_msgs::msg::Twist calcToolVelocity(rclcpp::Time curVelPublishTime,
+                                        rclcpp::Time prevVelPublishTime,
+                                        pose_type curToolPose,
+                                        pose_type prevToolPose);
   // ROS2 messages
   geometry_msgs::msg::Pose pose;
   sensor_msgs::msg::JointState jp;
-  rclcpp::TimerBase::SharedPtr timer_jp, timer_pose;
+  geometry_msgs::msg::Twist wamToolVelocity;
+  rclcpp::TimerBase::SharedPtr timer_jp, timer_pose, toolVelocityTimer;
   void publish_jp();
   void publish_pose();
+  void publishToolVelocity();
 
 public:
   explicit Wam_Publishers(systems::Wam<DOF> &wam_)
       : Node("Wam_Publishers"), wam(wam_) {
+    firstPublish = true;
     jp_pub = this->create_publisher<sensor_msgs::msg::JointState>(
         "/joint_states", 100);
-   // pose_pub = this->create_publisher<geometry_msgs::msg::Pose>("/wam/ToolPose", 100);
+    pose_pub = this->create_publisher<geometry_msgs::msg::Pose>("/wam/ToolPose", 100);
+    toolVelocityPub = this->create_publisher<geometry_msgs::msg::Twist>("/wam/toolVelocity",100);
     jp.name.resize(DOF);
     for (int i = 0; i < (int)DOF; i++) {
       jp.name.at(i) = "q" + std::to_string(i+1);
     }
     timer_jp = this->create_wall_timer(
         2ms, std::bind(&Wam_Publishers::publish_jp, this));
-   // timer_pose = this->create_wall_timer(
-    //    2ms, std::bind(&Wam_Publishers::publish_pose, this));
+    timer_pose = this->create_wall_timer(
+        2ms, std::bind(&Wam_Publishers::publish_pose, this));
+    toolVelocityTimer = this->create_wall_timer(2ms, std::bind(&Wam_Publishers::publishToolVelocity, this));
   }
 };
 
@@ -341,10 +355,13 @@ void Wam_Publishers<DOF>::publish_jp() {
   js = wam.getJointPositions();
   jp.position.resize(DOF);
   jp.velocity.resize(DOF);
+  jp.effort.resize(DOF);
   jv = wam.getJointVelocities();
+  jt = wam.getJointTorques();
   for (int i = 0; i < (int)DOF; i++) {
     jp.position.at(i) = js(i);
     jp.velocity.at(i) = jv(i);
+    jp.effort.at(i) = jt(i);
   }
   jp_pub->publish(jp);
 }
@@ -363,14 +380,54 @@ void Wam_Publishers<DOF>::publish_pose() {
 }
 
 template <size_t DOF>
+geometry_msgs::msg::Twist Wam_Publishers<DOF>::calcToolVelocity(rclcpp::Time curVelPublishTime,
+                                           rclcpp::Time prevVelPublishTime,
+                                           pose_type curToolPose,
+                                           pose_type prevToolPose) {
+  geometry_msgs::msg::Twist toolVelocity;
+  toolVelocity.linear.x = (curToolPose.get<0>()(0) - prevToolPose.get<0>()(0)) / ((curVelPublishTime.nanoseconds() - prevVelPublishTime.nanoseconds()) * 1000000000);
+  toolVelocity.linear.y = (curToolPose.get<0>()(1) - prevToolPose.get<0>()(1)) / ((curVelPublishTime.nanoseconds() - prevVelPublishTime.nanoseconds()) * 1000000000);
+  toolVelocity.linear.z = (curToolPose.get<0>()(2) - prevToolPose.get<0>()(2)) / ((curVelPublishTime.nanoseconds() - prevVelPublishTime.nanoseconds()) * 1000000000);
+  
+  math::Vector<3>::type curWamRPY = toRPY(curToolPose.get<1>());
+  math::Vector<3>::type prevWamRPY = toRPY(prevToolPose.get<1>());
+  toolVelocity.angular.x = (curWamRPY(0) - prevWamRPY(0)) / ((curVelPublishTime.nanoseconds() - prevVelPublishTime.nanoseconds()) * 1000000000);
+  toolVelocity.angular.y = (curWamRPY(1) - prevWamRPY(1)) / ((curVelPublishTime.nanoseconds() - prevVelPublishTime.nanoseconds()) * 1000000000);
+  toolVelocity.angular.z = (curWamRPY(2) - prevWamRPY(2)) / ((curVelPublishTime.nanoseconds() - prevVelPublishTime.nanoseconds()) * 1000000000);
+  return toolVelocity;
+}
+
+template<size_t DOF>
+void Wam_Publishers<DOF>::publishToolVelocity() {
+  if (firstPublish) {
+    firstPublish = false;
+    prevToolPose = wam.getToolPose();
+    prevVelPublishTime = rclcpp::Node::now();
+    wamToolVelocity.linear.x = 0;
+    wamToolVelocity.linear.y = 0;
+    wamToolVelocity.linear.z = 0;
+    wamToolVelocity.angular.x = 0;
+    wamToolVelocity.angular.y = 0;
+    wamToolVelocity.angular.z = 0;
+    toolVelocityPub->publish(wamToolVelocity); 
+  } else {
+    curVelPublishTime = rclcpp::Node::now();
+    curToolPose = wam.getToolPose();
+    toolVelocityPub->publish(calcToolVelocity(curVelPublishTime, prevVelPublishTime, curToolPose, prevToolPose));
+    prevToolPose = curToolPose;
+    prevVelPublishTime = curVelPublishTime;
+  }
+}
+
+template <size_t DOF>
 class Wam_Subscribers : public rclcpp::Node {
   BARRETT_UNITS_TEMPLATE_TYPEDEFS(DOF);
  
  protected:
   rclcpp::Subscription<wam_msgs::msg::RTJointPositions>::SharedPtr
       rt_joint_positions_sub;
-  rclcpp::Subscription<wam_msgs::msg::RTPoseVelocity>::SharedPtr
-      rt_pose_velocity_sub;
+  rclcpp::Subscription<wam_msgs::msg::RTLinearandAngularVelocity>::SharedPtr
+      rt_linear_angular_velocity_sub;
   rclcpp::Subscription<wam_msgs::msg::RTAngularVelocity>::SharedPtr
       rt_angular_velocity_sub;
   rclcpp::Subscription<wam_msgs::msg::RTLinearVelocity>::SharedPtr
@@ -386,7 +443,7 @@ class Wam_Subscribers : public rclcpp::Node {
   ProductManager& pm;
   //RT Status indicators
   bool rt_joint_position_status; 
-  bool rt_pose_velocity_status; 
+  bool rt_linear_angular_velocity_status; 
   bool rt_linear_velocity_status;
   bool rt_angular_velocity_status;
   bool rt_pose_cmd_status; 
@@ -397,7 +454,7 @@ class Wam_Subscribers : public rclcpp::Node {
   double linear_velocity_mag, angular_velocity_mag;
   //Message Times
   rclcpp::Time rt_joint_position_msg_time; 
-  rclcpp::Time rt_pose_velocity_msg_time; 
+  rclcpp::Time rt_linear_angular_velocity_msg_time; 
   rclcpp::Time rt_linear_velocity_msg_time;
   rclcpp::Time rt_angular_velocity_msg_time;
   rclcpp::Time rt_pose_cmd_msg_time; 
@@ -431,7 +488,7 @@ class Wam_Subscribers : public rclcpp::Node {
   ToQuaternion to_quat;
   //subscription callbacks
   void rt_joint_position_cb(const wam_msgs::msg::RTJointPositions::SharedPtr msg);
-  void rt_pose_velocity_cb(const wam_msgs::msg::RTPoseVelocity::SharedPtr msg);
+  void rt_linear_angular_velocity_cb(const wam_msgs::msg::RTLinearandAngularVelocity::SharedPtr msg);
   void rt_angular_velocity_cb(const wam_msgs::msg::RTAngularVelocity::SharedPtr msg);
   void rt_linear_velocity_cb(const wam_msgs::msg::RTLinearVelocity::SharedPtr msg);
   void rt_cart_position_cb(const wam_msgs::msg::RTCartPosition::SharedPtr msg);
@@ -447,8 +504,8 @@ class Wam_Subscribers : public rclcpp::Node {
     angular_velocity_mag = SPEED;
     pm.getExecutionManager()->startManaging(ramp); //starting ramp manager
     pm.getExecutionManager()->startManaging(ramp1); //starting ramp manager
-    rt_joint_position_status = false;
-    rt_pose_velocity_status = false;
+  //  rt_joint_position_status = false;
+    rt_linear_angular_velocity_status = false;
     rt_linear_velocity_status = false;
     rt_angular_velocity_status = false;
     rt_pose_cmd_status = false;
@@ -459,9 +516,9 @@ class Wam_Subscribers : public rclcpp::Node {
     rt_joint_positions_sub = this->create_subscription<wam_msgs::msg::RTJointPositions>(
         "/wam/RTJointPositionCMD", 100,
         std::bind(&Wam_Subscribers::rt_joint_position_cb, this, std::placeholders::_1));
-    rt_pose_velocity_sub = this->create_subscription<wam_msgs::msg::RTPoseVelocity>(
-        "/wam/RTPoseVelocityCMD", 100,
-        std::bind(&Wam_Subscribers::rt_pose_velocity_cb, this, std::placeholders::_1));
+    rt_linear_angular_velocity_sub = this->create_subscription<wam_msgs::msg::RTLinearandAngularVelocity>(
+        "/wam/RTLinearandAngularVelocityCMD", 100,
+        std::bind(&Wam_Subscribers::rt_linear_angular_velocity_cb, this, std::placeholders::_1));
     rt_angular_velocity_sub = this->create_subscription<wam_msgs::msg::RTAngularVelocity>(
         "/wam/RTAngularVelocityCMD", 100,
         std::bind(&Wam_Subscribers::rt_angular_velocity_cb, this, std::placeholders::_1));
@@ -504,9 +561,9 @@ void Wam_Subscribers<DOF>::rt_joint_position_cb(
 }
 
 template <size_t DOF>
-void Wam_Subscribers<DOF>::rt_pose_velocity_cb(
-    const wam_msgs::msg::RTPoseVelocity::SharedPtr msg) {
-  if (rt_pose_velocity_status) {
+void Wam_Subscribers<DOF>::rt_linear_angular_velocity_cb(
+    const wam_msgs::msg::RTLinearandAngularVelocity::SharedPtr msg) {
+  if (rt_linear_angular_velocity_status) {
     for (int i = 0; i < 3; i++) {
       rt_linear_velocity_cmd[i] = msg->linear_velocity_direction[i];
       rt_angular_velocity_cmd[i] = msg->angular_velocity_direction[i];
@@ -519,7 +576,7 @@ void Wam_Subscribers<DOF>::rt_pose_velocity_cb(
       angular_velocity_mag = msg->angular_velocity_magnitude;
     }
   }
-  rt_pose_velocity_msg_time =  rclcpp::Clock().now();
+  rt_linear_angular_velocity_msg_time =  rclcpp::Clock().now();
 }
 
 template <size_t DOF>
@@ -636,8 +693,8 @@ void Wam_Subscribers<DOF>::UpdateRT() {
     }
     rt_joint_position_status = true;
     new_rt_cmd = false;
-  } else if (rclcpp::Time(rt_pose_velocity_msg_time.nanoseconds() + rt_msg_timeout.nanoseconds())  > rclcpp::Clock().now()) {
-    if (!rt_pose_velocity_status) {
+  } else if (rclcpp::Time(rt_linear_angular_velocity_msg_time.nanoseconds() + rt_msg_timeout.nanoseconds())  > rclcpp::Clock().now()) {
+    if (!rt_linear_angular_velocity_status) {
       cp_track.setValue(cp_type(0, 0, 0));
       co_track.setValue(math::Vector<3>::type(0, 0, 0));
       curr_cp.setValue(wam.getToolPosition());
@@ -672,7 +729,7 @@ void Wam_Subscribers<DOF>::UpdateRT() {
       curr_cp.setValue(wam.tpoTpController.referenceInput.getValue());
       curr_co.setValue(toRPY(wam.tpoToController.referenceInput.getValue()));
     }
-    rt_pose_velocity_status = true;
+    rt_linear_angular_velocity_status = true;
     new_rt_cmd = false;
   } else if (rclcpp::Time(rt_angular_velocity_msg_time.nanoseconds() + rt_msg_timeout.nanoseconds())  > rclcpp::Clock().now()) {
     if (rt_angular_velocity_status) {
@@ -772,21 +829,25 @@ void Wam_Subscribers<DOF>::UpdateRT() {
     }
     rt_joint_velocity_status = true;
     new_rt_cmd = false;
-  } else if (rt_joint_position_status | rt_pose_velocity_status |
+  } else if (rt_joint_position_status | rt_linear_angular_velocity_status |
              rt_linear_velocity_status | rt_angular_velocity_status |
              rt_pose_cmd_status | rt_cart_position_cmd_status |
              rt_cart_orientation_cmd_status | rt_joint_velocity_status) {
-    rt_joint_position_status = rt_pose_velocity_status = rt_linear_velocity_status = 
+    rt_joint_position_status = rt_linear_angular_velocity_status = rt_linear_velocity_status = 
     rt_angular_velocity_status = rt_pose_cmd_status = rt_cart_position_cmd_status = 
     rt_cart_orientation_cmd_status = rt_joint_velocity_status = false;
     wam.moveTo(wam.getJointPositions()); //holds if out of timeout
+    RCLCPP_ERROR(this->get_logger(),"RT Control timed-out");
   }
 }
 template <size_t DOF>
 int wam_main(int argc, char **argv, ProductManager &pm,
              systems::Wam<DOF> &wam) {
   BARRETT_UNITS_TEMPLATE_TYPEDEFS(DOF);
+  wam.gravityCompensate(true);
   rclcpp::init(argc, argv);
+  pm.getSafetyModule()->setVelocityLimit(1.5);
+	pm.getSafetyModule()->setTorqueLimit(3.0);
   auto node_pub = std::make_shared<Wam_Publishers<DOF>>(wam);
   auto node_srv = std::make_shared<Wam_Services<DOF>>(
       wam, "/wam/moveHome", "/wam/gravityCompensate", "/wam/idle");

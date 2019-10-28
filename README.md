@@ -55,7 +55,8 @@ git clone https://git.barrett.com/software/barrett-ros2-pkg.git
 Build the `barrett-ros2-pkg` and the `ros1_bridge ` packages:
 ```sh
 cd ~/barrett-ros2-pkg/
-source ~/barrett-ros2-pkg/source_ros1.sh
+./buildROS1.sh
+source ~/barrett-ros2-pkg/sourceROS1.sh
 ./build.sh
 source ~/barrett-ros2-pkg/source.sh
 cd ~/ros1-bridge-ws
@@ -72,16 +73,15 @@ Source ROS2 and all the packages by running the source script:
 ```sh
 source ~/barrett-ros2-pkg/source.sh
 ```
-Source ROS1 and build all the packages by sourcing the `source_ros1.sh`:
+Source ROS1 and build all the packages by sourcing the `sourceROS1.sh`:
 ```sh
-source ~/barrett-ros2-pkg/source_ros1.sh
+source ~/barrett-ros2-pkg/sourceROS1.sh
 ```
 ##### WAM Simulation with 4DOF link: 
 Launch the simulation: `ros2 launch wam_sim wam_4DOF_sim.launch.py`
 
 **Note: The simulation will not work with the WAM Arm attached. If you wish to run the simulation in conjunction with `wam_node`, run the empty simulation:**
 ```sh
-source ~/barrett-ros2-pkg/source_ros1.sh
 source ~/barrett-ros2-pkg/source.sh
 ros2 launch wam_sim wam_empty_4DOF_sim.launch.py
 ```
@@ -98,10 +98,25 @@ ros2 launch wam_sim wam_empty_7DOF_sim.launch.py
 Source ROS1 and ROS2 in a new terminal and launch ```wam_node``` **with the WAM Arm connected**:
 ```sh
 source ~/barrett-ros2-pkg/source.sh
-source ~/barrett-ros2-pkg/source_ros1.sh
+source ~/barrett-ros2-pkg/sourceROS1.sh
 ros2 launch wam_node wam_node.launch.py
 ```
+### Running WAM Demos
+##### Teach and Play
+Run either ```wam_node``` or ```wam_sim``` as described above.
 
+**To teach**, in a new terminal, source ROS1 and the ```wam_demos``` package, and run the ```teach``` executable:
+```sh
+source ~/barrett-ros2-pkg/sourceROS1.sh
+rosrun wam_demos teach <bag-name>
+```
+The ```<bag-name>``` field is optional and can be used to specify a name for the saved rosbag. The rosbags are saved in the ```wam_rosbags``` folder.
+
+**To play**, source ROS1 and the ```wam_demos``` package, and run the ```play``` executable:
+```sh
+source ~/barrett-ros2-pkg/sourceROS1.sh
+rosrun wam_demos play <bag-name>
+```
 ### Subscribed Topics:
 To check all the available Topics, run either ```wam_node``` or ```wam_sim``` as described above, and run ```ros2 topic list```
 

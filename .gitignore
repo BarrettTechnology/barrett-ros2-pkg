@@ -4,4 +4,5 @@ build/
 devel/
 install/
 log/
+wam_rosbags/
 .catkin_workspace
