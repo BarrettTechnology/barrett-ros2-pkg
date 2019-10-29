@@ -11,14 +11,6 @@ controller_list:
     - q5
     - q6
     - q7
-    - bhand_j11_joint
-    - bhand_j12_joint
-    - bhand_j13_joint
-    - bhand_j21_joint
-    - bhand_j22_joint
-    - bhand_j23_joint
-    - bhand_j32_joint
-    - bhand_j33_joint
     
  - name:  bhand_joint_trajectory_controller 
    action_ns: follow_joint_trajectory

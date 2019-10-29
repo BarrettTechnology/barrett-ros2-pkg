@@ -7,6 +7,7 @@
   <arg name="db_path" default="$(find wam_moveit_7w)/default_warehouse_mongo_db" />
   <arg name="config" default="$(find wam_moveit_7w)/config/wam_config.rviz" />
   <arg name="load_robot_description" default="true" />
+   <arg name="urdf_path" default="$(find wam7dof)/urdf/wam7dof.urdf"/>
   <!--
   By default, hide joint_state_publisher's GUI
 
@@ -24,7 +25,6 @@
 
   <!-- If needed, broadcast static tf for robot root -->
   
-<arg name="urdf_path" default="$(find wam7dof)/urdf/wam7dof.urdf"/>
   <!-- We do not have a robot connected, so publish fake joint states -->
   <node name="joint_state_publisher" pkg="joint_state_publisher" type="joint_state_publisher">
     <param name="use_gui" value="false"/>

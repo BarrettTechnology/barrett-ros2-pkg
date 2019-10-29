@@ -51,7 +51,7 @@
         xyz="2.53990162847128E-08 0.104881717494166 3.04922796016718E-09"
         rpy="0 0 0" />
       <mass
-        value="17.3731551398704" />
+        value="0.03731551398704" />
       <inertia
         ixx="0.276162321852689"
         ixy="5.20061008372045E-08"
@@ -99,8 +99,8 @@
     <limit
       lower="-2.6"
       upper="2.6"
-      effort="0"
-      velocity="0" />
+      effort="40"
+      velocity="10" />
   </joint>
   <link
     name="SecondLink">
@@ -109,7 +109,7 @@
         xyz="-3.3073356588952E-06 0.0504592578779876 -1.9386722993241E-05"
         rpy="0 0 0" />
       <mass
-        value="0.617554855470771" />
+        value="0.0617554855470771" />
       <inertia
         ixx="0.00258552588913393"
         ixy="-1.52178232455456E-08"
@@ -157,8 +157,8 @@
     <limit
       lower="-2"
       upper="2"
-      effort="0"
-      velocity="0" />
+      effort="40"
+      velocity="10" />
   </joint>
   <link
     name="ThirdLink">
@@ -167,7 +167,7 @@
         xyz="9.06095709371319E-06 0.79471468339664 -0.0130869016439969"
         rpy="0 0 0" />
       <mass
-        value="1.38872635233445" />
+        value="0.038872635233445" />
       <inertia
         ixx="0.0300789785129619"
         ixy="-1.13635275781099E-06"
@@ -215,8 +215,8 @@
     <limit
       lower="-2.8"
       upper="2.8"
-      effort="0"
-      velocity="0" />
+      effort="40"
+      velocity="10" />
   </joint>
   <link
     name="FourthLink">
@@ -225,7 +225,7 @@
         xyz="4.97245046301318E-07 0.0449944772820914 0.235880484538515"
         rpy="0 0 0" />
       <mass
-        value="176061.840482555" />
+        value="0.0840482555" />
       <inertia
         ixx="702.26848763124"
         ixy="-0.0381965038623444"
@@ -273,13 +273,13 @@
     <limit
       lower="-0.9"
       upper="3.1"  
-      effort="0"
-      velocity="0" />
+      effort="40"
+      velocity="10" />
   </joint>
 #LINK BHAND BASE
   <link name="bhand_base">
     <inertial>
-  	  <mass value="0.8"/>
+  	  <mass value="0.08"/>
 	  <origin xyz="0 0 0" />  
 	  <inertia ixx="1.0" ixy="0.0" ixz="0.0" iyy="1.0" iyz="0.0" izz="1.0"/>
 	</inertial>
@@ -308,7 +308,7 @@
   #LINK BHAND LINK F11
   <link name="bhand_link11">
     <inertial>
-  	  <mass value="0.1"/>
+  	  <mass value="0.01"/>
 	  <origin xyz="0 0 0" />  
 	  <inertia ixx="1.0" ixy="0.0" ixz="0.0" iyy="1.0" iyz="0.0" izz="1.0"/>
 	</inertial>
@@ -335,7 +335,7 @@
   #LINK BHAND LINK F21
   <link name="bhand_link21">
     <inertial>
-  	  <mass value="0.1"/>
+  	  <mass value="0.01"/>
 	  <origin xyz="0 0 0" />  
 	  <inertia ixx="1.0" ixy="0.0" ixz="0.0" iyy="1.0" iyz="0.0" izz="1.0"/>
 	</inertial>
@@ -362,7 +362,7 @@
   #LINK BHAND LINK F12
   <link name="bhand_link12">
     <inertial>
-  	  <mass value="0.1"/>
+  	  <mass value="0.01"/>
 	  <origin xyz="0 0 0" />  
 	  <inertia ixx="1.0" ixy="0.0" ixz="0.0" iyy="1.0" iyz="0.0" izz="1.0"/>
 	</inertial>
@@ -389,7 +389,7 @@
   #LINK BHAND LINK F22
   <link name="bhand_link22">
     <inertial>
-  	  <mass value="0.1"/>
+  	  <mass value="0.01"/>
 	  <origin xyz="0 0 0" />  
 	  <inertia ixx="1.0" ixy="0.0" ixz="0.0" iyy="1.0" iyz="0.0" izz="1.0"/>
 	</inertial>
@@ -416,7 +416,7 @@
   #LINK BHAND LINK F32
   <link name="bhand_link32">
     <inertial>
-  	  <mass value="0.1"/>
+  	  <mass value="0.01"/>
 	  <origin xyz="0 0 0" />  
 	  <inertia ixx="1.0" ixy="0.0" ixz="0.0" iyy="1.0" iyz="0.0" izz="1.0"/>
 	</inertial>
@@ -443,7 +443,7 @@
   #LINK BHAND LINK F13
   <link name="bhand_link13">
     <inertial>
-  	  <mass value="0.1"/>
+  	  <mass value="0.01"/>
 	  <origin xyz="0 0 0" />  
 	  <inertia ixx="1.0" ixy="0.0" ixz="0.0" iyy="1.0" iyz="0.0" izz="1.0"/>
 	</inertial>
@@ -470,7 +470,7 @@
   #LINK BHAND LINK F23
   <link name="bhand_link23">
     <inertial>
-  	  <mass value="0.1"/>
+  	  <mass value="0.01"/>
 	  <origin xyz="0 0 0" />  
 	  <inertia ixx="1.0" ixy="0.0" ixz="0.0" iyy="1.0" iyz="0.0" izz="1.0"/>
 	</inertial>
@@ -497,7 +497,7 @@
   #LINK BHAND LINK F33
   <link name="bhand_link33">
     <inertial>
-  	  <mass value="0.1"/>
+  	  <mass value="0.01"/>
 	  <origin xyz="0 0 0" />  
 	  <inertia ixx="1.0" ixy="0.0" ixz="0.0" iyy="1.0" iyz="0.0" izz="1.0"/>
 	</inertial>
@@ -606,4 +606,169 @@
      <joint_properties damping="100.0" friction="1000.0" />
      <dynamics damping="1000"/>
   </joint >
+
+  <gazebo reference="FirstLink">
+    <turnGravityOff>true</turnGravityOff>
+ </gazebo>
+   <gazebo reference="SecondLink">
+    <turnGravityOff>true</turnGravityOff>
+ </gazebo>
+   <gazebo reference="ThirdLink">
+    <turnGravityOff>true</turnGravityOff>
+ </gazebo>
+   <gazebo reference="FourthLink">
+    <turnGravityOff>true</turnGravityOff>
+ </gazebo>
+    <gazebo reference="bhand_base">
+    <turnGravityOff>true</turnGravityOff>
+ </gazebo>
+   <gazebo reference="bhand_link11">
+    <turnGravityOff>true</turnGravityOff>
+ </gazebo>
+   <gazebo reference="bhand_link21">
+    <turnGravityOff>true</turnGravityOff>
+ </gazebo>
+   <gazebo reference="bhand_link12">
+    <turnGravityOff>true</turnGravityOff>
+ </gazebo>
+    <gazebo reference="bhand_link22">
+    <turnGravityOff>true</turnGravityOff>
+ </gazebo>
+    <gazebo reference="bhand_link32">
+    <turnGravityOff>true</turnGravityOff>
+ </gazebo>
+    <gazebo reference="bhand_link13">
+    <turnGravityOff>true</turnGravityOff>
+ </gazebo>
+     <gazebo reference="bhand_link23">
+    <turnGravityOff>true</turnGravityOff>
+ </gazebo>
+     <gazebo reference="bhand_link33">
+    <turnGravityOff>true</turnGravityOff>
+ </gazebo>
+ <transmission name="trans_q1">
+        <type>transmission_interface/SimpleTransmission</type>
+        <joint name="q1">
+            <hardwareInterface>hardware_interface/PositionJointInterface</hardwareInterface>
+        </joint>
+        <actuator name="q1_motor">
+            <hardwareInterface>hardware_interface/PositionJointInterface</hardwareInterface>
+            <mechanicalReduction>1</mechanicalReduction>
+        </actuator>
+    </transmission>
+    <transmission name="trans_q2">
+        <type>transmission_interface/SimpleTransmission</type>
+        <joint name="q2">
+            <hardwareInterface>hardware_interface/PositionJointInterface</hardwareInterface>
+        </joint>
+        <actuator name="q2_motor">
+            <hardwareInterface>hardware_interface/PositionJointInterface</hardwareInterface>
+            <mechanicalReduction>1</mechanicalReduction>
+        </actuator>
+    </transmission>
+    <transmission name="trans_q3">
+        <type>transmission_interface/SimpleTransmission</type>
+        <joint name="q3">
+            <hardwareInterface>hardware_interface/PositionJointInterface</hardwareInterface>
+        </joint>
+        <actuator name="q3_motor">
+            <hardwareInterface>hardware_interface/PositionJointInterface</hardwareInterface>
+            <mechanicalReduction>1</mechanicalReduction>
+        </actuator>
+    </transmission>
+    <transmission name="trans_q4">
+        <type>transmission_interface/SimpleTransmission</type>
+        <joint name="q4">
+            <hardwareInterface>hardware_interface/PositionJointInterface</hardwareInterface>
+        </joint>
+        <actuator name="q4_motor">
+            <hardwareInterface>hardware_interface/PositionJointInterface</hardwareInterface>
+            <mechanicalReduction>1</mechanicalReduction>
+        </actuator>
+    </transmission>
+<transmission name="trans_bhand_j11_joint">
+        <type>transmission_interface/SimpleTransmission</type>
+        <joint name="bhand_j11_joint">
+            <hardwareInterface>hardware_interface/PositionJointInterface</hardwareInterface>
+        </joint>
+        <actuator name="bhand_j11_joint_motor">
+            <hardwareInterface>hardware_interface/PositionJointInterface</hardwareInterface>
+            <mechanicalReduction>1</mechanicalReduction>
+        </actuator>
+    </transmission>
+    <transmission name="trans_bhand_j21_joint">
+        <type>transmission_interface/SimpleTransmission</type>
+        <joint name="bhand_j21_joint">
+            <hardwareInterface>hardware_interface/PositionJointInterface</hardwareInterface>
+        </joint>
+        <actuator name="bhand_j21_joint_motor">
+            <hardwareInterface>hardware_interface/PositionJointInterface</hardwareInterface>
+            <mechanicalReduction>1</mechanicalReduction>
+        </actuator>
+    </transmission>
+    <transmission name="trans_bhand_j12_joint">
+        <type>transmission_interface/SimpleTransmission</type>
+        <joint name="bhand_j12_joint">
+            <hardwareInterface>hardware_interface/PositionJointInterface</hardwareInterface>
+        </joint>
+        <actuator name="bhand_j12_joint_motor">
+            <hardwareInterface>hardware_interface/PositionJointInterface</hardwareInterface>
+            <mechanicalReduction>1</mechanicalReduction>
+        </actuator>
+    </transmission>
+    <transmission name="trans_bhand_j22_joint">
+        <type>transmission_interface/SimpleTransmission</type>
+        <joint name="bhand_j22_joint">
+            <hardwareInterface>hardware_interface/PositionJointInterface</hardwareInterface>
+        </joint>
+        <actuator name="bhand_j22_joint_motor">
+            <hardwareInterface>hardware_interface/PositionJointInterface</hardwareInterface>
+            <mechanicalReduction>1</mechanicalReduction>
+        </actuator>
+    </transmission>
+    <transmission name="trans_bhand_j32_joint">
+        <type>transmission_interface/SimpleTransmission</type>
+        <joint name="bhand_j32_joint">
+            <hardwareInterface>hardware_interface/PositionJointInterface</hardwareInterface>
+        </joint>
+        <actuator name="bhand_j32_joint_motor">
+            <hardwareInterface>hardware_interface/PositionJointInterface</hardwareInterface>
+            <mechanicalReduction>1</mechanicalReduction>
+        </actuator>
+    </transmission>
+    <transmission name="trans_bhand_j13_joint">
+        <type>transmission_interface/SimpleTransmission</type>
+        <joint name="bhand_j13_joint">
+            <hardwareInterface>hardware_interface/PositionJointInterface</hardwareInterface>
+        </joint>
+        <actuator name="bhand_j13_joint_motor">
+            <hardwareInterface>hardware_interface/PositionJointInterface</hardwareInterface>
+            <mechanicalReduction>1</mechanicalReduction>
+        </actuator>
+    </transmission>
+    <transmission name="trans_bhand_j23_joint">
+        <type>transmission_interface/SimpleTransmission</type>
+        <joint name="bhand_j23_joint">
+            <hardwareInterface>hardware_interface/PositionJointInterface</hardwareInterface>
+        </joint>
+        <actuator name="bhand_j23_joint_motor">
+            <hardwareInterface>hardware_interface/PositionJointInterface</hardwareInterface>
+            <mechanicalReduction>1</mechanicalReduction>
+        </actuator>
+    </transmission>
+    <transmission name="trans_bhand_j33_joint">
+        <type>transmission_interface/SimpleTransmission</type>
+        <joint name="bhand_j33_joint">
+            <hardwareInterface>hardware_interface/PositionJointInterface</hardwareInterface>
+        </joint>
+        <actuator name="bhand_j33_joint_motor">
+            <hardwareInterface>hardware_interface/PositionJointInterface</hardwareInterface>
+            <mechanicalReduction>1</mechanicalReduction>
+        </actuator>
+    </transmission>
+    <gazebo>
+        <plugin name="gazebo_ros_control" filename="libgazebo_ros_control.so">
+            <robotNamespace>/</robotNamespace>
+        </plugin>
+    </gazebo>
 </robot>

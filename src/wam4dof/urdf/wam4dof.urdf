@@ -155,7 +155,7 @@
         <dynamics damping="50.0" friction="10"/>
         <limit lower="-0.9" upper="3.1" effort="40" velocity="10" />
     </joint>
-             <link name="world"/>
+    <link name="world"/>
 
   <joint name="fixed" type="fixed">
     <parent link="world"/>
