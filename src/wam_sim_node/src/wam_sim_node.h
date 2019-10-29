@@ -37,7 +37,7 @@
 #include "wam_msgs/RTLinearandAngularVelocity.h"
 #include "std_srvs/Empty.h" //for Random Pose Move service
 
-const double kGoalTolerance = 0.01; //defines goal tolerance for moveit control
+const double kGoalTolerance = 0.1; //defines goal tolerance for moveit control
 double kMaxVelocityScalingFactor = 0.1;  //Set a scaling factor for optionally reducing the maximum joint velocity in moveit
 //Paths for Zero Calibration Configuration files
 const char kZeroCalConfigPath4[] = "/etc/barrett/calibration_data/wam4/zerocal.conf";

@@ -18,7 +18,6 @@
         <joint name="q5" />
         <joint name="q6" />
         <joint name="q7" />
-        <joint name="bhand_ftsensor_joint" />
     </group>
     <!--END EFFECTOR: Purpose: Represent information about an end effector.-->
     <end_effector name="end_effector" parent_link="bhand_ftsensor" group="wam" />

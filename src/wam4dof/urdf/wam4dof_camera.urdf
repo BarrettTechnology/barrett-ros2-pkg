@@ -185,7 +185,7 @@
     <child link="bhand_ftsensor" />
     <origin xyz="0 0.045 0.355" rpy="1.5706 0 0" />
   </joint>
-             <link name="world"/>
+ <link name="world"/>
 
   <joint name="fixed" type="fixed">
     <parent link="world"/>
