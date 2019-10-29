@@ -10,7 +10,7 @@
   <arg name="info" default="$(arg debug)" />
   <arg unless="$(arg info)" name="command_args" value="" />
   <arg     if="$(arg info)" name="command_args" value="--debug" />
-
+<arg name="urdf_path" default="$(find wam4dof)/urdf/wam4dof.urdf"/>
   <!-- move_group settings -->
   <arg name="pipeline" default="ompl" />
   <arg name="allow_trajectory_execution" default="true"/>
@@ -38,11 +38,10 @@
   -->
 
   <arg name="load_robot_description" default="true" />
-  <arg name="load_robot_description_camera" default="false" />
   <!-- load URDF, SRDF and joint_limits configuration -->
   <include file="$(find wam_moveit)/launch/planning_context.launch">
       <arg name="load_robot_description" value="$(arg load_robot_description)"/>
-      <arg name="load_robot_description_camera" value="$(arg load_robot_description_camera)"/>
+      <arg name="urdf_path" value="$(arg urdf_path)"/>
   </include>
 
   <!-- Planning Functionality -->

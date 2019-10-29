@@ -6,5 +6,5 @@
   <param name="moveit_controller_manager" value="$(arg moveit_controller_manager)"/>
 
   <!-- loads ros_controllers to the param server -->
-  <rosparam file="$(find wam_moveit_7w)/config/ros_controllers.yaml"/>
+  <rosparam file="$(find wam_moveit_7w_fts)/config/controllers.yaml"/>
 </launch>

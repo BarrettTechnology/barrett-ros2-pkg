@@ -275,7 +275,10 @@
         <child link="bhand_ftsensor" />
         <origin xyz="0.0 0.0115 0.0" rpy="0 0 0" />
     </joint>
-      <link name="world"/>
+
+<!-- The Link and joint to fix gazebo model to the world-->  
+
+  <link name="world"/>
 
   <joint name="fixed" type="fixed">
     <parent link="world"/>
@@ -302,6 +305,7 @@
     <gazebo reference="SeventhLink">
     <turnGravityOff>true</turnGravityOff>
  </gazebo>
+ 
 <!-- The ft_sensor joint -->  
 <gazebo reference="fixed">
     <provideFeedback>true</provideFeedback>

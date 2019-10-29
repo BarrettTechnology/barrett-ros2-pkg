@@ -5,7 +5,7 @@
   <arg unless="$(arg debug)" name="launch_prefix" value="" />
   <arg     if="$(arg debug)" name="launch_prefix"
 	   value="gdb -x $(find wam_moveit_7w)/launch/gdb_settings.gdb --ex run --args" />
-
+<arg name="urdf_path" default="$(find wam7dof)/urdf/wam7dof.urdf"/>
   <!-- Verbose Mode Option -->
   <arg name="info" default="$(arg debug)" />
   <arg unless="$(arg info)" name="command_args" value="" />
@@ -41,6 +41,7 @@
   <!-- load URDF, SRDF and joint_limits configuration -->
   <include file="$(find wam_moveit_7w)/launch/planning_context.launch">
     <arg name="load_robot_description" value="$(arg load_robot_description)" />
+    <arg name="urdf_path" value="$(arg urdf_path)"/>
   </include>
 
   <!-- Planning Functionality -->

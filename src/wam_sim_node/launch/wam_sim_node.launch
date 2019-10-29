@@ -9,6 +9,7 @@
   <arg name="4dofhandfts"/>
   <arg name="hand"/>
   <arg name="camera" default="0" />
+  <arg name="camera7" default="0" />
   <group if="$(arg 4dof)">
     <node pkg="wam_sim_node" type="wam_sim_node" name="wam_sim_node" args="1" output="screen"/>
     <include file="$(find wam_moveit)/launch/wam_moveit.launch"/>
@@ -52,9 +53,14 @@
   <group if="$(arg camera)">
     <node pkg="wam_sim_node" type="wam_sim_node" name="wam_sim_node" args="1" output="screen"/>
     <include file="$(find wam_moveit)/launch/wam_moveit.launch">
-    	<arg name="urdf_path" value="$(find wam4dof)/urdf/wam4dof_camera.urdf" />
-      <arg name="load_robot_description" value="false" />
-      <arg name="load_robot_description_camera" value="true" />
+      <arg name="urdf_path" value="$(find wam4dof)/urdf/wam4dof_camera.urdf" />
+      <arg name="config" value="$(find wam_moveit)/config/wam_camera_config.rviz" />
+    </include>
+  </group>
+  <group if="$(arg camera7)">
+    <node pkg="wam_sim_node" type="wam_sim_node" name="wam_sim_node" args="5" output="screen"/>
+    <include file="$(find wam_moveit_7w)/launch/wam_moveit.launch">
+      <arg name="urdf_path" value="$(find wam7dof)/urdf/wam7dof_camera.urdf" />
       <arg name="config" value="$(find wam_moveit)/config/wam_camera_config.rviz" />
     </include>
   </group>

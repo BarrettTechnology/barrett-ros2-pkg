@@ -775,11 +775,12 @@ void Wam_Node<DOF>::publishWAM() {
 
 template <size_t DOF>
 void Wam_Node<DOF>::currentJointPositionCb(const sensor_msgs::JointState::ConstPtr& msg) {
-    //only BarrettHand being controlled
-    if (msg->name[0].compare("bhand_j11_joint") == 0) {
-      current_joint_position_ = previous_joint_position_;
-    } else { //WAM and BarrettHand controlled
-      current_joint_position_ = *msg;
+    int index = 0;
+    while (msg->name[index].compare("q1") != 0) { //Remove barrettHand mesages
+      index = index + 1;
+    }
+    for (int i = index; i < (int)DOF; i++) {
+      current_joint_position_.position[i-index] = msg->position[index];
     }
 }
 
