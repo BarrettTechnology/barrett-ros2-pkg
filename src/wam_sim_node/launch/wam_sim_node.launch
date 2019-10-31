@@ -10,6 +10,8 @@
   <arg name="hand"/>
   <arg name="camera" default="0" />
   <arg name="camera7" default="0" />
+  <arg name="stereocamera" default="0" />
+  <arg name="stereocamera7" default="0" />
   <group if="$(arg 4dof)">
     <node pkg="wam_sim_node" type="wam_sim_node" name="wam_sim_node" args="1" output="screen"/>
     <include file="$(find wam_moveit)/launch/wam_moveit.launch"/>
@@ -62,6 +64,20 @@
     <include file="$(find wam_moveit_7w)/launch/wam_moveit.launch">
       <arg name="urdf_path" value="$(find wam7dof)/urdf/wam7dof_camera.urdf" />
       <arg name="config" value="$(find wam_moveit)/config/wam_camera_config.rviz" />
+    </include>
+  </group>
+  <group if="$(arg stereocamera)">
+    <node pkg="wam_sim_node" type="wam_sim_node" name="wam_sim_node" args="1" output="screen"/>
+    <include file="$(find wam_moveit)/launch/wam_moveit.launch">
+      <arg name="urdf_path" value="$(find wam4dof)/urdf/wam4dof_stereo_camera.urdf" />
+      <arg name="config" value="$(find wam_moveit)/config/wam_stereo_camera_config.rviz" />
+    </include>
+  </group>
+  <group if="$(arg stereocamera7)">
+    <node pkg="wam_sim_node" type="wam_sim_node" name="wam_sim_node" args="5" output="screen"/>
+    <include file="$(find wam_moveit_7w)/launch/wam_moveit.launch">
+      <arg name="urdf_path" value="$(find wam7dof)/urdf/wam7dof_stereo_camera.urdf" />
+      <arg name="config" value="$(find wam_moveit)/config/wam_stereo_camera_config.rviz" />
     </include>
   </group>
 </launch>

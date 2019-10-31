@@ -248,7 +248,7 @@
           rgba="0.666666666666667 0.63921568627451 0.556862745098039 1" />
       </material>
     </visual>
-    <collision>
+    <collision name="FourthLink_collision">
       <origin
         xyz="0 0 0"
         rpy="0 0 0" />
@@ -294,7 +294,7 @@
           rgba="0.792156862745098 0.819607843137255 0.933333333333333 1" />
       </material>
     </visual>
-    <collision>
+    <collision name="bhand_base_collision">
       <origin rpy="0 0 0" xyz="0 0 0"/>
       <geometry name="link_bhand_base_collision">
         <mesh filename="package://wam7dof/meshes/bhand_base.mesh" />
@@ -606,6 +606,28 @@
      <joint_properties damping="100.0" friction="1000.0" />
      <dynamics damping="1000"/>
   </joint >
+#Fix the WAM to the world 
+
+  <link name="world"/>
+
+  <joint name="fixed" type="fixed">
+    <parent link="world"/>
+    <child link="base_link"/>
+  </joint>
+#Bhand Palm Tactile Sensor
+<gazebo reference="FourthLink">
+  <sensor name="gripper_contact_sensor" type="contact">
+    <always_on>true</always_on>
+    <update_rate>30.0</update_rate>
+    <contact>
+      <collision>FourthLink_collision_collision</collision>
+    </contact>
+    <plugin name="gripper_bumper" filename="libgazebo_ros_bumper.so">
+      <bumperTopicName>gripper_contact_sensor_state</bumperTopicName>
+      <frameName>gripper</frameName>
+    </plugin>
+  </sensor>
+</gazebo>
 
   <gazebo reference="FirstLink">
     <turnGravityOff>true</turnGravityOff>
