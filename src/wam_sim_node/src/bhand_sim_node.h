@@ -108,7 +108,6 @@ class Bhand_Node {
   /**moveit planning interface for barrett hand*/
   moveit::planning_interface::MoveGroupInterface& bhand_interface_;
   ros::Publisher bhand_joint_position_publisher_;
-#endif  // SRC_WAM_MOVEIT_NODE_SRC_BHAND_SIM_NODE_H_
 };
 
 template <size_t DOF>
@@ -505,3 +504,5 @@ bool Bhand_Node<DOF>::spreadVelocityCb(
                                   goal_velocity);
   jointVelocityThread.detach();
 }
+
+#endif //SRC_WAM_MOVEIT_NODE_SRC_BHAND_SIM_NODE_H_

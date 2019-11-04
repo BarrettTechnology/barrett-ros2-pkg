@@ -12,6 +12,10 @@ cd ../bhand_srvs
 colcon build
 source install/setup.bash
 
+cd ../bhand_msgs
+colcon build
+source install/setup.bash
+
 cd ../wam_node
 colcon build
 

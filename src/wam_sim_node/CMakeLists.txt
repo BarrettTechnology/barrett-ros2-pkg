@@ -1,6 +1,11 @@
  cmake_minimum_required(VERSION 2.8.3)
  project(wam_sim_node)
 
+find_package(gazebo REQUIRED)
+
+include_directories(${GAZEBO_INCLUDE_DIRS})
+link_directories(${GAZEBO_LIBRARY_DIRS})
+
 find_package(catkin REQUIRED COMPONENTS
   moveit_core
   roscpp
@@ -69,7 +74,7 @@ add_executable(wam_sim_node
     src/wam_sim_node.cpp
 )
 
-target_link_libraries(wam_sim_node ${catkin_LIBRARIES})
+target_link_libraries(wam_sim_node ${catkin_LIBRARIES} ${GAZEBO_LIBRARIES} pthread)
 
 add_executable(bhand_sim_node  
     src/bhand_sim_node.cpp

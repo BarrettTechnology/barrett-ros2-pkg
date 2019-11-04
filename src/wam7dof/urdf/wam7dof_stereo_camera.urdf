@@ -292,7 +292,7 @@
       <update_rate>30.0</update_rate>
       <camera name="left">
       <!-- fov from Perception Palm spec sheet -->
-        <horizontal_fov>1.0472</horizontal_fov>
+        <horizontal_fov>1.2489576</horizontal_fov>
         <image>
           <width>320</width>
           <height>240</height>
@@ -310,7 +310,7 @@
       </camera>
       <camera name="right">
         <pose>0 -0.07 0 0 0 0</pose>
-        <horizontal_fov>1.0472</horizontal_fov>
+        <horizontal_fov></horizontal_fov>
         <image>
           <width>320</width>
           <height>240</height>

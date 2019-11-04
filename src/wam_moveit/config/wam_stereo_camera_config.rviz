@@ -62,6 +62,11 @@ Visualization Manager:
         Expand Joint Details: false
         Expand Link Details: false
         Expand Tree: false
+        FifthLink:
+          Alpha: 1
+          Show Axes: false
+          Show Trail: false
+          Value: true
         FirstLink:
           Alpha: 1
           Show Axes: false
@@ -78,6 +83,16 @@ Visualization Manager:
           Show Axes: false
           Show Trail: false
           Value: true
+        SeventhLink:
+          Alpha: 1
+          Show Axes: false
+          Show Trail: false
+          Value: true
+        SixthLink:
+          Alpha: 1
+          Show Axes: false
+          Show Trail: false
+          Value: true
         ThirdLink:
           Alpha: 1
           Show Axes: false
@@ -88,20 +103,11 @@ Visualization Manager:
           Show Axes: false
           Show Trail: false
           Value: true
-        bhand_ftsensor:
-          Alpha: 1
-          Show Axes: false
-          Show Trail: false
-          Value: true
         camera_link:
           Alpha: 1
           Show Axes: false
           Show Trail: false
         ir_link:
-          Alpha: 1
-          Show Axes: false
-          Show Trail: false
-        world:
           Alpha: 1
           Show Axes: false
           Show Trail: false
@@ -149,7 +155,7 @@ Visualization Manager:
   Global Options:
     Background Color: 48; 48; 48
     Default Light: true
-    Fixed Frame: world
+    Fixed Frame: base_link
     Frame Rate: 30
   Name: root
   Tools:

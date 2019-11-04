@@ -24,6 +24,7 @@ find_package (rclcpp REQUIRED)
 find_package(wam_srvs REQUIRED)
 find_package(wam_msgs REQUIRED)
 find_package(bhand_srvs REQUIRED)
+find_package(bhand_msgs REQUIRED)
 find_package(geometry_msgs REQUIRED)
 find_package(trajectory_msgs REQUIRED)
 

@@ -14,8 +14,9 @@ for wam4dof robot</p>
   <depend>robot_state_publisher</depend>
   <depend>rviz</depend>
   <depend>joint_state_publisher</depend>
+    <exec_depend>gazebo_ros</exec_depend>
+<export>                            
+    <gazebo_ros gazebo_media_path="/home/robot/Pictures/"/>
+</export>
   <depend>gazebo</depend>
-  <export>
-    <architecture_independent />
-  </export>
 </package>
