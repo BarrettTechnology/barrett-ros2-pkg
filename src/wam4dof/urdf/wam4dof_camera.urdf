@@ -178,22 +178,12 @@
      <origin xyz="0 0 0.0" rpy="0 -1.5706 -1.5706" />
     </link>
 
-    <link name="projector_link">
-     <origin xyz="0 0 0.0" rpy="0 0 0" />
-    </link>
 
     <joint name="camera_joint" type="fixed">
       <origin xyz="0 0.045 0.355" rpy="0 -1.5706 -1.5706" />
       <parent link="FourthLink"/>
       <child link="camera_link" />
     </joint>
-
-  <joint name="projector_joint" type="fixed">
-    <parent link="FourthLink"/>
-    <child link="projector_link" />
-    <origin xyz="0 0.045 0.375" rpy="0 -3.14 -1.5706" />
-  </joint>
-
 
     <link name="ir_link">
      <origin xyz="0 0 0.0" rpy="0 -1.5706 -1.5706" />
@@ -277,29 +267,6 @@
    </sensor>  
    </gazebo>
 
-<gazebo reference="projector_link">
-    <projector name="projector_wg6802418">
-     <pose>0 0 0 0 0 0</pose>
-        <texture>test.png</texture>
-        <fov>1.0472</fov>
-        <near_clip>0.02</near_clip>
-        <far_clip>0.5</far_clip>
-     </projector>
-</gazebo>
-
-<gazebo>
-     <plugin name="projector" filename="libgazebo_ros_projector.so">
-         <projector>projector_link/projector_wg6802418</projector>
-         <alwaysOn>true</alwaysOn>
-         <updateRate>10.0</updateRate>
-         <!-- Apparently the 2 lines below does not affect anything -->
-         <textureName></textureName>
-         <filterTextureName></filterTextureName>
-         <!-- end -->
-         <textureTopicName>/projector/image</textureTopicName>
-         <projectorTopicName>/projector/projector</projectorTopicName>
-     </plugin>
-</gazebo>
 
 <transmission name="trans_q1">
         <type>transmission_interface/SimpleTransmission</type>
