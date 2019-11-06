@@ -254,18 +254,18 @@
         </inertial>
 
         <visual>
-            <origin rpy="0 0 0" xyz="0 0 0" />
+            <origin rpy="1.57 0 -3.14" xyz="0.045 -0.055 0.0148"/>
             <geometry name="link_bhand_base_visual">
-                <mesh filename="package://wam7dof/meshes/bhand_base.mesh" />
+                <mesh filename="package://wam7dof/meshes/bhand_base.STL" scale="0.001 0.001 0.001" />
             </geometry>
             <material name="">
                 <color rgba="0.792156862745098 0.819607843137255 0.933333333333333 1" />
             </material>
         </visual>
         <collision>
-            <origin rpy="0 0 0" xyz="0 0 0" />
+            <origin rpy="1.57 0 -3.14" xyz="0.045 -0.055 0.0148"/>
             <geometry name="link_bhand_base_collision">
-                <mesh filename="package://wam7dof/meshes/bhand_base.mesh" />
+                <mesh filename="package://wam7dof/meshes/bhand_base.STL" scale="0.001 0.001 0.001" />
             </geometry>
             <contact_coefficients kd="1.0" kp="1000.0" mu="0" />
         </collision>
@@ -280,18 +280,18 @@
         </inertial>
 
         <visual>
-            <origin rpy="0 0 0" xyz="0 0 0" />
+            <origin rpy="1.57 0 1.57" xyz="-0.0525 -0.0705 -0.025"/>
             <geometry name="link_bhand_f11_visual">
-                <mesh filename="package://wam7dof/meshes/bhand_link1.mesh" />
+                <mesh filename="package://wam7dof/meshes/bhand_link1.STL" scale="0.001 0.001 0.001" />
             </geometry>
             <material name="">
                 <color rgba="0.796078431372549 0.796078431372549 0.752941176470588 1" />
             </material>
         </visual>
         <collision>
-            <origin rpy="0 0 0" xyz="0 0 0" />
+            <origin rpy="1.57 0 1.57" xyz="-0.0525 -0.0705 -0.025"/>
             <geometry name="link_bhand_f11_collision">
-                <mesh filename="package://wam7dof/meshes/bhand_link1.mesh" />
+                <mesh filename="package://wam7dof/meshes/bhand_link1.STL" scale="0.001 0.001 0.001" />
             </geometry>
             <contact_coefficients kd="1.0" kp="1000.0" mu="0" />
         </collision>
@@ -306,18 +306,18 @@
         </inertial>
 
         <visual>
-            <origin rpy="0 0 0" xyz="0 0 0" />
+            <origin rpy="1.57 0 1.57" xyz="-0.0525 -0.0705 -0.025"/>
             <geometry name="link_bhand_f21_visual">
-                <mesh filename="package://wam7dof/meshes/bhand_link1.mesh" />
+                <mesh filename="package://wam7dof/meshes/bhand_link1.STL" scale="0.001 0.001 0.001" />
             </geometry>
             <material name="">
                 <color rgba="0.796078431372549 0.796078431372549 0.752941176470588 1" />
             </material>
         </visual>
         <collision>
-            <origin rpy="0 0 0" xyz="0 0 0" />
+            <origin rpy="1.57 0 1.57" xyz="-0.0525 -0.0705 -0.025"/>
             <geometry name="link_bhand_f21_collision">
-                <mesh filename="package://wam7dof/meshes/bhand_link1.mesh" />
+                <mesh filename="package://wam7dof/meshes/bhand_link1.STL" scale="0.001 0.001 0.001" />
             </geometry>
             <contact_coefficients kd="1.0" kp="1000.0" mu="0" />
         </collision>
@@ -332,18 +332,18 @@
         </inertial>
 
         <visual>
-            <origin rpy="0 0 0" xyz="0 0 0" />
+            <origin rpy="0 1.57 3.83972" xyz="0.0418 0.1115 0.0456"/>
             <geometry name="link_bhand_f12_visual">
-                <mesh filename="package://wam7dof/meshes/bhand_link2.mesh" />
+                <mesh filename="package://wam7dof/meshes/bhand_link2.STL" scale="0.001 0.001 0.001" />
             </geometry>
             <material name="">
                 <color rgba="0.796078431372549 0.796078431372549 0.752941176470588 1" />
             </material>
         </visual>
         <collision>
-            <origin rpy="0 0 0" xyz="0 0 0" />
+            <origin rpy="0 1.57 3.83972" xyz="0.0418 0.1115 0.0456"/>
             <geometry name="link_bhand_f12_collision">
-                <mesh filename="package://wam7dof/meshes/bhand_link2.mesh" />
+                <mesh filename="package://wam7dof/meshes/bhand_link2.STL" scale="0.001 0.001 0.001" />
             </geometry>
             <contact_coefficients kd="1.0" kp="1000.0" mu="0" />
         </collision>
@@ -358,18 +358,18 @@
         </inertial>
 
         <visual>
-            <origin rpy="0 0 0" xyz="0 0 0" />
+            <origin rpy="0 1.57 3.83972" xyz="0.0418 0.1115 0.0456"/>
             <geometry name="link_bhand_f22_visual">
-                <mesh filename="package://wam7dof/meshes/bhand_link2.mesh" />
+                <mesh filename="package://wam7dof/meshes/bhand_link2.STL" scale="0.001 0.001 0.001" />
             </geometry>
             <material name="">
                 <color rgba="0.796078431372549 0.796078431372549 0.752941176470588 1" />
             </material>
         </visual>
         <collision>
-            <origin rpy="0 0 0" xyz="0 0 0" />
+            <origin rpy="0 1.57 3.83972" xyz="0.0418 0.1115 0.0456"/>
             <geometry name="link_bhand_f22_collision">
-                <mesh filename="package://wam7dof/meshes/bhand_link2.mesh" />
+                <mesh filename="package://wam7dof/meshes/bhand_link2.STL" scale="0.001 0.001 0.001" />
             </geometry>
             <contact_coefficients kd="1.0" kp="1000.0" mu="0" />
         </collision>
@@ -384,18 +384,18 @@
         </inertial>
 
         <visual>
-            <origin rpy="0 0 0" xyz="0 0 0" />
+            <origin rpy="0 1.57 3.83972" xyz="0.0418 0.1115 0.0456"/>
             <geometry name="link_bhand_f32_visual">
-                <mesh filename="package://wam7dof/meshes/bhand_link2.mesh" />
+                <mesh filename="package://wam7dof/meshes/bhand_link2.STL" scale="0.001 0.001 0.001" />
             </geometry>
             <material name="">
                 <color rgba="0.796078431372549 0.796078431372549 0.752941176470588 1" />
             </material>
         </visual>
         <collision>
-            <origin rpy="0 0 0" xyz="0 0 0" />
+            <origin rpy="0 1.57 3.83972" xyz="0.0418 0.1115 0.0456"/>
             <geometry name="link_bhand_f32_collision">
-                <mesh filename="package://wam7dof/meshes/bhand_link2.mesh" />
+                <mesh filename="package://wam7dof/meshes/bhand_link2.STL" scale="0.001 0.001 0.001" />
             </geometry>
             <contact_coefficients kd="1.0" kp="1000.0" mu="0" />
         </collision>
@@ -410,18 +410,18 @@
         </inertial>
 
         <visual>
-            <origin rpy="0 0 0" xyz="0 0 0" />
+            <origin rpy="3.92699 1.57 0" xyz="0.108 0.039 0.046"/>
             <geometry name="link_bhand_f13_visual">
-                <mesh filename="package://wam7dof/meshes/bhand_link3.mesh" />
+                <mesh filename="package://wam7dof/meshes/bhand_link3.STL" scale="0.001 0.001 0.001" />
             </geometry>
             <material name="">
                 <color rgba="0.796078431372549 0.796078431372549 0.752941176470588 1" />
             </material>
         </visual>
         <collision>
-            <origin rpy="0 0 0" xyz="0 0 0" />
+            <origin rpy="3.92699 1.57 0" xyz="0.108 0.039 0.046"/>
             <geometry name="link_bhand_f13_collision">
-                <mesh filename="package://wam7dof/meshes/bhand_link3.mesh" />
+                <mesh filename="package://wam7dof/meshes/bhand_link3.STL" scale="0.001 0.001 0.001" />
             </geometry>
             <contact_coefficients kd="1.0" kp="1000.0" mu="0" />
         </collision>
@@ -436,18 +436,18 @@
         </inertial>
 
         <visual>
-            <origin rpy="0 0 0" xyz="0 0 0" />
+            <origin rpy="3.92699 1.57 0" xyz="0.108 0.039 0.046"/>
             <geometry name="link_bhand_f23_visual">
-                <mesh filename="package://wam7dof/meshes/bhand_link3.mesh" />
+                <mesh filename="package://wam7dof/meshes/bhand_link3.STL" scale="0.001 0.001 0.001" />
             </geometry>
             <material name="">
                 <color rgba="0.796078431372549 0.796078431372549 0.752941176470588 1" />
             </material>
         </visual>
         <collision>
-            <origin rpy="0 0 0" xyz="0 0 0" />
+            <origin rpy="3.92699 1.57 0" xyz="0.108 0.039 0.046"/>
             <geometry name="link_bhand_f23_collision">
-                <mesh filename="package://wam7dof/meshes/bhand_link3.mesh" />
+                <mesh filename="package://wam7dof/meshes/bhand_link3.STL" scale="0.001 0.001 0.001" />
             </geometry>
             <contact_coefficients kd="1.0" kp="1000.0" mu="0" />
         </collision>
@@ -462,18 +462,18 @@
         </inertial>
 
         <visual>
-            <origin rpy="0 0 0" xyz="0 0 0" />
+            <origin rpy="3.92699 1.57 0" xyz="0.108 0.039 0.046"/>
             <geometry name="link_bhand_f33_visual">
-                <mesh filename="package://wam7dof/meshes/bhand_link3.mesh" />
+                <mesh filename="package://wam7dof/meshes/bhand_link3.STL" scale="0.001 0.001 0.001" />
             </geometry>
             <material name="">
                 <color rgba="0.796078431372549 0.796078431372549 0.752941176470588 1" />
             </material>
         </visual>
         <collision>
-            <origin rpy="0 0 0" xyz="0 0 0" />
+            <origin rpy="3.92699 1.57 0" xyz="0.108 0.039 0.046"/>
             <geometry name="link_bhand_f33_collision">
-                <mesh filename="package://wam7dof/meshes/bhand_link3.mesh" />
+                <mesh filename="package://wam7dof/meshes/bhand_link3.STL" scale="0.001 0.001 0.001" />
             </geometry>
             <contact_coefficients kd="1.0" kp="1000.0" mu="0" />
         </collision>
@@ -481,7 +481,7 @@
     <joint name="bhand_base_joint" type="fixed">
         <parent link="SeventhLink" />
         <child link="bhand_base" />
-        <origin xyz="0.0 0.01 0.0" rpy="-1.5708 -1.5708 0.0" />
+        <origin xyz="0.0 0.0 0.0" rpy="-1.5708 -1.5708 0.0" />
     </joint>
     <joint name="bhand_j11_joint" type="revolute">
         <origin xyz="-0.02475 0.0 0.0395" rpy="0.0 0 -1.57079633" />
