@@ -2,16 +2,31 @@
 #include <moveit/robot_model_loader/robot_model_loader.h>
 #include <moveit/robot_state/robot_state.h>
 #include <ros/ros.h>
+#include <gazebo/gazebo_client.hh>
+#include <gazebo/msgs/msgs.hh>
+#include <gazebo/transport/transport.hh>
 #include <iostream>
 #include "bhand_sim_node.h"
+#include "gazebo_publisher.h"
 
 template <size_t DOF>
 int bhand_main(int argc, char** argv) {
   ros::init(argc, argv, "bhand_sim_node");
   ros::NodeHandle n;
+  //initialize gazebo client
+  gazebo::client::setup(argc, argv);
+  // Create gazebo node
+  gazebo::transport::NodePtr node(new gazebo::transport::Node());
+  node->Init();
+	Gazebo_Publishers gazebo_publishers(n.advertise<bhand_msgs::TactileStates>("/bhand/TactileStates", 100));
+  gazebo::transport::SubscriberPtr sub =
+      node->Subscribe("~/bhand/palm/tactile", &Gazebo_Publishers::tactileSensorCb, &gazebo_publishers);
   moveit::planning_interface::MoveGroupInterface bhand_interface(
       "barrett_hand");
   auto joint_position_publisher = n.advertise<sensor_msgs::JointState>("/joint_states", 100);
+  if (argv[1] != "0") {
+    ROS_ERROR("Standalone bhand");
+  }
   Bhand_Node<DOF> bhand_node(bhand_interface, joint_position_publisher);
   ros::ServiceServer close_grasp_srv = n.advertiseService(
       "/bhand/closeGrasp", &Bhand_Node<DOF>::closeGraspCb, &bhand_node);
@@ -37,6 +52,7 @@ int bhand_main(int argc, char** argv) {
   ros::Subscriber cur_joint_pos_sub = n.subscribe("/joint_states", 100, &Bhand_Node<DOF>::currentJointPositionCb, &bhand_node);
   ros::Rate loop_rate(kPublishFrequency);
   while (ros::ok()) {
+    gazebo_publishers.publishMsgs();
     ros::spinOnce();
     loop_rate.sleep();
   }

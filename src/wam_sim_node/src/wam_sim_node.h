@@ -45,6 +45,9 @@ const char kZeroCalConfigPath7[] = "/etc/barrett/calibration_data/wam7w/zerocal.
 double kRtTimeout_s = 0.5; //timeout for realtime messages
 const double kPublishFrequency = 250;
 const double kMaxVelocity = 10; //Maximum joint velocity, as specified in srdf files
+std::vector<std::string> kBhandJointNames = {
+    "bhand_j11_joint", "bhand_j12_joint", "bhand_j13_joint", "bhand_j21_joint",
+    "bhand_j22_joint", "bhand_j23_joint", "bhand_j32_joint", "bhand_j33_joint"};
 
 /** Wam_Node class for controls wam_sim.
 */
@@ -197,8 +200,9 @@ class Wam_Node {
   /** Constructor for Wam_Node. Moves WAM to Home Joint Positions, since URDF
    * starts with all joint values at 0
    */
-  Wam_Node(moveit::planning_interface::MoveGroupInterface& wam_interface__,
-           ros::Publisher joint_trajectory_publisher__);
+  Wam_Node(
+    moveit::planning_interface::MoveGroupInterface& wam_interface__,
+    ros::Publisher joint_trajectory_publisher__, bool found_hand);
  private:
  /**Function to convert goal joint state to a trajectory with 2 points containing start and goal joint state for ROS_CONTROL with Gazebo*/
  trajectory_msgs::JointTrajectory setTrajectoryMsg(std::vector<double> goal_jp, std::vector<double> start_jp, double end_time);
@@ -239,7 +243,7 @@ class Wam_Node {
 template <size_t DOF>
 Wam_Node<DOF>::Wam_Node(
     moveit::planning_interface::MoveGroupInterface& wam_interface__,
-    ros::Publisher joint_trajectory_publisher__)
+    ros::Publisher joint_trajectory_publisher__, bool found_hand)
     : wam_interface_(wam_interface__),
       joint_trajectory_publisher_(joint_trajectory_publisher__) {
   wam_interface_.setPoseReferenceFrame("base_link");
@@ -250,6 +254,23 @@ Wam_Node<DOF>::Wam_Node(
   rt_velocity_status_ = false;
   first_rt_msg_ = true;
   trajectory_status_ = false;
+  // move hand to close spread at startup
+  if (found_hand) {
+    moveit::planning_interface::MoveGroupInterface bhand_interface("barrett_hand");
+    sensor_msgs::JointState bhand_goal_joint_position;
+    bhand_goal_joint_position.position.resize(kBhandJointNames.size());
+    bhand_goal_joint_position.name = kBhandJointNames;
+
+    // bhand_j11_joint set to 3.14 and bhand_j21_joint set to -3.14
+    bhand_goal_joint_position.position[0] = 3.14;
+    bhand_goal_joint_position.position[3] = -3.14;
+    bhand_interface.setStartStateToCurrentState();
+    bhand_interface.setJointValueTarget(bhand_goal_joint_position);
+    ros::AsyncSpinner spinner(2);
+    spinner.start();
+    bhand_interface.move();  // plan and move to target position
+    spinner.stop();
+  }
   current_joint_position_.position.resize(DOF);
   current_joint_position_.velocity.resize(DOF);
   current_joint_position_.name.resize(DOF);
@@ -257,13 +278,18 @@ Wam_Node<DOF>::Wam_Node(
   home_jp_.velocity.resize(DOF);
   home_jp_.effort.resize(DOF);
   home_jp_.name.resize(DOF);
+
   for (int i = 0; i < (int)DOF; i++) {
     home_jp_.name.at(i) = "q" + std::to_string(i + 1);
     home_jp_.velocity.at(i) = 0;
     home_jp_.effort.at(i) = 0;
   }
   wam_interface_.setJointValueTarget(home_jp_.position);
-  wam_interface_.asyncMove(); //plan and move to target position
+  ros::AsyncSpinner spinner(2);
+  spinner.start();
+  wam_interface_.move(); //plan and move to target position
+  spinner.stop();
+  
 }
 
 template <size_t DOF>

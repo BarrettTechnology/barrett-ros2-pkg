@@ -138,6 +138,7 @@ void Bhand_Node<DOF>::setValue(sensor_msgs::JointState& joint_state, std::string
   }
   joint_state.position[index] = value;
 }
+
 template <size_t DOF>
 void Bhand_Node<DOF>::addValue(sensor_msgs::JointState& joint_state,
                                std::string joint_name, double value) {

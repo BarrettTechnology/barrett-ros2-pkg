@@ -3,31 +3,18 @@
 #include <moveit/robot_model_loader/robot_model_loader.h>
 #include <moveit/robot_model/robot_model.h>
 #include <moveit/robot_state/robot_state.h>
-#include <gazebo/gazebo_client.hh>
-#include <gazebo/msgs/msgs.hh>
-#include <gazebo/transport/transport.hh>
 #include "wam_sim_node.h"
-#include "gazebo_publisher.h"
-template <size_t DOF>
-int wam_main(bool foundHand, bool foundFTS) {
-  ros::NodeHandle n;
-    // Load gazebo
-	//Initialize ROS
-  // Create gazebo node
-  gazebo::transport::NodePtr node(new gazebo::transport::Node());
-	//Create ROS NodeHandle
-	
-  node->Init();
-	Gazebo_Publishers gazebo_publishers(n.advertise<bhand_msgs::TactileStates>("/bhand/TactileStates", 100));
-  gazebo::transport::SubscriberPtr sub =
-      node->Subscribe("~/bhand/palm/tactile", &Gazebo_Publishers::tactileSensorCb, &gazebo_publishers);
 
+template <size_t DOF>
+int wam_main(bool found_hand, bool found_fts) {
+  ros::NodeHandle n;
   //Publisher for sending Joint States to simulated WAM
  // auto joint_position_publisher = n.advertise<sensor_msgs::JointState>("/joint_states", 100);
   auto joint_trajectory_publisher = n.advertise<trajectory_msgs::JointTrajectory>("/joint_trajectory_controller/command", 100);
   //Moveit planning interface for WAM.
   moveit::planning_interface::MoveGroupInterface wam_interface("wam");
-  Wam_Node<DOF> wam_node(wam_interface, joint_trajectory_publisher);
+  //Moveit planning interface for Bhand.
+  Wam_Node<DOF> wam_node(wam_interface, joint_trajectory_publisher, found_hand);
   //AsyncSpinner with 2 threads for proper communication with Moveit Motion Planning
   ros::AsyncSpinner spinner(2);
   spinner.start();
@@ -73,7 +60,6 @@ int wam_main(bool foundHand, bool foundFTS) {
 
   while (ros::ok()) {
     wam_node.publishWAM();
-    gazebo_publishers.publishMsgs();
     ros::spinOnce();
     loop_rate.sleep();
   }
@@ -82,7 +68,6 @@ int wam_main(bool foundHand, bool foundFTS) {
 
 int main(int argc, char** argv) {
   ros::init(argc, argv, "wam_node_sim");
-  gazebo::client::setup(argc, argv);
   /*argv[1] specifies the configuration of WAM Simulation
     config types:
      1 -> 4 DOF link

@@ -80,4 +80,4 @@ add_executable(bhand_sim_node
     src/bhand_sim_node.cpp
 )
 
-target_link_libraries(bhand_sim_node ${catkin_LIBRARIES})
+target_link_libraries(bhand_sim_node ${catkin_LIBRARIES} ${GAZEBO_LIBRARIES} pthread)
