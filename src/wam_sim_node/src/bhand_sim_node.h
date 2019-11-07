@@ -128,8 +128,23 @@ Bhand_Node<DOF>::Bhand_Node(
   }
   current_joint_position_.position.resize(kBhandJointNames.size());
   current_joint_position_.name.resize(kBhandJointNames.size());
-  velocity_status_= false;
+  velocity_status_ = false;
+  sensor_msgs::JointState bhand_goal_joint_position;
+  //move to open spread at startup
+  bhand_goal_joint_position.position.resize(kBhandJointNames.size());
+  bhand_goal_joint_position.name = kBhandJointNames;
+
+  // bhand_j11_joint set to 3.14 and bhand_j21_joint set to -3.14
+  bhand_goal_joint_position.position[0] = 3.14;
+  bhand_goal_joint_position.position[3] = -3.14;
+  bhand_interface_.setStartStateToCurrentState();
+  bhand_interface_.setJointValueTarget(bhand_goal_joint_position);
+  ros::AsyncSpinner spinner(2);
+  spinner.start();
+  bhand_interface_.move();  // plan and move to target position
+  spinner.stop();
 }
+
 template <size_t DOF>
 void Bhand_Node<DOF>::setValue(sensor_msgs::JointState& joint_state, std::string joint_name, double value) {
   int index = 0;

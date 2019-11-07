@@ -22,4 +22,41 @@
     </group>
     <!--VIRTUAL JOINT: Purpose: this element defines a virtual joint between a robot link and an external frame of reference (considered fixed with respect to the robot)-->
     <virtual_joint name="virtual_joint" type="fixed" parent_frame="world" child_link="bhand_base" />
+    <!--DISABLE COLLISIONS: By default it is assumed that any link of the robot could potentially come into collision with any other link in the robot. This tag disables collision checking between a specified pair of links. -->
+    <disable_collisions link1="bhand_base" link2="bhand_link11" reason="Adjacent" />
+    <disable_collisions link1="bhand_base" link2="bhand_link12" reason="Never" />
+    <disable_collisions link1="bhand_base" link2="bhand_link13" reason="User" />
+    <disable_collisions link1="bhand_base" link2="bhand_link21" reason="Adjacent" />
+    <disable_collisions link1="bhand_base" link2="bhand_link22" reason="Never" />
+    <disable_collisions link1="bhand_base" link2="bhand_link23" reason="User" />
+    <disable_collisions link1="bhand_base" link2="bhand_link32" reason="Adjacent" />
+    <disable_collisions link1="bhand_base" link2="bhand_link33" reason="User" />
+    <disable_collisions link1="bhand_link11" link2="bhand_link12" reason="Adjacent" />
+    <disable_collisions link1="bhand_link11" link2="bhand_link13" reason="User" />
+    <disable_collisions link1="bhand_link11" link2="bhand_link21" reason="Never" />
+    <disable_collisions link1="bhand_link11" link2="bhand_link22" reason="Never" />
+    <disable_collisions link1="bhand_link11" link2="bhand_link23" reason="Never" />
+    <disable_collisions link1="bhand_link11" link2="bhand_link32" reason="Never" />
+    <disable_collisions link1="bhand_link11" link2="bhand_link33" reason="Never" />
+    <disable_collisions link1="bhand_link12" link2="bhand_link13" reason="Adjacent" />
+    <disable_collisions link1="bhand_link12" link2="bhand_link21" reason="Never" />
+    <disable_collisions link1="bhand_link12" link2="bhand_link22" reason="Never" />
+    <disable_collisions link1="bhand_link12" link2="bhand_link23" reason="User" />
+    <disable_collisions link1="bhand_link12" link2="bhand_link32" reason="Never" />
+    <disable_collisions link1="bhand_link12" link2="bhand_link33" reason="Never" />
+    <disable_collisions link1="bhand_link13" link2="bhand_link21" reason="Never" />
+    <disable_collisions link1="bhand_link13" link2="bhand_link22" reason="User" />
+    <disable_collisions link1="bhand_link13" link2="bhand_link23" reason="User" />
+    <disable_collisions link1="bhand_link13" link2="bhand_link32" reason="User" />
+    <disable_collisions link1="bhand_link13" link2="bhand_link33" reason="User" />
+    <disable_collisions link1="bhand_link21" link2="bhand_link22" reason="Adjacent" />
+    <disable_collisions link1="bhand_link21" link2="bhand_link23" reason="User" />
+    <disable_collisions link1="bhand_link21" link2="bhand_link32" reason="Never" />
+    <disable_collisions link1="bhand_link21" link2="bhand_link33" reason="Never" />
+    <disable_collisions link1="bhand_link22" link2="bhand_link23" reason="Adjacent" />
+    <disable_collisions link1="bhand_link22" link2="bhand_link32" reason="Never" />
+    <disable_collisions link1="bhand_link22" link2="bhand_link33" reason="User" />
+    <disable_collisions link1="bhand_link23" link2="bhand_link32" reason="User" />
+    <disable_collisions link1="bhand_link23" link2="bhand_link33" reason="User" />
+    <disable_collisions link1="bhand_link32" link2="bhand_link33" reason="Adjacent" />
 </robot>

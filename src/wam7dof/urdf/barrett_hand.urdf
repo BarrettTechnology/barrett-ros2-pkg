@@ -328,4 +328,115 @@
      <joint_properties damping="100.0" friction="1000.0" />
      <dynamics damping="1000"/>
   </joint >
+  
+     <gazebo reference="bhand_link11">
+    <turnGravityOff>true</turnGravityOff>
+ </gazebo>
+   <gazebo reference="bhand_link21">
+    <turnGravityOff>true</turnGravityOff>
+ </gazebo>
+   <gazebo reference="bhand_link12">
+    <turnGravityOff>true</turnGravityOff>
+ </gazebo>
+    <gazebo reference="bhand_link22">
+    <turnGravityOff>true</turnGravityOff>
+ </gazebo>
+    <gazebo reference="bhand_link32">
+    <turnGravityOff>true</turnGravityOff>
+ </gazebo>
+    <gazebo reference="bhand_link13">
+    <turnGravityOff>true</turnGravityOff>
+ </gazebo>
+     <gazebo reference="bhand_link23">
+    <turnGravityOff>true</turnGravityOff>
+ </gazebo>
+     <gazebo reference="bhand_link33">
+    <turnGravityOff>true</turnGravityOff>
+ </gazebo>
+
+      <transmission name="trans_bhand_j11_joint">
+        <type>transmission_interface/SimpleTransmission</type>
+        <joint name="bhand_j11_joint">
+            <hardwareInterface>hardware_interface/PositionJointInterface</hardwareInterface>
+        </joint>
+        <actuator name="bhand_j11_joint_motor">
+            <hardwareInterface>hardware_interface/PositionJointInterface</hardwareInterface>
+            <mechanicalReduction>1</mechanicalReduction>
+        </actuator>
+    </transmission>
+    <transmission name="trans_bhand_j21_joint">
+        <type>transmission_interface/SimpleTransmission</type>
+        <joint name="bhand_j21_joint">
+            <hardwareInterface>hardware_interface/PositionJointInterface</hardwareInterface>
+        </joint>
+        <actuator name="bhand_j21_joint_motor">
+            <hardwareInterface>hardware_interface/PositionJointInterface</hardwareInterface>
+            <mechanicalReduction>1</mechanicalReduction>
+        </actuator>
+    </transmission>
+    <transmission name="trans_bhand_j12_joint">
+        <type>transmission_interface/SimpleTransmission</type>
+        <joint name="bhand_j12_joint">
+            <hardwareInterface>hardware_interface/PositionJointInterface</hardwareInterface>
+        </joint>
+        <actuator name="bhand_j12_joint_motor">
+            <hardwareInterface>hardware_interface/PositionJointInterface</hardwareInterface>
+            <mechanicalReduction>1</mechanicalReduction>
+        </actuator>
+    </transmission>
+    <transmission name="trans_bhand_j22_joint">
+        <type>transmission_interface/SimpleTransmission</type>
+        <joint name="bhand_j22_joint">
+            <hardwareInterface>hardware_interface/PositionJointInterface</hardwareInterface>
+        </joint>
+        <actuator name="bhand_j22_joint_motor">
+            <hardwareInterface>hardware_interface/PositionJointInterface</hardwareInterface>
+            <mechanicalReduction>1</mechanicalReduction>
+        </actuator>
+    </transmission>
+    <transmission name="trans_bhand_j32_joint">
+        <type>transmission_interface/SimpleTransmission</type>
+        <joint name="bhand_j32_joint">
+            <hardwareInterface>hardware_interface/PositionJointInterface</hardwareInterface>
+        </joint>
+        <actuator name="bhand_j32_joint_motor">
+            <hardwareInterface>hardware_interface/PositionJointInterface</hardwareInterface>
+            <mechanicalReduction>1</mechanicalReduction>
+        </actuator>
+    </transmission>
+    <transmission name="trans_bhand_j13_joint">
+        <type>transmission_interface/SimpleTransmission</type>
+        <joint name="bhand_j13_joint">
+            <hardwareInterface>hardware_interface/PositionJointInterface</hardwareInterface>
+        </joint>
+        <actuator name="bhand_j13_joint_motor">
+            <hardwareInterface>hardware_interface/PositionJointInterface</hardwareInterface>
+            <mechanicalReduction>1</mechanicalReduction>
+        </actuator>
+    </transmission>
+    <transmission name="trans_bhand_j23_joint">
+        <type>transmission_interface/SimpleTransmission</type>
+        <joint name="bhand_j23_joint">
+            <hardwareInterface>hardware_interface/PositionJointInterface</hardwareInterface>
+        </joint>
+        <actuator name="bhand_j23_joint_motor">
+            <hardwareInterface>hardware_interface/PositionJointInterface</hardwareInterface>
+            <mechanicalReduction>1</mechanicalReduction>
+        </actuator>
+    </transmission>
+    <transmission name="trans_bhand_j33_joint">
+        <type>transmission_interface/SimpleTransmission</type>
+        <joint name="bhand_j33_joint">
+            <hardwareInterface>hardware_interface/PositionJointInterface</hardwareInterface>
+        </joint>
+        <actuator name="bhand_j33_joint_motor">
+            <hardwareInterface>hardware_interface/PositionJointInterface</hardwareInterface>
+            <mechanicalReduction>1</mechanicalReduction>
+        </actuator>
+    </transmission>
+    <gazebo>
+        <plugin name="gazebo_ros_control" filename="libgazebo_ros_control.so">
+            <robotNamespace>/</robotNamespace>
+        </plugin>
+    </gazebo>
 </robot>
