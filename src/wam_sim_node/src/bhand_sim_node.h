@@ -79,7 +79,7 @@ class Bhand_Node {
   // Subscriber callback to monitor /joint_states topic
   void currentJointPositionCb(const sensor_msgs::JointState::ConstPtr& msg);
   Bhand_Node(moveit::planning_interface::MoveGroupInterface& bhand_interface__,
-             ros::Publisher bhand_joint_position_publisher__);
+             ros::Publisher bhand_joint_position_publisher__, bool standalone_bhand);
 
  protected:
   /**function to set value of a joint indexed by name in a
@@ -112,7 +112,7 @@ class Bhand_Node {
 
 template <size_t DOF>
 Bhand_Node<DOF>::Bhand_Node(
-    moveit::planning_interface::MoveGroupInterface& bhand_interface__, ros::Publisher bhand_joint_position_publisher__)
+    moveit::planning_interface::MoveGroupInterface& bhand_interface__, ros::Publisher bhand_joint_position_publisher__, bool standalone_bhand)
     : bhand_interface_(bhand_interface__), bhand_joint_position_publisher_(bhand_joint_position_publisher__) {
   bhand_interface_.setPoseReferenceFrame("bhand_base");
   bhand_interface_.setMaxVelocityScalingFactor(kMaxVelocityScalingFactor);
@@ -129,20 +129,23 @@ Bhand_Node<DOF>::Bhand_Node(
   current_joint_position_.position.resize(kBhandJointNames.size());
   current_joint_position_.name.resize(kBhandJointNames.size());
   velocity_status_ = false;
-  sensor_msgs::JointState bhand_goal_joint_position;
-  //move to open spread at startup
-  bhand_goal_joint_position.position.resize(kBhandJointNames.size());
-  bhand_goal_joint_position.name = kBhandJointNames;
+  //if not standalone_bhand, wam_node will move bhand to startup position
+  if (standalone_bhand) {
+    sensor_msgs::JointState bhand_goal_joint_position;
+    // move to open spread at startup
+    bhand_goal_joint_position.position.resize(kBhandJointNames.size());
+    bhand_goal_joint_position.name = kBhandJointNames;
 
-  // bhand_j11_joint set to 3.14 and bhand_j21_joint set to -3.14
-  bhand_goal_joint_position.position[0] = 3.14;
-  bhand_goal_joint_position.position[3] = -3.14;
-  bhand_interface_.setStartStateToCurrentState();
-  bhand_interface_.setJointValueTarget(bhand_goal_joint_position);
-  ros::AsyncSpinner spinner(2);
-  spinner.start();
-  bhand_interface_.move();  // plan and move to target position
-  spinner.stop();
+    // bhand_j11_joint set to 3.14 and bhand_j21_joint set to -3.14
+    bhand_goal_joint_position.position[0] = 3.14;
+    bhand_goal_joint_position.position[3] = -3.14;
+    bhand_interface_.setStartStateToCurrentState();
+    bhand_interface_.setJointValueTarget(bhand_goal_joint_position);
+    ros::AsyncSpinner spinner(2);
+    spinner.start();
+    bhand_interface_.move();  // plan and move to target position
+    spinner.stop();
+  }
 }
 
 template <size_t DOF>

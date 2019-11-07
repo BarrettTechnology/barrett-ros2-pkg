@@ -23,11 +23,12 @@ int bhand_main(int argc, char** argv) {
       node->Subscribe("~/bhand/palm/tactile", &Gazebo_Publishers::tactileSensorCb, &gazebo_publishers);
   moveit::planning_interface::MoveGroupInterface bhand_interface(
       "barrett_hand");
+  bool standalone_bhand = true;
   auto joint_position_publisher = n.advertise<sensor_msgs::JointState>("/joint_states", 100);
-  if (argv[1] != "0") {
-    ROS_ERROR("Standalone bhand");
+  if (atoi(argv[1]) != 0) {
+    standalone_bhand = false;
   }
-  Bhand_Node<DOF> bhand_node(bhand_interface, joint_position_publisher);
+  Bhand_Node<DOF> bhand_node(bhand_interface, joint_position_publisher, standalone_bhand);
   ros::ServiceServer close_grasp_srv = n.advertiseService(
       "/bhand/closeGrasp", &Bhand_Node<DOF>::closeGraspCb, &bhand_node);
   ros::ServiceServer finger_position_srv = n.advertiseService(
