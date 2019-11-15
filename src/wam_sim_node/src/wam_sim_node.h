@@ -4,6 +4,8 @@
 #include <thread>
 #include <fstream>
 #include <tf2_geometry_msgs/tf2_geometry_msgs.h>
+#include <tf2_geometry_msgs/tf2_geometry_msgs.h>
+#include <tf2_ros/transform_listener.h>
 #include "sensor_msgs/JointState.h"
 #include "geometry_msgs/PoseStamped.h"
 #include "geometry_msgs/Quaternion.h"
@@ -246,7 +248,6 @@ Wam_Node<DOF>::Wam_Node(
     ros::Publisher joint_trajectory_publisher__, bool found_hand)
     : wam_interface_(wam_interface__),
       joint_trajectory_publisher_(joint_trajectory_publisher__) {
-  wam_interface_.setPoseReferenceFrame("base_link");
   wam_interface_.setMaxVelocityScalingFactor(kMaxVelocityScalingFactor);
   wam_interface_.setGoalTolerance(kGoalTolerance);
   wam_interface_.startStateMonitor();
@@ -761,6 +762,15 @@ void Wam_Node<DOF>::publishWAM() {
   ros::AsyncSpinner spinner(1);
   spinner.start();
   current_tool_pose_ = wam_interface_.getCurrentPose();
+  geometry_msgs::PoseStamped out;
+  tf2_ros::Buffer tfBuffer;
+  tf2_ros::TransformListener tf2_listener(tfBuffer);
+  geometry_msgs::TransformStamped
+      base_link_to_leap_motion;  // My frames are named "base_link" and
+                                 // "leap_motion"
+
+  base_link_to_leap_motion = tfBuffer.lookupTransform(
+      "base_link", "world", ros::Time(0), ros::Duration(1.0));
   tool_pose_publisher_.publish(current_tool_pose_);
 
   /*start with velocities at 0, and update previous tool and joint positions and publish times.*/
@@ -898,18 +908,6 @@ void Wam_Node<DOF>::jointVelocityThreadCb() {
       step_size.push_back((goal_jp.position.at(i) - current_joint_position_.position.at(i)) / no_points);
     }
     joint_trajectory_publisher_.publish(setTrajectoryMsg(goal_jp.position, current_joint_position_.position, kRtTimeout_s));
-/*    // jp_msg = current_joint_position_;
-    while (rt_velocity_status_ && no_points != 0) {
-      if (update_rt_){
-        break;
-      }
-      for (int i = 0; i < (int)DOF; i++) {
-        jp_msg.position.at(i) = jp_msg.position.at(i) + step_size.at(i);
-      }
-     joint_trajectory_publisher_.publish(setTrajectoryMsg(jp_msg.position, current_joint_position_.position));
-      loop_rate.sleep();
-      no_points = no_points - 1;
-    } */
   }
   first_rt_msg_ = true;
 }

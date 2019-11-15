@@ -5,12 +5,12 @@
   <arg unless="$(arg debug)" name="launch_prefix" value="" />
   <arg     if="$(arg debug)" name="launch_prefix"
 	   value="gdb -x $(find wam_moveit)/launch/gdb_settings.gdb --ex run --args" />
-
+  <arg name="barrett_hand" default="false" />
   <!-- Verbose Mode Option -->
   <arg name="info" default="$(arg debug)" />
   <arg unless="$(arg info)" name="command_args" value="" />
   <arg     if="$(arg info)" name="command_args" value="--debug" />
-<arg name="urdf_path" default="$(find wam4dof)/urdf/wam4dof.urdf"/>
+<arg name="urdf_path" default="$(find wam4dof)/urdf/wam4dof.urdf.xacro"/>
   <!-- move_group settings -->
   <arg name="pipeline" default="ompl" />
   <arg name="allow_trajectory_execution" default="true"/>
@@ -21,6 +21,20 @@
 
   <arg name="capabilities" default=""/>
   <arg name="disable_capabilities" default=""/>
+
+  <arg name="4dof" default="false" />
+  <arg name="4dof_fts" default="false" />
+  <arg name="4dof_bhand" default="false" />
+  <arg name="4dof_fts_bhand" default="false" />
+  <arg name="7dof" default="false" />
+  <arg name="7dof_fts" default="false" />
+  <arg name="7dof_bhand" default="false" />
+  <arg name="7dof_fts_bhand" default="false" />
+  <arg name="bhand" default="false" />
+  <arg name="bhand_fts" default="false" />
+    <arg name="mono_camera" default="false" />
+  <arg name="stereo_camera" default="false" />
+  
   <!-- load these non-default MoveGroup capabilities (space seperated) -->
   <!--
   <arg name="capabilities" value="
@@ -39,11 +53,23 @@
 
   <arg name="load_robot_description" default="true" />
   <!-- load URDF, SRDF and joint_limits configuration -->
-  <include file="$(find wam_moveit)/launch/planning_context.launch">
-      <arg name="load_robot_description" value="$(arg load_robot_description)"/>
-      <arg name="urdf_path" value="$(arg urdf_path)"/>
-  </include>
 
+	<include file="$(find wam_moveit)/launch/planning_context.launch">
+    <arg name="urdf_path" value="$(arg urdf_path)"/>
+		<arg name="load_robot_description" value="$(arg load_robot_description)" />
+		<arg name="4dof" value="$(arg 4dof)" />
+		<arg name="4dof_fts" value="$(arg 4dof_fts)" />
+		<arg name="4dof_bhand" value="$(arg 4dof_bhand)" />
+		<arg name="4dof_fts_bhand" value="$(arg 4dof_fts_bhand)" />
+		<arg name="7dof" value="$(arg 7dof)" />
+		<arg name="7dof_fts" value="$(arg 7dof_fts)" />
+		<arg name="7dof_bhand" value="$(arg 7dof_bhand)" />
+		<arg name="7dof_fts_bhand" value="$(arg 7dof_fts_bhand)" />
+		<arg name="bhand" value="$(arg bhand)" />
+		<arg name="bhand_fts" value="$(arg bhand_fts)" />
+    <arg name="mono_camera" value="$(arg mono_camera)" />
+  		<arg name="stereo_camera" value="$(arg stereo_camera)" />
+	</include>
   <!-- Planning Functionality -->
   <include ns="move_group" file="$(find wam_moveit)/launch/planning_pipeline.launch.xml">
     <arg name="pipeline" value="$(arg pipeline)" />
@@ -54,6 +80,16 @@
     <arg name="moveit_manage_controllers" value="true" />
     <arg name="moveit_controller_manager" value="wam4dof" unless="$(arg fake_execution)"/>
     <arg name="moveit_controller_manager" value="fake" if="$(arg fake_execution)"/>
+    <arg name="4dof" value="$(arg 4dof)" />
+		<arg name="4dof_fts" value="$(arg 4dof_fts)" />
+		<arg name="4dof_bhand" value="$(arg 4dof_bhand)" />
+		<arg name="4dof_fts_bhand" value="$(arg 4dof_fts_bhand)" />
+		<arg name="7dof" value="$(arg 7dof)" />
+		<arg name="7dof_fts" value="$(arg 7dof_fts)" />
+		<arg name="7dof_bhand" value="$(arg 7dof_bhand)" />
+		<arg name="7dof_fts_bhand" value="$(arg 7dof_fts_bhand)" />
+		<arg name="bhand" value="$(arg bhand)" />
+		<arg name="bhand_fts" value="$(arg bhand_fts)" />
   </include>
 
   <!-- Sensors Functionality -->

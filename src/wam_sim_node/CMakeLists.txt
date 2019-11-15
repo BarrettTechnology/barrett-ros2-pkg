@@ -61,6 +61,7 @@ catkin_package(
    tf_conversions
    eigen_conversions
 )
+find_package(Barrett REQUIRED)
 
 include_directories(
   ${catkin_INCLUDE_DIRS}

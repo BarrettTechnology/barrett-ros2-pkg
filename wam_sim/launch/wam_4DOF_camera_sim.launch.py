@@ -5,7 +5,7 @@ from launch_ros.actions import Node
 import subprocess
 
 
-p1 = subprocess.Popen(['roslaunch' , 'wam_sim_node', 'wam_sim_node.launch', '4dof:=0', '7dof:=0', '7dofhand:=0', '4dofhand:=0',  '4doffts:=0', '7doffts:=0', '7dofhandfts:=0', '4dofhandfts:=0', 'hand:=0', 'camera:=1']) #launch moveit node for ROS1
+p1 = subprocess.Popen(['roslaunch' , 'wam_sim_node', 'wam_sim_node.launch', '4dof:=1', 'mono_camera:=true']) #launch sim node for ROS1
 
 
 

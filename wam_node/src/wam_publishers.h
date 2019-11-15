@@ -1,6 +1,7 @@
 #ifndef WAM_NODE_SRC_WAM_PUBLISHER_H_
 #define WAM_NODE_SRC_WAM_PUBLISHER_H_
 #include <chrono>
+#include <barrett/math/kinematics.h>
 using namespace std::chrono_literals;
 
 std::vector<std::string> kBhandJointNames = {
