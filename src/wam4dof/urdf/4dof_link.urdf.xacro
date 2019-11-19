@@ -11,7 +11,7 @@
 				<fourth_link_color />
 			</visual>
 			<collision>
-				<origin xyz="0 0 0" rpy="0 0 0" />
+				<origin xyz="0 0 0" rpy="0 0 ${pi/2}" />
 				<geometry>
 					<mesh filename="package://wam4dof/meshes/FourthLink.STL" />
 				</geometry>

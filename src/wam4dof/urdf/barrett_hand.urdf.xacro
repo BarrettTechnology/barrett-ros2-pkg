@@ -4,7 +4,11 @@
 
 	<macro name="barrett_hand" params="xyz rpy parent_link">
   <link name="bhand_base">
-    <default_inertial xyz="0 0 0" rpy="0 0 0" mass="0.1" />
+  <inertial>
+  	<mass value="0.8"/>
+	  <origin xyz="0 0 0" />  
+	  <inertia ixx="1.0" ixy="0.0" ixz="0.0" iyy="1.0" iyz="0.0" izz="1.0"/>
+	</inertial>
 	<visual>
       <origin rpy="1.57 0 -3.14" xyz="0.045 -0.0535 0.0148"/>
       <geometry name="link_bhand_base_visual">
@@ -13,7 +17,7 @@
       <base_color />
     </visual>
     <collision name="bhand_base_collision">
-      <origin rpy="0 0 0" xyz="0 0 0"/>
+      <origin rpy="1.57 0 -3.14" xyz="0.045 -0.0535 0.0148"/>
       <geometry name="link_bhand_base_collision">
         <mesh filename="package://wam7dof/meshes/bhand_base.STL" scale="0.001 0.001 0.001" />
       </geometry>
@@ -22,7 +26,7 @@
   </link>  
    <link name="bhand_link11">
     <inertial>
-  	  <mass value="0.01"/>
+  	  <mass value="0.1"/>
 	  <origin xyz="0 0 0" />  
 	  <inertia ixx="1.0" ixy="0.0" ixz="0.0" iyy="1.0" iyz="0.0" izz="1.0"/>
 	</inertial>
@@ -49,7 +53,7 @@
   #LINK BHAND LINK F21
   <link name="bhand_link21">
     <inertial>
-  	  <mass value="0.01"/>
+  	  <mass value="0.1"/>
 	  <origin xyz="0 0 0" />  
 	  <inertia ixx="1.0" ixy="0.0" ixz="0.0" iyy="1.0" iyz="0.0" izz="1.0"/>
 	</inertial>
@@ -76,7 +80,7 @@
   #LINK BHAND LINK F12
   <link name="bhand_link12">
     <inertial>
-  	  <mass value="0.01"/>
+  	  <mass value="0.1"/>
 	  <origin xyz="0 0 0" />  
 	  <inertia ixx="1.0" ixy="0.0" ixz="0.0" iyy="1.0" iyz="0.0" izz="1.0"/>
 	</inertial>
@@ -103,7 +107,7 @@
   #LINK BHAND LINK F22
   <link name="bhand_link22">
     <inertial>
-  	  <mass value="0.01"/>
+  	  <mass value="0.1"/>
 	  <origin xyz="0 0 0" />  
 	  <inertia ixx="1.0" ixy="0.0" ixz="0.0" iyy="1.0" iyz="0.0" izz="1.0"/>
 	</inertial>
@@ -130,7 +134,7 @@
   #LINK BHAND LINK F32
   <link name="bhand_link32">
     <inertial>
-  	  <mass value="0.01"/>
+  	  <mass value="0.1"/>
 	  <origin xyz="0 0 0" />  
 	  <inertia ixx="1.0" ixy="0.0" ixz="0.0" iyy="1.0" iyz="0.0" izz="1.0"/>
 	</inertial>
@@ -157,7 +161,7 @@
   #LINK BHAND LINK F13
   <link name="bhand_link13">
     <inertial>
-  	  <mass value="0.01"/>
+  	  <mass value="0.1"/>
 	  <origin xyz="0 0 0" />  
 	  <inertia ixx="1.0" ixy="0.0" ixz="0.0" iyy="1.0" iyz="0.0" izz="1.0"/>
 	</inertial>
@@ -184,7 +188,7 @@
   #LINK BHAND LINK F23
   <link name="bhand_link23">
     <inertial>
-  	  <mass value="0.01"/>
+  	  <mass value="0.1"/>
 	  <origin xyz="0 0 0" />  
 	  <inertia ixx="1.0" ixy="0.0" ixz="0.0" iyy="1.0" iyz="0.0" izz="1.0"/>
 	</inertial>
@@ -211,7 +215,7 @@
   #LINK BHAND LINK F33
   <link name="bhand_link33">
     <inertial>
-  	  <mass value="0.01"/>
+  	  <mass value="0.1"/>
 	  <origin xyz="0 0 0" />  
 	  <inertia ixx="1.0" ixy="0.0" ixz="0.0" iyy="1.0" iyz="0.0" izz="1.0"/>
 	</inertial>
@@ -320,6 +324,5 @@
      <joint_properties damping="100.0" friction="1000.0" />
      <dynamics damping="1000"/>
   </joint >
-  <palm_tactile_sensors/>
 	</macro>
 </robot>
