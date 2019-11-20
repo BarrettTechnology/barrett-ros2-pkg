@@ -6,14 +6,14 @@
 			<visual>
 				<origin xyz="0 0 0" rpy="0 0 ${pi/2}" />
 				<geometry>
-					<mesh filename="package://wam4dof/meshes/FourthLink.STL" />
+					<mesh filename="package://wam_description/meshes/wam4dof_link4.STL" />
 				</geometry>
 				<fourth_link_color />
 			</visual>
 			<collision>
 				<origin xyz="0 0 0" rpy="0 0 ${pi/2}" />
 				<geometry>
-					<mesh filename="package://wam4dof/meshes/FourthLink.STL" />
+					<mesh filename="package://wam_description/meshes/wam4dof_link4.STL" />
 				</geometry>
 			</collision>
 		</link>

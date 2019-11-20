@@ -10,7 +10,7 @@
 			<visual>
 				<origin xyz="0 0 0" rpy="0 0 ${pi/2}" />
 				<geometry>
-					<mesh filename="package://wam7dof/meshes/FourthLink.STL" />
+					<mesh filename="package://wam_description/meshes/wam7dof_link4.STL" />
 				</geometry>
 				<material name="">
 					<color rgba="0.666666666666667 0.63921568627451 0.556862745098039 1" />
@@ -19,7 +19,7 @@
 			<collision>
 				<origin xyz="0 0 0" rpy="0 0 ${pi/2}" />
 				<geometry>
-					<mesh filename="package://wam7dof/meshes/FourthLink.STL" />
+					<mesh filename="package://wam_description/meshes/wam7dof_link4.STL" />
 				</geometry>
 			</collision>
 		</link>
@@ -39,7 +39,7 @@
 			<visual>
 				<origin xyz="0 0.022 0" rpy="${pi} -${pi/2} 0" />
 				<geometry>
-					<mesh filename="package://wam7dof/meshes/FifthLink.STL" />
+					<mesh filename="package://wam_description/meshes/wam7dof_link5.STL" />
 				</geometry>
 				<material name="">
 					<color rgba="0.47843137254902 0.454901960784314 0.345098039215686 1" />
@@ -48,7 +48,7 @@
 			<collision>
 				<origin xyz="0 -0.05 0" rpy="0 0 0" />
 				<geometry>
-					<mesh filename="package://wam7dof/meshes/FifthLink.STL" />
+					<mesh filename="package://wam_description/meshes/wam7dof_link5.STL" />
 				</geometry>
 			</collision>
 		</link>
@@ -68,7 +68,7 @@
 			<visual>
 				<origin xyz="0 0.0075 0" rpy="${pi/2} 0 ${pi/2}" />
 				<geometry>
-					<mesh filename="package://wam7dof/meshes/SixthLink.STL" />
+					<mesh filename="package://wam_description/meshes/wam7dof_link6.STL" />
 				</geometry>
 				<material name="">
 					<color rgba="0.898039215686275 0.917647058823529 0.929411764705882 1" />
@@ -77,7 +77,7 @@
 			<collision>
 				<origin xyz="0 0 0" rpy="0 0 0" />
 				<geometry>
-					<mesh filename="package://wam7dof/meshes/SixthLink.STL" />
+					<mesh filename="package://wam_description/meshes/wam7dof_link6.STL" />
 				</geometry>
 			</collision>
 		</link>
@@ -97,7 +97,7 @@
 			<visual>
 				<origin xyz="0.0001 0.000097 -0.01" rpy="${pi/2} 0 0" />
 				<geometry>
-					<mesh filename="package://wam7dof/meshes/SeventhLink.STL" />
+					<mesh filename="package://wam_description/meshes/wam7dof_link7.STL" />
 				</geometry>
 				<material name="">
 					<color rgba="0.831372549019608 0.847058823529412 0.858823529411765 1" />
@@ -106,7 +106,7 @@
 			<collision>
 				<origin xyz="0 0 0" rpy="0 0 0" />
 				<geometry>
-					<mesh filename="package://wam7dof/meshes/SeventhLink.STL" />
+					<mesh filename="package://wam_description/meshes/wam7dof_link7.STL" />
 				</geometry>
 			</collision>
 		</link>

@@ -1,13 +1,13 @@
 <?xml version="1.0"?>
 <robot name="wam" xmlns:xacro="http://www.ros.org/wiki/xacro" xmlns:controller="http://playerstage.sourceforge.net/gazebo/xmlschema/#controller">
-	<include filename="$(find wam4dof)/urdf/common.urdf.xacro" />
-	<include filename="$(find wam4dof)/urdf/transmission.urdf.xacro" />
-	<include filename="$(find wam4dof)/urdf/wam.urdf.xacro" />
-	<include filename="$(find wam4dof)/urdf/4dof_link.urdf.xacro" />
-	<include filename="$(find wam4dof)/urdf/wrist_link.urdf.xacro" />
-	<include filename="$(find wam4dof)/urdf/fts.urdf.xacro" />
-	<include filename="$(find wam4dof)/urdf/barrett_hand.urdf.xacro" />
-  <include filename="$(find wam4dof)/urdf/mono_camera.urdf.xacro" />
+	<include filename="$(find wam_description)/urdf/common.urdf.xacro" />
+	<include filename="$(find wam_description)/urdf/transmission.urdf.xacro" />
+	<include filename="$(find wam_description)/urdf/wam_base.urdf.xacro" />
+	<include filename="$(find wam_description)/urdf/4dof_link.urdf.xacro" />
+	<include filename="$(find wam_description)/urdf/wrist_link.urdf.xacro" />
+	<include filename="$(find wam_description)/urdf/fts.urdf.xacro" />
+	<include filename="$(find wam_description)/urdf/barrett_hand.urdf.xacro" />
+  <include filename="$(find wam_description)/urdf/mono_camera.urdf.xacro" />
 	#4DOF link
 	<if value="${$(arg dof) == 4}">
 		<wam />

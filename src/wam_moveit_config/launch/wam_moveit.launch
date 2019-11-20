@@ -44,7 +44,7 @@
 		<arg name="stereo_camera" value="$(arg stereo_camera)" />
 	</include>
 	<!-- If needed, broadcast static tf for robot root -->
-	<arg name="urdf_path" default="$(find wam4dof)/urdf/wam4dof.urdf.xacro" />
+	<arg name="urdf_path" default="$(find wam_description)/urdf/wam.urdf.xacro" />
 	<!-- We do not have a robot connected, so publish fake joint states -->
 	<node name="joint_state_publisher" pkg="joint_state_publisher" type="joint_state_publisher">
 		<param name="use_gui" value="false" />

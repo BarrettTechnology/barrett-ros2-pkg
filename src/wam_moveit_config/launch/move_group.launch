@@ -10,7 +10,7 @@
   <arg name="info" default="$(arg debug)" />
   <arg unless="$(arg info)" name="command_args" value="" />
   <arg     if="$(arg info)" name="command_args" value="--debug" />
-<arg name="urdf_path" default="$(find wam4dof)/urdf/wam4dof.urdf.xacro"/>
+<arg name="urdf_path" default="$(find wam_description)/urdf/wam.urdf.xacro" />
   <!-- move_group settings -->
   <arg name="pipeline" default="ompl" />
   <arg name="allow_trajectory_execution" default="true"/>
