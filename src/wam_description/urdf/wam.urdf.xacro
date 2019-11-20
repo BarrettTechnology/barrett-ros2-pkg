@@ -10,7 +10,7 @@
   <include filename="$(find wam_description)/urdf/mono_camera.urdf.xacro" />
 	#4DOF link
 	<if value="${$(arg dof) == 4}">
-		<wam />
+		<wam_base />
 		<four_dof_link parent_link="ThirdLink" />
 		<gravity_off dof="4" hand="$(arg barrett_hand)" />
 		<property name="parent_link" value="FourthLink" />
@@ -20,7 +20,7 @@
 	</if>
 	#7DOF link
 	<if value="${$(arg dof) == 7}">
-		<wam />
+		<wam_base />
 		<wrist_link parent_link="ThirdLink" />
 		<gravity_off dof="7" hand="$(arg barrett_hand)" />
 		<property name="parent_link" value="SeventhLink" />

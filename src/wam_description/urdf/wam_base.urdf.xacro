@@ -24,9 +24,6 @@
 			<parent link="world" />
 			<child link="base_link" />
 		</joint>
-	</macro>
-	<macro name="wam">
-		<wam_base />
 		<link name="FirstLink">
 			<default_inertial xyz="0 0.186 0" rpy="0 ${pi/2} ${pi}" mass="0.1" />
 			<visual>
