@@ -671,7 +671,7 @@
 					base
 				</child>
 				<pose>
-					0 0 0 0 0 0
+					0 0 0 0 0 -1.57
 				</pose>
 			</joint>
 		</gazebo>

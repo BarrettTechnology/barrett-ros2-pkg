@@ -324,5 +324,6 @@
      <joint_properties damping="100.0" friction="1000.0" />
      <dynamics damping="1000"/>
   </joint >
+  <palm_tactile_sensors/>
 	</macro>
 </robot>

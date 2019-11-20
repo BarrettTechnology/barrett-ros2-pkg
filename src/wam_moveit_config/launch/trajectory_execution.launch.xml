@@ -23,8 +23,8 @@
 	<param name="trajectory_execution/allowed_start_tolerance" value="0.01" />
 	<!-- default 0.01 -->
 	<!-- Load the robot specific controller manager; this sets the moveit_controller_manager ROS parameter -->
-	<arg name="moveit_controller_manager" default="wam4dof" />
-	<include file="$(find wam_moveit)/launch/$(arg moveit_controller_manager)_moveit_controller_manager.launch.xml">
+	<arg name="moveit_controller_manager" default="wam" />
+	<include file="$(find wam_moveit_config)/launch/$(arg moveit_controller_manager)_moveit_controller_manager.launch.xml">
 		<arg name="4dof" value="$(arg 4dof)" />
 		<arg name="4dof_fts" value="$(arg 4dof_fts)" />
 		<arg name="4dof_bhand" value="$(arg 4dof_bhand)" />

@@ -12,16 +12,16 @@
   <arg name="bhand_fts" default="false" />
 
   <!-- Load joint controller configurations from YAML file to parameter server -->
-  <rosparam if="$(arg 4dof)" file="$(find wam_moveit)/config/4dof_ros_controllers.yaml" command="load"/>
-  <rosparam if="$(arg 4dof_fts)" file="$(find wam_moveit)/config/4dof_ros_controllers.yaml" command="load"/>
-  <rosparam if="$(arg 4dof_bhand)" file="$(find wam_moveit)/config/4dof_hand_ros_controllers.yaml" command="load"/>
-  <rosparam if="$(arg 4dof_fts_bhand)" file="$(find wam_moveit)/config/4dof_hand_ros_controllers.yaml" command="load"/>
-  <rosparam if="$(arg 7dof)" file="$(find wam_moveit)/config/7dof_ros_controllers.yaml" command="load"/>
-  <rosparam if="$(arg 7dof_fts)" file="$(find wam_moveit)/config/7dof_ros_controllers.yaml" command="load"/>
-  <rosparam if="$(arg 7dof_bhand)" file="$(find wam_moveit)/config/7dof_hand_ros_controllers.yaml" command="load"/>
-  <rosparam if="$(arg 7dof_fts_bhand)" file="$(find wam_moveit)/config/7dof_hand_ros_controllers.yaml" command="load"/>
-  <rosparam if="$(arg bhand)" file="$(find wam_moveit)/config/bhand_ros_controllers.yaml" command="load"/>
-  <rosparam if="$(arg bhand_fts)" file="$(find wam_moveit)/config/bhand_ros_controllers.yaml" command="load"/>
+  <rosparam if="$(arg 4dof)" file="$(find wam_moveit_config)/config/4dof_ros_controllers.yaml" command="load"/>
+  <rosparam if="$(arg 4dof_fts)" file="$(find wam_moveit_config)/config/4dof_ros_controllers.yaml" command="load"/>
+  <rosparam if="$(arg 4dof_bhand)" file="$(find wam_moveit_config)/config/4dof_hand_ros_controllers.yaml" command="load"/>
+  <rosparam if="$(arg 4dof_fts_bhand)" file="$(find wam_moveit_config)/config/4dof_hand_ros_controllers.yaml" command="load"/>
+  <rosparam if="$(arg 7dof)" file="$(find wam_moveit_config)/config/7dof_ros_controllers.yaml" command="load"/>
+  <rosparam if="$(arg 7dof_fts)" file="$(find wam_moveit_config)/config/7dof_ros_controllers.yaml" command="load"/>
+  <rosparam if="$(arg 7dof_bhand)" file="$(find wam_moveit_config)/config/7dof_hand_ros_controllers.yaml" command="load"/>
+  <rosparam if="$(arg 7dof_fts_bhand)" file="$(find wam_moveit_config)/config/7dof_hand_ros_controllers.yaml" command="load"/>
+  <rosparam if="$(arg bhand)" file="$(find wam_moveit_config)/config/bhand_ros_controllers.yaml" command="load"/>
+  <rosparam if="$(arg bhand_fts)" file="$(find wam_moveit_config)/config/bhand_ros_controllers.yaml" command="load"/>
 
   <!-- Load the controllers -->
   <node if="$(arg 4dof)" name="controller_spawner" pkg="controller_manager" type="spawner" respawn="false"

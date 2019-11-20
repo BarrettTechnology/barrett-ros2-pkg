@@ -7,3 +7,4 @@ catkin_make install --pkg bhand_msgs
 source ~/barrett-ros2-pkg/devel/setup.bash
 catkin_make install --pkg wam_sim_node
 catkin_make install --pkg wam_demos
+catkin_make
