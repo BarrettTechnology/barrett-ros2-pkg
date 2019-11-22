@@ -15,19 +15,17 @@
 bool trajStatus;
 bool checkMsg(wam_msgs::RTJointPositions msg, std::vector<double> msg1) {
   int count = 0;
-   ROS_ERROR("Reach here size 1 %d size 2 %d ", msg.joint_states.size(), msg1.size());
   for (int i = 0; i < msg.joint_states.size(); i++) {
-    ROS_ERROR("Reach here %d", i);
     if (msg.joint_states.at(i) == msg1.at(i)) {
       count = count + 1;
     }
   }
-  ROS_ERROR("Reach here");
   if (count == msg.joint_states.size()) {
     return true;
   }
   return false;
 }
+
 
 void playJointPositions(std::string bag_name, ros::Publisher rt_joint_position_publisher,
           ros::ServiceClient joint_position_move_client) {
@@ -38,6 +36,7 @@ void playJointPositions(std::string bag_name, ros::Publisher rt_joint_position_p
   ros::Time current_msg_time;
   ros::Time prev_msg_time;
   bool first_check = true;
+  bool second_check = true;
   std::vector<double> prev_msg;
   for (rosbag::MessageInstance const message_instance : rosbag::View(wam_bag)) {
     ros::Time current_time = ros::Time::now();
@@ -54,13 +53,16 @@ void playJointPositions(std::string bag_name, ros::Publisher rt_joint_position_p
         ROS_ERROR("Could not move to start Pose");
         exit(0);
       }
+      first_check = false;
       prev_msg_time = current_msg_time;
     }
     wam_msgs::RTJointPositions::ConstPtr rt_bag_msg =
         message_instance.instantiate<wam_msgs::RTJointPositions>();
-    if (first_check) {
-      prev_msg = (*rt_bag_msg).joint_states;
-      first_check = false;
+    if (second_check) {
+      if (rt_bag_msg != nullptr) {
+        prev_msg = rt_bag_msg->joint_states;
+        second_check = false;
+      }
     }
     if (rt_bag_msg != nullptr) {
       while ((current_time - prevTime).toSec() <
@@ -72,7 +74,7 @@ void playJointPositions(std::string bag_name, ros::Publisher rt_joint_position_p
       if (!checkMsg(*rt_bag_msg, prev_msg)) {
         rt_joint_position_publisher.publish(rt_bag_msg);
       }
-      prev_msg = (*rt_bag_msg).joint_states;
+      prev_msg = rt_bag_msg->joint_states;
     }
   }
   wam_bag.close();

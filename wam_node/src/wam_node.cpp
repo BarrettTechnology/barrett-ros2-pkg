@@ -66,72 +66,6 @@
 
 using namespace barrett;
 
-template <size_t DOF>
-int wam_main(ProductManager &pm, systems::Wam<DOF> *wam,
-             bool found_wam, bool found_hand) {
-  BARRETT_UNITS_TEMPLATE_TYPEDEFS(DOF);
-  rclcpp::Rate loop_rate(kPublishFrequency);
-  SafetyModule *sm = pm.getSafetyModule();
-  if (found_wam) {
-    wam->gravityCompensate(true);
-    pm.getSafetyModule()->setVelocityLimit(1.5);
-    pm.getSafetyModule()->setTorqueLimit(3.0);
-  }
-  if (found_wam && found_hand) { //found wam and hand.
-    Hand *hand = pm.getHand();
-    jp_type jp_init = wam->getJointPositions();
-    jp_init[3] -= 0.35;  // move j3 to allow room for BarrettHand initialization
-    btsleep(0.5);
-    wam->moveTo(jp_init);
-    btsleep(0.5);
-    hand->initialize();
-    hand->update();
-    //WAMPublisher publishes hand and WAM joint states.
-    auto publish_node = std::make_shared<WamPublishers<DOF>>(*wam, pm, found_hand);
-    auto service_node = std::make_shared<WamServices<DOF>>(*wam, pm);
-    auto subscriber_node = std::make_shared<WamSubscribers<DOF>>(*wam, pm);
-    auto bhand_services_node = std::make_shared<BhandServices>(*pm.getHand());
-    while (rclcpp::ok() &&
-           pm.getSafetyModule()->getMode() == SafetyModule::ACTIVE) {
-      rclcpp::spin_some(publish_node);
-      rclcpp::spin_some(service_node);
-      rclcpp::spin_some(subscriber_node);
-      rclcpp::spin_some(bhand_services_node);
-      subscriber_node->updateRT();
-      loop_rate.sleep();
-    }
-    customWaitForMode(SafetyModule::IDLE, sm, subscriber_node);
-    rclcpp::shutdown();
-  } else if (found_wam && !found_hand) { //found only wam, no hand
-    auto publish_node = std::make_shared<WamPublishers<DOF>>(*wam, pm, found_hand);
-    auto service_node = std::make_shared<WamServices<DOF>>(*wam, pm);
-    auto subscriber_node = std::make_shared<WamSubscribers<DOF>>(*wam, pm);
-    while (rclcpp::ok() &&
-           pm.getSafetyModule()->getMode() == SafetyModule::ACTIVE) {
-      rclcpp::spin_some(publish_node);
-      rclcpp::spin_some(service_node);
-      rclcpp::spin_some(subscriber_node);
-      subscriber_node->updateRT();
-      loop_rate.sleep();
-    }
-    customWaitForMode(SafetyModule::IDLE, sm, subscriber_node);
-    rclcpp::shutdown();
-  } else if (found_hand && !found_wam) { //found only hand. Launch a BhandPublish node
-    Hand *hand = pm.getHand();
-    hand->initialize();
-    hand->update();
-    auto bhand_services_node = std::make_shared<BhandServices>(*pm.getHand());
-    auto bhand_publisher_node = std::make_shared<BhandPublishers>(*pm.getHand());
-    while (rclcpp::ok()) {
-      rclcpp::spin_some(bhand_services_node);
-      rclcpp::spin_some(bhand_publisher_node);
-      loop_rate.sleep();
-    }
-    rclcpp::shutdown();
-  }
-  return 0;
-}
-
 // Wait until desired mode reached
 void customWaitForMode(enum SafetyModule::SafetyMode mode, SafetyModule *sm,
                        std::shared_ptr<rclcpp::Node> node,
@@ -166,6 +100,72 @@ bool customWaitForWAM(ProductManager &pm, std::shared_ptr<rclcpp::Node> node) {
     detail::waitForEnter();
   }
   return true;
+}
+
+template <size_t DOF>
+int wam_main(ProductManager &pm, systems::Wam<DOF> *wam,
+             bool found_wam, bool found_hand) {
+  BARRETT_UNITS_TEMPLATE_TYPEDEFS(DOF);
+  rclcpp::Rate loop_rate(kPublishFrequency);
+  SafetyModule *sm = pm.getSafetyModule();
+  if (found_wam) {
+    wam->gravityCompensate(true);
+    pm.getSafetyModule()->setVelocityLimit(1.5);
+    pm.getSafetyModule()->setTorqueLimit(3.0);
+  }
+  if (found_wam && found_hand) { //found wam and hand.
+    Hand *hand = pm.getHand();
+    jp_type jp_init = wam->getJointPositions();
+    jp_init[3] -= 0.35;  // move j3 to allow room for BarrettHand initialization
+    btsleep(0.5);
+    wam->moveTo(jp_init);
+    btsleep(0.5);
+    hand->initialize();
+    hand->update();
+    //WAMPublisher publishes hand and WAM joint states.
+    auto publish_node = std::make_shared<WamPublishers<DOF>>(*wam, pm, found_hand);
+    auto service_node = std::make_shared<WamServices<DOF>>(*wam, pm);
+    auto subscriber_node = std::make_shared<WamSubscribers<DOF>>(*wam, pm);
+    auto bhand_services_node = std::make_shared<BhandServices>(*pm.getHand());
+    while (rclcpp::ok() &&
+           pm.getSafetyModule()->getMode() == SafetyModule::ACTIVE) {
+      rclcpp::spin_some(publish_node);
+      rclcpp::spin_some(service_node);
+      rclcpp::spin_some(subscriber_node);
+      rclcpp::spin_some(bhand_services_node);
+      subscriber_node->updateRT();
+      loop_rate.sleep();
+    }
+    customWaitForMode(SafetyModule::IDLE, sm, publish_node);
+    rclcpp::shutdown();
+  } else if (found_wam && !found_hand) { //found only wam, no hand
+    auto publish_node = std::make_shared<WamPublishers<DOF>>(*wam, pm, found_hand);
+    auto service_node = std::make_shared<WamServices<DOF>>(*wam, pm);
+    auto subscriber_node = std::make_shared<WamSubscribers<DOF>>(*wam, pm);
+    while (rclcpp::ok() &&
+           pm.getSafetyModule()->getMode() == SafetyModule::ACTIVE) {
+      rclcpp::spin_some(publish_node);
+      rclcpp::spin_some(service_node);
+      rclcpp::spin_some(subscriber_node);
+      subscriber_node->updateRT();
+      loop_rate.sleep();
+    }
+    customWaitForMode(SafetyModule::IDLE, sm, publish_node);
+    rclcpp::shutdown();
+  } else if (found_hand && !found_wam) { //found only hand. Launch a BhandPublish node
+    Hand *hand = pm.getHand();
+    hand->initialize();
+    hand->update();
+    auto bhand_services_node = std::make_shared<BhandServices>(*pm.getHand());
+    auto bhand_publisher_node = std::make_shared<BhandPublishers>(*pm.getHand());
+    while (rclcpp::ok()) {
+      rclcpp::spin_some(bhand_services_node);
+      rclcpp::spin_some(bhand_publisher_node);
+      loop_rate.sleep();
+    }
+    rclcpp::shutdown();
+  }
+  return 0;
 }
 
 int main(int argc, char **argv) {
