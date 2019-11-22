@@ -28,13 +28,13 @@ class WamPublishers : public rclcpp::Node {
     /*Create a timer for each publisher. Automatically triggers the callback
      * function every 2ms*/
     joint_position_pub_timer_ = this->create_wall_timer(
-        1ms, std::bind(&WamPublishers::publishJointPositions, this));
+        2ms, std::bind(&WamPublishers::publishJointPositions, this));
     tool_pose_pub_timer_ = this->create_wall_timer(
-        1ms, std::bind(&WamPublishers::publishCartPose, this));
+        2ms, std::bind(&WamPublishers::publishCartPose, this));
     tool_velocity_pub_timer_ = this->create_wall_timer(
-        1ms, std::bind(&WamPublishers::publishToolVelocity, this));
+        2ms, std::bind(&WamPublishers::publishToolVelocity, this));
     joint_velocity_pub_timer_ = this->create_wall_timer(
-        1ms, std::bind(&WamPublishers::publishJointVelocities, this));
+        2ms, std::bind(&WamPublishers::publishJointVelocities, this));
     if (found_hand_) {  // if hand is present, publish hand joint states
       hand_ = pm.getHand();
       joint_position_msg_.position.resize(DOF + kBhandJointNames.size());

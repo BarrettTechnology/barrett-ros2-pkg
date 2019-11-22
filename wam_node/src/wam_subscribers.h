@@ -3,8 +3,8 @@
 #include <boost/tuple/tuple.hpp>
 
 #include <barrett/log.h>
-static const int kPublishFrequency = 1000;
-rclcpp::Time kRtMsgTimeout(0,50000000);  //Timeout for RT messages: 0.5 seconds
+static const int kPublishFrequency = 500;
+rclcpp::Time kRtMsgTimeout(0,500000000);  //Timeout for RT messages: 0.5 seconds
 static const double kCartesianSpeed = 0.03; // Default Cartesian Velocity
 const double kDefaultRateLimits = 1;        // 1m/s or 1rad/s
 template <size_t DOF>
@@ -335,10 +335,11 @@ void WamSubscribers<DOF>::rtJointVelocityCb(
 
 template <size_t DOF>
 void WamSubscribers<DOF>::startLogging() {
-  systems::TupleGrouper<double, jp_type> tg;
+  systems::TupleGrouper<double, jp_type, jp_type> tg;
 	systems::forceConnect(ramp_.output, tg.template getInput<0>());
 	systems::forceConnect(jp_track_.output, tg.template getInput<1>());
-	typedef boost::tuple<double, jp_type> tuple_type;
+  systems::forceConnect(wam_.jpOutput, tg.template getInput<2>());
+	typedef boost::tuple<double, jp_type, jp_type> tuple_type;
 	const size_t PERIOD_MULTIPLIER = 1;
   	char tmpFile[] = "/tmp/btXXXXXX";
 	if (mkstemp(tmpFile) == -1) {
@@ -374,7 +375,8 @@ void WamSubscribers<DOF>::updateRT() {
       //start at current position
       jp_track_.setValue(wam_.getJointPositions());
       joint_rate_limiter_.setLimit(jp_rate_limits_);
-      wam_.trackReferenceSignal(jp_track_.output);
+      systems::forceConnect(jp_track_.output, joint_rate_limiter_.input);
+      wam_.trackReferenceSignal(joint_rate_limiter_.output);
       logging = true;
       std::thread thread(&WamSubscribers::startLogging,this);
       thread.detach(); 

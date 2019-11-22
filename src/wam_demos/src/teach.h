@@ -148,7 +148,7 @@ void Teach::startTeaching() {
     ROS_ERROR("Could not idle WAM");
     exit(0);
   }
-  ros::Rate loop_rate(1000);
+  ros::Rate loop_rate(500);
   while (ros::ok() && teaching_) {
     ros::spinOnce();
     loop_rate.sleep();

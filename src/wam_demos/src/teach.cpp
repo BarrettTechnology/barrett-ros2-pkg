@@ -126,7 +126,7 @@ void parseArgs(int argc, char** argv, int& option, std::string& ros_bag_name) {
 int main(int argc, char** argv) {
   ros::init(argc, argv, "wam_teach");
   ros::NodeHandle n;
-  ros::Rate loop_rate(1000);
+  ros::Rate loop_rate(500);
   mkdir("wam_rosbags", S_IRWXU | S_IRWXG | S_IROTH | S_IXOTH); //make a "wam_rosbags" directory to store rosbags
   std::string ros_bag_name = "wam.bag"; //default bag name
   int option = 0;

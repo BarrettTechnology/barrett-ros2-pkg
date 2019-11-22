@@ -3,6 +3,7 @@
 #include <rosbag/view.h>
 #include <iostream>
 #include <thread>
+#include <stdlib.h>
 #include "std_msgs/Bool.h"
 #include "sensor_msgs/JointState.h"
 #include "std_msgs/Header.h"
@@ -13,10 +14,12 @@
 #include "wam_srvs/Idle.h"
 #include "wam_srvs/JointMove.h"
 bool trajStatus;
+double threshold = 0.001;
+
 bool checkMsg(wam_msgs::RTJointPositions msg, std::vector<double> msg1) {
   int count = 0;
   for (int i = 0; i < msg.joint_states.size(); i++) {
-    if (msg.joint_states.at(i) == msg1.at(i)) {
+    if (abs(msg.joint_states.at(i) - msg1.at(i)) < threshold) {
       count = count + 1;
     }
   }
@@ -66,14 +69,12 @@ void playJointPositions(std::string bag_name, ros::Publisher rt_joint_position_p
     }
     if (rt_bag_msg != nullptr) {
       while ((current_time - prevTime).toSec() <
-             (current_msg_time - prev_msg_time).toSec()) { //wait until (current_msg_time - prev_msg_time) has passed.
+             (current_msg_time - prev_msg_time).toSec()) {  // wait until (current_msg_time - prev_msg_time) has passed
         current_time = ros::Time::now();
       }
       prev_msg_time = current_msg_time;
       prevTime = current_time;
-      if (!checkMsg(*rt_bag_msg, prev_msg)) {
-        rt_joint_position_publisher.publish(rt_bag_msg);
-      }
+      rt_joint_position_publisher.publish(rt_bag_msg);
       prev_msg = rt_bag_msg->joint_states;
     }
   }
@@ -230,7 +231,7 @@ void trajStatusCB(const std_msgs::Bool::ConstPtr& msg) {
 void monitorTrajStatus() {
   ros::NodeHandle n_;
   ros::Subscriber traj_status_sub = n_.subscribe("/wam/trajectoryStatus", 100, trajStatusCB);
-  ros::Rate loop_rate(1000);
+  ros::Rate loop_rate(500);
   while (ros::ok()) {
     ros::spinOnce();
     loop_rate.sleep();
@@ -242,7 +243,7 @@ int main(int argc, char** argv) {
   ros::NodeHandle n;
   trajStatus = true;
   std::string input;
-  ros::Rate loop_rate(1000);
+  ros::Rate loop_rate(500);
   std::string ros_bag_name = "wam.bag";
   if (argc > 1) {
     ros_bag_name = argv[1];
