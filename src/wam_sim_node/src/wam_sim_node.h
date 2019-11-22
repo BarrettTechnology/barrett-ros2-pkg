@@ -45,7 +45,7 @@ double kMaxVelocityScalingFactor = 0.1;  //Set a scaling factor for optionally r
 const char kZeroCalConfigPath4[] = "/etc/barrett/calibration_data/wam4/zerocal.conf";
 const char kZeroCalConfigPath7[] = "/etc/barrett/calibration_data/wam7w/zerocal.conf";
 double kRtTimeout_s = 0.5; //timeout for realtime messages
-const double kPublishFrequency = 250;
+const double kPublishFrequency = 10;
 const double kMaxVelocity = 10; //Maximum joint velocity, as specified in srdf files
 std::vector<std::string> kBhandJointNames = {
     "bhand_j11_joint", "bhand_j12_joint", "bhand_j13_joint", "bhand_j21_joint",

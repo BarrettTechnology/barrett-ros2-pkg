@@ -3,8 +3,8 @@
 #include <boost/tuple/tuple.hpp>
 
 #include <barrett/log.h>
-static const int kPublishFrequency = 250;
-rclcpp::Time kRtMsgTimeout(0,500000000);  //Timeout for RT messages: 0.5 seconds
+static const int kPublishFrequency = 1000;
+rclcpp::Time kRtMsgTimeout(0,50000000);  //Timeout for RT messages: 0.5 seconds
 static const double kCartesianSpeed = 0.03; // Default Cartesian Velocity
 const double kDefaultRateLimits = 1;        // 1m/s or 1rad/s
 template <size_t DOF>
@@ -99,7 +99,8 @@ protected:
   bool new_rt_cmd_; //Indicator for new command
   double linear_velocity_mag_, angular_velocity_mag_;
   //Message Times
-  rclcpp::Time rt_joint_position_msg_time_; 
+  rclcpp::Time rt_joint_position_msg_time_;
+  rclcpp::Time prev_joint_position_msg_time_;
   rclcpp::Time rt_linear_angular_velocity_msg_time_; 
   rclcpp::Time rt_linear_velocity_msg_time_;
   rclcpp::Time rt_angular_velocity_msg_time_;
@@ -108,6 +109,7 @@ protected:
   rclcpp::Time rt_cart_orientation_msg_time_;
   rclcpp::Time rt_joint_velocity_msg_time_;
   jp_type jp_cmd_, jp_rate_limits_;
+  jp_type prev_jp_cmd_;
   cp_type rt_linear_velocity_cmd_, rt_cartesian_position_cmd_,
       rt_cartesian_position_rate_limits_;
   jv_type rt_joint_velocity_cmd_;
@@ -118,6 +120,7 @@ protected:
   Multiplier<double, math::Vector<3>::type, math::Vector<3>::type> angular_velocity_mult_;
   systems::TupleGrouper<cp_type, Eigen::Quaterniond> rt_pose_cmd_;
   systems::ExposedOutput<jp_type> jp_track_;
+  systems::FirstOrderFilter<jp_type> jp_filter_;
   systems::TupleGrouper<double, jp_type> tg_;
   typedef boost::tuple<double, jp_type> tuple_type_;
   systems::RateLimiter<jp_type> joint_rate_limiter_;
@@ -356,7 +359,7 @@ void WamSubscribers<DOF>::startLogging() {
 	printf("Logging stopped.\n");
 
 	log::Reader<tuple_type> lr(tmpFile);
-	lr.exportCSV("ROS_TEST_");
+	lr.exportCSV("ros_logging.csv");
 	std::remove(tmpFile);
 
 
@@ -371,18 +374,18 @@ void WamSubscribers<DOF>::updateRT() {
       //start at current position
       jp_track_.setValue(wam_.getJointPositions());
       joint_rate_limiter_.setLimit(jp_rate_limits_);
-     // systems::forceConnect(jp_track_.output, joint_rate_limiter_.input);
-   //  wam_.trackReferenceSignal(joint_rate_limiter_.output);
-       wam_.trackReferenceSignal(jp_track_.output);
+      wam_.trackReferenceSignal(jp_track_.output);
       logging = true;
       std::thread thread(&WamSubscribers::startLogging,this);
-      thread.detach();
+      thread.detach(); 
     } else if (new_rt_cmd_) {
       jp_track_.setValue(jp_cmd_);
-     // joint_rate_limiter_.setLimit(jp_rate_limits_);
+      joint_rate_limiter_.setLimit(jp_rate_limits_);
     }
     rt_joint_position_status_ = true;
     new_rt_cmd_ = false;
+    prev_joint_position_msg_time_ = rt_joint_position_msg_time_;
+    prev_jp_cmd_ = jp_cmd_;
     // Checks if linear velocity message is within timeout
   } else if (rclcpp::Time(rt_linear_angular_velocity_msg_time_.nanoseconds() + kRtMsgTimeout.nanoseconds())  > rclcpp::Clock().now()) {
     //Checks if systems have been initialized

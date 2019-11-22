@@ -13,6 +13,22 @@
 #include "wam_srvs/Idle.h"
 #include "wam_srvs/JointMove.h"
 bool trajStatus;
+bool checkMsg(wam_msgs::RTJointPositions msg, std::vector<double> msg1) {
+  int count = 0;
+   ROS_ERROR("Reach here size 1 %d size 2 %d ", msg.joint_states.size(), msg1.size());
+  for (int i = 0; i < msg.joint_states.size(); i++) {
+    ROS_ERROR("Reach here %d", i);
+    if (msg.joint_states.at(i) == msg1.at(i)) {
+      count = count + 1;
+    }
+  }
+  ROS_ERROR("Reach here");
+  if (count == msg.joint_states.size()) {
+    return true;
+  }
+  return false;
+}
+
 void playJointPositions(std::string bag_name, ros::Publisher rt_joint_position_publisher,
           ros::ServiceClient joint_position_move_client) {
   rosbag::Bag wam_bag;
@@ -22,6 +38,7 @@ void playJointPositions(std::string bag_name, ros::Publisher rt_joint_position_p
   ros::Time current_msg_time;
   ros::Time prev_msg_time;
   bool first_check = true;
+  std::vector<double> prev_msg;
   for (rosbag::MessageInstance const message_instance : rosbag::View(wam_bag)) {
     ros::Time current_time = ros::Time::now();
     current_msg_time = message_instance.getTime();
@@ -37,11 +54,14 @@ void playJointPositions(std::string bag_name, ros::Publisher rt_joint_position_p
         ROS_ERROR("Could not move to start Pose");
         exit(0);
       }
-      first_check = false;
       prev_msg_time = current_msg_time;
     }
     wam_msgs::RTJointPositions::ConstPtr rt_bag_msg =
         message_instance.instantiate<wam_msgs::RTJointPositions>();
+    if (first_check) {
+      prev_msg = (*rt_bag_msg).joint_states;
+      first_check = false;
+    }
     if (rt_bag_msg != nullptr) {
       while ((current_time - prevTime).toSec() <
              (current_msg_time - prev_msg_time).toSec()) { //wait until (current_msg_time - prev_msg_time) has passed.
@@ -49,7 +69,10 @@ void playJointPositions(std::string bag_name, ros::Publisher rt_joint_position_p
       }
       prev_msg_time = current_msg_time;
       prevTime = current_time;
-      rt_joint_position_publisher.publish(rt_bag_msg);
+      if (!checkMsg(*rt_bag_msg, prev_msg)) {
+        rt_joint_position_publisher.publish(rt_bag_msg);
+      }
+      prev_msg = (*rt_bag_msg).joint_states;
     }
   }
   wam_bag.close();
@@ -205,7 +228,7 @@ void trajStatusCB(const std_msgs::Bool::ConstPtr& msg) {
 void monitorTrajStatus() {
   ros::NodeHandle n_;
   ros::Subscriber traj_status_sub = n_.subscribe("/wam/trajectoryStatus", 100, trajStatusCB);
-  ros::Rate loop_rate(250);
+  ros::Rate loop_rate(1000);
   while (ros::ok()) {
     ros::spinOnce();
     loop_rate.sleep();
@@ -217,7 +240,7 @@ int main(int argc, char** argv) {
   ros::NodeHandle n;
   trajStatus = true;
   std::string input;
-  ros::Rate loop_rate(50);
+  ros::Rate loop_rate(1000);
   std::string ros_bag_name = "wam.bag";
   if (argc > 1) {
     ros_bag_name = argv[1];
