@@ -5,8 +5,8 @@ template <size_t DOF>
 class WamServices : public rclcpp::Node {
   BARRETT_UNITS_TEMPLATE_TYPEDEFS(DOF);
 public:
-  explicit WamServices(systems::Wam<DOF> &wam, ProductManager &pm)
-      : Node("WamServices"), wam_(wam), pm_(pm) {
+  explicit WamServices(systems::Wam<DOF> &wam, ProductManager &pm, Hand* hand, bool found_hand)
+      : Node("WamServices"), wam_(wam), pm_(pm), found_hand_(found_hand), hand_(hand) {
     auto move_home_cb =
         [this](
             const std::shared_ptr<rmw_request_id_t> request_header,
@@ -16,6 +16,10 @@ public:
       (void)request_header; 
       if (request->move_home == true) {
         RCLCPP_INFO(this->get_logger(), "Moving WAM Home");
+        if (found_hand_) {
+          this->hand_->open(Hand::GRASP, true);
+          this->hand_->close(Hand::SPREAD, true);
+        }
         this->wam_.moveHome();
         response->response = true;
       }
@@ -242,6 +246,7 @@ public:
   }
 
  protected:
+  bool found_hand_;
   rclcpp::Service<wam_srvs::srv::MoveToHome>::SharedPtr move_to_home_srv_;
   rclcpp::Service<wam_srvs::srv::GravityCompensate>::SharedPtr
       gravity_comp_srv_;
@@ -265,5 +270,6 @@ public:
       set_velocity_limit_srv_;
   systems::Wam<DOF> &wam_;
   ProductManager &pm_;
+  Hand *hand_;
 };
 #endif // WAM_NODE_SRC_WAM_SERVICES_H_

@@ -124,7 +124,7 @@ int wam_main(ProductManager &pm, systems::Wam<DOF> *wam,
     hand->update();
     //WAMPublisher publishes hand and WAM joint states.
     auto publish_node = std::make_shared<WamPublishers<DOF>>(*wam, pm, found_hand);
-    auto service_node = std::make_shared<WamServices<DOF>>(*wam, pm);
+    auto service_node = std::make_shared<WamServices<DOF>>(*wam, pm, pm.getHand(), found_hand);
     auto subscriber_node = std::make_shared<WamSubscribers<DOF>>(*wam, pm);
     auto bhand_services_node = std::make_shared<BhandServices>(*pm.getHand());
     while (rclcpp::ok() &&
@@ -140,7 +140,7 @@ int wam_main(ProductManager &pm, systems::Wam<DOF> *wam,
     rclcpp::shutdown();
   } else if (found_wam && !found_hand) { //found only wam, no hand
     auto publish_node = std::make_shared<WamPublishers<DOF>>(*wam, pm, found_hand);
-    auto service_node = std::make_shared<WamServices<DOF>>(*wam, pm);
+    auto service_node = std::make_shared<WamServices<DOF>>(*wam, pm, pm.getHand(), found_hand); 
     auto subscriber_node = std::make_shared<WamSubscribers<DOF>>(*wam, pm);
     while (rclcpp::ok() &&
            pm.getSafetyModule()->getMode() == SafetyModule::ACTIVE) {
