@@ -182,29 +182,6 @@ public:
       this->wam_.moveTo(pose, false);
       response->response = true;
     };
-    auto joint_trajectory_move_cb =
-        [this](const std::shared_ptr<rmw_request_id_t> request_header,
-            const std::shared_ptr<wam_srvs::srv::JointTrajectoryMove::Request> request,
-            std::shared_ptr<wam_srvs::srv::JointTrajectoryMove::Response> response)
-        -> void {
-      RCLCPP_INFO(this->get_logger(),
-                  "Moving WAM to commanded Joint Trajectory");
-      (void)request_header;
-      for (int i = 0; i < (int)request->joint_trajectory.points.size(); i++) {
-        trajectory_msgs::msg::JointTrajectoryPoint traj_point = request->joint_trajectory.points[i];
-        if (traj_point.positions.size() != DOF) {
-          response->response = false; //notify client that trajectory not completed
-          break;
-        } else {
-          jp_type jp;
-          for (int j = 0; j < (int)DOF; j++) {
-            jp(j) = traj_point.positions[j];
-          }
-          this->wam_.moveTo(jp, false);
-        }
-      }
-      response->response = true;
-    };
     auto set_velocity_limit_cb =
         [this](const std::shared_ptr<rmw_request_id_t> request_header,
             const std::shared_ptr<wam_srvs::srv::VelocityLimit::Request> request,
@@ -238,9 +215,6 @@ public:
         "/wam/moveToCartOrientation", cart_orientation_move_cb);
     cart_pose_move_srv_ = create_service<wam_srvs::srv::CartPoseMove>(
         "/wam/moveToCartPose", cart_pose_move_cb);
-    joint_trajectory_move_srv_ =
-        create_service<wam_srvs::srv::JointTrajectoryMove>(
-            "/wam/moveToJointTrajectory", joint_trajectory_move_cb);
     set_velocity_limit_srv_ = create_service<wam_srvs::srv::VelocityLimit>(
         "/wam/setVelocityLimit", set_velocity_limit_cb);
   }
@@ -264,8 +238,6 @@ public:
   rclcpp::Service<wam_srvs::srv::CartOrientationMove>::SharedPtr
       cart_orientation_move_srv_;
   rclcpp::Service<wam_srvs::srv::CartPoseMove>::SharedPtr cart_pose_move_srv_;
-  rclcpp::Service<wam_srvs::srv::JointTrajectoryMove>::SharedPtr
-      joint_trajectory_move_srv_;
   rclcpp::Service<wam_srvs::srv::VelocityLimit>::SharedPtr
       set_velocity_limit_srv_;
   systems::Wam<DOF> &wam_;
