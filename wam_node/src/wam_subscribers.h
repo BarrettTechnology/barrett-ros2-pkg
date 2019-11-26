@@ -35,53 +35,53 @@ class WamSubscribers : public rclcpp::Node {
     rt_joint_velocity_status_ = false;
     new_rt_cmd_ = false;
     rt_joint_position_sub_ =
-        this->create_subscription<wam_msgs::msg::RTJointPositions>(
+        this->create_subscription<wam_interface::msg::RTJointPositions>(
             "/wam/RTJointPositionCMD", 100,
             std::bind(&WamSubscribers::rtJointPositionCb, this,
                       std::placeholders::_1));
     rt_linear_angular_velocity_sub_ =
-        this->create_subscription<wam_msgs::msg::RTLinearandAngularVelocity>(
+        this->create_subscription<wam_interface::msg::RTLinearandAngularVelocity>(
             "/wam/RTLinearandAngularVelocityCMD", 100,
             std::bind(&WamSubscribers::rtLinearAngularVelocityCb, this,
                       std::placeholders::_1));
-    rt_angular_velocity_sub_ = this->create_subscription<wam_msgs::msg::RTAngularVelocity>(
+    rt_angular_velocity_sub_ = this->create_subscription<wam_interface::msg::RTAngularVelocity>(
         "/wam/RTAngularVelocityCMD", 100,
         std::bind(&WamSubscribers::rtAngularVelocityCb, this, std::placeholders::_1));
-    rt_linear_velocity_sub_ = this->create_subscription<wam_msgs::msg::RTLinearVelocity>(
+    rt_linear_velocity_sub_ = this->create_subscription<wam_interface::msg::RTLinearVelocity>(
         "/wam/RTLinearVelocityCMD", 100,
         std::bind(&WamSubscribers::rtLinearVelocityCb, this, std::placeholders::_1));
-    rt_cart_position_sub_ = this->create_subscription<wam_msgs::msg::RTCartPosition>(
+    rt_cart_position_sub_ = this->create_subscription<wam_interface::msg::RTCartPosition>(
         "/wam/RTCartPositionCMD", 100,
         std::bind(&WamSubscribers::rtCartPositionCb, this, std::placeholders::_1));
-    rt_cart_pose_sub_ = this->create_subscription<wam_msgs::msg::RTCartPose>(
+    rt_cart_pose_sub_ = this->create_subscription<wam_interface::msg::RTCartPose>(
         "/wam/RTCartPoseCMD", 100,
         std::bind(&WamSubscribers::rtCartPoseCb, this, std::placeholders::_1));
     rt_cart_orientation_sub_ =
-        this->create_subscription<wam_msgs::msg::RTCartOrientation>(
+        this->create_subscription<wam_interface::msg::RTCartOrientation>(
             "/wam/RTCartOrientationCMD", 100,
             std::bind(&WamSubscribers::rtCartOrientationCb, this,
                       std::placeholders::_1));
     rt_joint_velocity_sub_ =
-        this->create_subscription<wam_msgs::msg::RTJointVelocities>(
+        this->create_subscription<wam_interface::msg::RTJointVelocities>(
             "/wam/RTJointVelocityCMD", 100,
             std::bind(&WamSubscribers::rtJointVelocityCb, this,
                       std::placeholders::_1));
   }
 protected:
-  rclcpp::Subscription<wam_msgs::msg::RTJointPositions>::SharedPtr
+  rclcpp::Subscription<wam_interface::msg::RTJointPositions>::SharedPtr
       rt_joint_position_sub_;
-  rclcpp::Subscription<wam_msgs::msg::RTLinearandAngularVelocity>::SharedPtr
+  rclcpp::Subscription<wam_interface::msg::RTLinearandAngularVelocity>::SharedPtr
       rt_linear_angular_velocity_sub_;
-  rclcpp::Subscription<wam_msgs::msg::RTAngularVelocity>::SharedPtr
+  rclcpp::Subscription<wam_interface::msg::RTAngularVelocity>::SharedPtr
       rt_angular_velocity_sub_;
-  rclcpp::Subscription<wam_msgs::msg::RTLinearVelocity>::SharedPtr
+  rclcpp::Subscription<wam_interface::msg::RTLinearVelocity>::SharedPtr
       rt_linear_velocity_sub_;
-  rclcpp::Subscription<wam_msgs::msg::RTCartPosition>::SharedPtr
+  rclcpp::Subscription<wam_interface::msg::RTCartPosition>::SharedPtr
       rt_cart_position_sub_;
-  rclcpp::Subscription<wam_msgs::msg::RTCartPose>::SharedPtr rt_cart_pose_sub_;
-  rclcpp::Subscription<wam_msgs::msg::RTCartOrientation>::SharedPtr
+  rclcpp::Subscription<wam_interface::msg::RTCartPose>::SharedPtr rt_cart_pose_sub_;
+  rclcpp::Subscription<wam_interface::msg::RTCartOrientation>::SharedPtr
       rt_cart_orientation_sub_;
-  rclcpp::Subscription<wam_msgs::msg::RTJointVelocities>::SharedPtr
+  rclcpp::Subscription<wam_interface::msg::RTJointVelocities>::SharedPtr
       rt_joint_velocity_sub_;
   /** Function to convert Quaternion to RPY, used for Angular Velocities*/
   math::Vector<3>::type toRPY(Eigen::Quaterniond inquat);
@@ -137,14 +137,14 @@ protected:
   systems::ExposedOutput<jv_type> jv_track_; //system for RT Joint Velocity command
   ToQuaternion to_quat_; //custom libbarrett system, defined in custom_systems.h
   //subscription callbacks. Sets target velocities and positions, used by updateRT()
-  void rtJointPositionCb(const wam_msgs::msg::RTJointPositions::SharedPtr msg);
-  void rtLinearAngularVelocityCb(const wam_msgs::msg::RTLinearandAngularVelocity::SharedPtr msg);
-  void rtAngularVelocityCb(const wam_msgs::msg::RTAngularVelocity::SharedPtr msg);
-  void rtLinearVelocityCb(const wam_msgs::msg::RTLinearVelocity::SharedPtr msg);
-  void rtCartPositionCb(const wam_msgs::msg::RTCartPosition::SharedPtr msg);
-  void rtCartPoseCb(const wam_msgs::msg::RTCartPose::SharedPtr msg);
-  void rtCartOrientationCb(const wam_msgs::msg::RTCartOrientation::SharedPtr msg);
-  void rtJointVelocityCb(const wam_msgs::msg::RTJointVelocities::SharedPtr msg);
+  void rtJointPositionCb(const wam_interface::msg::RTJointPositions::SharedPtr msg);
+  void rtLinearAngularVelocityCb(const wam_interface::msg::RTLinearandAngularVelocity::SharedPtr msg);
+  void rtAngularVelocityCb(const wam_interface::msg::RTAngularVelocity::SharedPtr msg);
+  void rtLinearVelocityCb(const wam_interface::msg::RTLinearVelocity::SharedPtr msg);
+  void rtCartPositionCb(const wam_interface::msg::RTCartPosition::SharedPtr msg);
+  void rtCartPoseCb(const wam_interface::msg::RTCartPose::SharedPtr msg);
+  void rtCartOrientationCb(const wam_interface::msg::RTCartOrientation::SharedPtr msg);
+  void rtJointVelocityCb(const wam_interface::msg::RTJointVelocities::SharedPtr msg);
 
 };
 
@@ -159,7 +159,7 @@ math::Vector<3>::type WamSubscribers<DOF>::toRPY(Eigen::Quaterniond inquat)
 
 template <size_t DOF>
 void WamSubscribers<DOF>::rtJointPositionCb(
-    const wam_msgs::msg::RTJointPositions::SharedPtr msg) {
+    const wam_interface::msg::RTJointPositions::SharedPtr msg) {
   if (msg->joint_states.size() != DOF) {
     RCLCPP_ERROR(this->get_logger(),
                  "Invalid Joint Position Command received. Please enter %d "
@@ -184,7 +184,7 @@ void WamSubscribers<DOF>::rtJointPositionCb(
 
 template <size_t DOF>
 void WamSubscribers<DOF>::rtLinearAngularVelocityCb(
-    const wam_msgs::msg::RTLinearandAngularVelocity::SharedPtr msg) {
+    const wam_interface::msg::RTLinearandAngularVelocity::SharedPtr msg) {
   //If velocity control is activated, update values.
   if (rt_linear_angular_velocity_status_) {
     for (int i = 0; i < 3; i++) {
@@ -208,7 +208,7 @@ void WamSubscribers<DOF>::rtLinearAngularVelocityCb(
 
 template <size_t DOF>
 void WamSubscribers<DOF>::rtAngularVelocityCb(
-    const wam_msgs::msg::RTAngularVelocity::SharedPtr msg) {
+    const wam_interface::msg::RTAngularVelocity::SharedPtr msg) {
   //If velocity control is activated, update values.
   if (rt_angular_velocity_status_) {
     for (int i = 0; i < 3; i++) {
@@ -226,7 +226,7 @@ void WamSubscribers<DOF>::rtAngularVelocityCb(
 
 template <size_t DOF>
 void WamSubscribers<DOF>::rtLinearVelocityCb(
-    const wam_msgs::msg::RTLinearVelocity::SharedPtr msg) {
+    const wam_interface::msg::RTLinearVelocity::SharedPtr msg) {
   //If velocity control is activated, update values.
   if (rt_linear_velocity_status_) {
     for (int i = 0; i < 3; i++) {
@@ -244,7 +244,7 @@ void WamSubscribers<DOF>::rtLinearVelocityCb(
 
 template <size_t DOF>
 void WamSubscribers<DOF>::rtCartPositionCb(
-    const wam_msgs::msg::RTCartPosition::SharedPtr msg) {
+    const wam_interface::msg::RTCartPosition::SharedPtr msg) {
   //If cartesian position control is activated, update values.
   if (rt_cart_position_status_) {
     if (msg->rate_limits.size() == 3) {
@@ -264,7 +264,7 @@ void WamSubscribers<DOF>::rtCartPositionCb(
 
 template <size_t DOF>
 void WamSubscribers<DOF>::rtCartPoseCb(
-    const wam_msgs::msg::RTCartPose::SharedPtr msg) {
+    const wam_interface::msg::RTCartPose::SharedPtr msg) {
   //If cart pose control is activated, update values.
   if (rt_cart_pose_status_) {
     if (msg->position_rate_limits.size() == 3) {
@@ -299,7 +299,7 @@ void WamSubscribers<DOF>::rtCartPoseCb(
 
 template <size_t DOF>
 void WamSubscribers<DOF>::rtCartOrientationCb(
-    const wam_msgs::msg::RTCartOrientation::SharedPtr msg) {
+    const wam_interface::msg::RTCartOrientation::SharedPtr msg) {
   if (rt_cart_orientation_status_) {
 /*     rt_cartesian_orientation_rl_.x() =  msg->rate_limits[0];
     rt_cartesian_orientation_rl_.y() = msg->rate_limits[1];
@@ -317,7 +317,7 @@ void WamSubscribers<DOF>::rtCartOrientationCb(
 
 template <size_t DOF>
 void WamSubscribers<DOF>::rtJointVelocityCb(
-    const wam_msgs::msg::RTJointVelocities::SharedPtr msg) {
+    const wam_interface::msg::RTJointVelocities::SharedPtr msg) {
   //If velocity control is activated, update values.
   if (msg->velocities.size() != DOF) {
     RCLCPP_ERROR(this->get_logger(), "Invalid Joint Velocity command. Please enter %d velocities", DOF);

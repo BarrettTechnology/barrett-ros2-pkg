@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.5)
-project(bhand_srvs)
+project(wam_interface)
 
 # Default to C99
 if(NOT CMAKE_C_STANDARD)
@@ -23,21 +23,35 @@ find_package(geometry_msgs REQUIRED)
 find_package(sensor_msgs REQUIRED)
 find_package(trajectory_msgs REQUIRED)
 find_package(std_msgs REQUIRED)
+set(msg_files
+  "msg/RTJointPositions.msg"
+  "msg/RTCartPose.msg"
+  "msg/RTCartOrientation.msg"
+  "msg/RTCartPosition.msg"
+  "msg/RTAngularVelocity.msg"
+  "msg/RTLinearVelocity.msg"
+  "msg/RTLinearandAngularVelocity.msg"
+  "msg/RTJointVelocities.msg"
+)
+
 set(srv_files
-  "srv/CloseGrasp.srv"
-  "srv/CloseSpread.srv"
-  "srv/FingerPosition.srv"
-  "srv/FingerVelocity.srv"
-  "srv/GraspPosition.srv"
-  "srv/GraspVelocity.srv"
-  "srv/OpenGrasp.srv"
-  "srv/OpenSpread.srv"
-  "srv/SpreadPosition.srv"
-  "srv/SpreadVelocity.srv"
+  "srv/GravityCompensate.srv"
+  "srv/MoveToHome.srv"
+  "srv/Idle.srv"
+  "srv/HoldJointPosition.srv"
+  "srv/HoldCartPose.srv"
+  "srv/HoldCartPosition.srv"
+  "srv/HoldCartOrientation.srv"
+  "srv/CartOrientationMove.srv"
+  "srv/JointMove.srv"
+  "srv/CartPositionMove.srv"
+  "srv/CartPoseMove.srv"
+  "srv/JointTrajectoryMove.srv"
+  "srv/VelocityLimit.srv"
 )
 rosidl_generate_interfaces(${PROJECT_NAME} 
-  ${srv_files}
-  DEPENDENCIES builtin_interfaces std_msgs sensor_msgs geometry_msgs trajectory_msgs
+  ${msg_files} ${srv_files}
+  DEPENDENCIES builtin_interfaces std_msgs geometry_msgs trajectory_msgs sensor_msgs
 )
 
 if(BUILD_TESTING)

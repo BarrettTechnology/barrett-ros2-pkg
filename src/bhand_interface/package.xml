@@ -1,8 +1,8 @@
 <?xml version="1.0"?>
 <package format="2">
-  <name>bhand_msgs</name>
+  <name>bhand_interface</name>
   <version>0.0.0</version>
-  <description>The bhand_srvs package</description>
+  <description>The bhand_interface package</description>
   <maintainer email="support@barrett.com">robot</maintainer>
   <license>TODO</license>
   <buildtool_depend>catkin</buildtool_depend>

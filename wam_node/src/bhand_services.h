@@ -9,9 +9,9 @@ class BhandServices : public rclcpp::Node {
     // BarrettHand Finger Position Callback
     auto finger_position_cb =
         [this](const std::shared_ptr<rmw_request_id_t> request_header,
-               const std::shared_ptr<bhand_srvs::srv::FingerPosition::Request>
+               const std::shared_ptr<bhand_interface::srv::FingerPosition::Request>
                    request,
-               std::shared_ptr<bhand_srvs::srv::FingerPosition::Response>
+               std::shared_ptr<bhand_interface::srv::FingerPosition::Response>
                    response) -> void {
       /*To avoid compiler warning for unused variable*/
       (void)request_header;
@@ -30,9 +30,9 @@ class BhandServices : public rclcpp::Node {
     auto grasp_position_cb =
         [this](
             const std::shared_ptr<rmw_request_id_t> request_header,
-            const std::shared_ptr<bhand_srvs::srv::GraspPosition::Request>
+            const std::shared_ptr<bhand_interface::srv::GraspPosition::Request>
                 request,
-            std::shared_ptr<bhand_srvs::srv::GraspPosition::Response> response)
+            std::shared_ptr<bhand_interface::srv::GraspPosition::Response> response)
         -> void {
       /*To avoid compiler warning for unused variable*/
       (void)request_header;
@@ -46,9 +46,9 @@ class BhandServices : public rclcpp::Node {
     auto spread_position_cb =
         [this](
             const std::shared_ptr<rmw_request_id_t> request_header,
-            const std::shared_ptr<bhand_srvs::srv::SpreadPosition::Request>
+            const std::shared_ptr<bhand_interface::srv::SpreadPosition::Request>
                 request,
-            std::shared_ptr<bhand_srvs::srv::SpreadPosition::Response> response)
+            std::shared_ptr<bhand_interface::srv::SpreadPosition::Response> response)
         -> void {
       /*To avoid compiler warning for unused variable*/
       (void)request_header;
@@ -61,9 +61,9 @@ class BhandServices : public rclcpp::Node {
     // BarrettHand Finger Velocity Callback
     auto finger_velocity_cb =
         [this](const std::shared_ptr<rmw_request_id_t> request_header,
-               const std::shared_ptr<bhand_srvs::srv::FingerVelocity::Request>
+               const std::shared_ptr<bhand_interface::srv::FingerVelocity::Request>
                    request,
-               std::shared_ptr<bhand_srvs::srv::FingerVelocity::Response>
+               std::shared_ptr<bhand_interface::srv::FingerVelocity::Response>
                    response) -> void {
       /*To avoid compiler warning for unused variable*/
       (void)request_header;
@@ -81,9 +81,9 @@ class BhandServices : public rclcpp::Node {
     auto grasp_velocity_cb =
         [this](
             const std::shared_ptr<rmw_request_id_t> request_header,
-            const std::shared_ptr<bhand_srvs::srv::GraspVelocity::Request>
+            const std::shared_ptr<bhand_interface::srv::GraspVelocity::Request>
                 request,
-            std::shared_ptr<bhand_srvs::srv::GraspVelocity::Response> response)
+            std::shared_ptr<bhand_interface::srv::GraspVelocity::Response> response)
         -> void {
       /*To avoid compiler warning for unused variable*/
       (void)request_header;
@@ -97,9 +97,9 @@ class BhandServices : public rclcpp::Node {
     auto spread_velocity_cb =
         [this](
             const std::shared_ptr<rmw_request_id_t> request_header,
-            const std::shared_ptr<bhand_srvs::srv::SpreadVelocity::Request>
+            const std::shared_ptr<bhand_interface::srv::SpreadVelocity::Request>
                 request,
-            std::shared_ptr<bhand_srvs::srv::SpreadVelocity::Response> response)
+            std::shared_ptr<bhand_interface::srv::SpreadVelocity::Response> response)
         -> void {
       /*To avoid compiler warning for unused variable*/
       (void)request_header;
@@ -113,8 +113,8 @@ class BhandServices : public rclcpp::Node {
     auto open_grasp_cb =
         [this](
             const std::shared_ptr<rmw_request_id_t> request_header,
-            const std::shared_ptr<bhand_srvs::srv::OpenGrasp::Request> request,
-            std::shared_ptr<bhand_srvs::srv::OpenGrasp::Response> response)
+            const std::shared_ptr<bhand_interface::srv::OpenGrasp::Request> request,
+            std::shared_ptr<bhand_interface::srv::OpenGrasp::Response> response)
         -> void {
       /*To avoid compiler warning for unused variable*/
       (void)request_header;
@@ -126,8 +126,8 @@ class BhandServices : public rclcpp::Node {
     auto close_grasp_cb =
         [this](
             const std::shared_ptr<rmw_request_id_t> request_header,
-            const std::shared_ptr<bhand_srvs::srv::CloseGrasp::Request> request,
-            std::shared_ptr<bhand_srvs::srv::CloseGrasp::Response> response)
+            const std::shared_ptr<bhand_interface::srv::CloseGrasp::Request> request,
+            std::shared_ptr<bhand_interface::srv::CloseGrasp::Response> response)
         -> void {
       /*To avoid compiler warning for unused variable*/
       (void)request_header;
@@ -140,8 +140,8 @@ class BhandServices : public rclcpp::Node {
     auto open_spread_cb =
         [this](
             const std::shared_ptr<rmw_request_id_t> request_header,
-            const std::shared_ptr<bhand_srvs::srv::OpenSpread::Request> request,
-            std::shared_ptr<bhand_srvs::srv::OpenSpread::Response> response)
+            const std::shared_ptr<bhand_interface::srv::OpenSpread::Request> request,
+            std::shared_ptr<bhand_interface::srv::OpenSpread::Response> response)
         -> void {
       /*To avoid compiler warning for unused variable*/
       (void)request_header;
@@ -153,9 +153,9 @@ class BhandServices : public rclcpp::Node {
     // BarrettHand Close Spread Callback
     auto close_spread_cb =
         [this](const std::shared_ptr<rmw_request_id_t> request_header,
-               const std::shared_ptr<bhand_srvs::srv::CloseSpread::Request>
+               const std::shared_ptr<bhand_interface::srv::CloseSpread::Request>
                    request,
-               std::shared_ptr<bhand_srvs::srv::CloseSpread::Response> response)
+               std::shared_ptr<bhand_interface::srv::CloseSpread::Response> response)
         -> void {
       /*To avoid compiler warning for unused variable*/
       (void)request_header;
@@ -165,39 +165,39 @@ class BhandServices : public rclcpp::Node {
       response->response = true;
     };
     // Create Services
-    finger_position_srv_ = create_service<bhand_srvs::srv::FingerPosition>(
+    finger_position_srv_ = create_service<bhand_interface::srv::FingerPosition>(
         "/bhand/moveToFingerPositions", finger_position_cb);
-    grasp_position_srv_ = create_service<bhand_srvs::srv::GraspPosition>(
+    grasp_position_srv_ = create_service<bhand_interface::srv::GraspPosition>(
         "/bhand/moveToGraspPosition", grasp_position_cb);
-    spread_position_srv_ = create_service<bhand_srvs::srv::SpreadPosition>(
+    spread_position_srv_ = create_service<bhand_interface::srv::SpreadPosition>(
         "/bhand/moveToSpreadPosition", spread_position_cb);
-    finger_velocity_srv_ = create_service<bhand_srvs::srv::FingerVelocity>(
+    finger_velocity_srv_ = create_service<bhand_interface::srv::FingerVelocity>(
         "/bhand/moveToFingerVelocities", finger_velocity_cb);
-    grasp_velocity_srv_ = create_service<bhand_srvs::srv::GraspVelocity>(
+    grasp_velocity_srv_ = create_service<bhand_interface::srv::GraspVelocity>(
         "/bhand/moveToGraspVelocity", grasp_velocity_cb);
-    spread_velocity_srv_ = create_service<bhand_srvs::srv::SpreadVelocity>(
+    spread_velocity_srv_ = create_service<bhand_interface::srv::SpreadVelocity>(
         "/bhand/moveToSpreadVelocity", spread_velocity_cb);
-    open_grasp_srv_ = create_service<bhand_srvs::srv::OpenGrasp>(
+    open_grasp_srv_ = create_service<bhand_interface::srv::OpenGrasp>(
         "/bhand/openGrasp", open_grasp_cb);
-    close_grasp_srv_ = create_service<bhand_srvs::srv::CloseGrasp>(
+    close_grasp_srv_ = create_service<bhand_interface::srv::CloseGrasp>(
         "/bhand/closeGrasp", close_grasp_cb);
-    open_spread_srv_ = create_service<bhand_srvs::srv::OpenSpread>(
+    open_spread_srv_ = create_service<bhand_interface::srv::OpenSpread>(
         "/bhand/openSpread", open_spread_cb);
-    close_spread_srv_ = create_service<bhand_srvs::srv::CloseSpread>(
+    close_spread_srv_ = create_service<bhand_interface::srv::CloseSpread>(
         "/bhand/closeSpread", close_spread_cb);
   }
 
  protected:
   Hand& hand_;
-  rclcpp::Service<bhand_srvs::srv::FingerPosition>::SharedPtr finger_position_srv_;
-  rclcpp::Service<bhand_srvs::srv::GraspPosition>::SharedPtr grasp_position_srv_;
-  rclcpp::Service<bhand_srvs::srv::SpreadPosition>::SharedPtr spread_position_srv_;
-  rclcpp::Service<bhand_srvs::srv::FingerVelocity>::SharedPtr finger_velocity_srv_;
-  rclcpp::Service<bhand_srvs::srv::GraspVelocity>::SharedPtr grasp_velocity_srv_;
-  rclcpp::Service<bhand_srvs::srv::SpreadVelocity>::SharedPtr spread_velocity_srv_;
-  rclcpp::Service<bhand_srvs::srv::OpenGrasp>::SharedPtr open_grasp_srv_;
-  rclcpp::Service<bhand_srvs::srv::CloseGrasp>::SharedPtr close_grasp_srv_;
-  rclcpp::Service<bhand_srvs::srv::OpenSpread>::SharedPtr open_spread_srv_;
-  rclcpp::Service<bhand_srvs::srv::CloseSpread>::SharedPtr close_spread_srv_;
+  rclcpp::Service<bhand_interface::srv::FingerPosition>::SharedPtr finger_position_srv_;
+  rclcpp::Service<bhand_interface::srv::GraspPosition>::SharedPtr grasp_position_srv_;
+  rclcpp::Service<bhand_interface::srv::SpreadPosition>::SharedPtr spread_position_srv_;
+  rclcpp::Service<bhand_interface::srv::FingerVelocity>::SharedPtr finger_velocity_srv_;
+  rclcpp::Service<bhand_interface::srv::GraspVelocity>::SharedPtr grasp_velocity_srv_;
+  rclcpp::Service<bhand_interface::srv::SpreadVelocity>::SharedPtr spread_velocity_srv_;
+  rclcpp::Service<bhand_interface::srv::OpenGrasp>::SharedPtr open_grasp_srv_;
+  rclcpp::Service<bhand_interface::srv::CloseGrasp>::SharedPtr close_grasp_srv_;
+  rclcpp::Service<bhand_interface::srv::OpenSpread>::SharedPtr open_spread_srv_;
+  rclcpp::Service<bhand_interface::srv::CloseSpread>::SharedPtr close_spread_srv_;
 };
 #endif  // WAM_NODE_SRC_BHAND_SERVICES_H_

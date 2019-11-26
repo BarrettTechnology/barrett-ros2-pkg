@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 2.8.3)
-project(bhand_srvs)
+project(bhand_interface)
 
 find_package(catkin REQUIRED COMPONENTS
   roscpp
@@ -24,6 +24,10 @@ add_service_files(
   SpreadVelocity.srv
 )
 
+add_message_files(
+  FILES
+  TactileStates.msg
+)
 generate_messages(
   DEPENDENCIES
   sensor_msgs
