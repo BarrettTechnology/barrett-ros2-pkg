@@ -45,7 +45,7 @@ double kMaxVelocityScalingFactor = 0.1;  //Set a scaling factor for optionally r
 const char kZeroCalConfigPath4[] = "/etc/barrett/calibration_data/wam4/zerocal.conf";
 const char kZeroCalConfigPath7[] = "/etc/barrett/calibration_data/wam7w/zerocal.conf";
 double kRtTimeout_s = 0.5; //timeout for realtime messages
-const double kPublishFrequency = 10;
+const double kPublishFrequency = 50;
 const double kMaxVelocity = 10; //Maximum joint velocity, as specified in srdf files
 std::vector<std::string> kBhandJointNames = {
     "bhand_j11_joint", "bhand_j12_joint", "bhand_j13_joint", "bhand_j21_joint",
@@ -207,7 +207,13 @@ class Wam_Node {
     ros::Publisher joint_trajectory_publisher__, bool found_hand);
  private:
  /**Function to convert goal joint state to a trajectory with 2 points containing start and goal joint state for ROS_CONTROL with Gazebo*/
- trajectory_msgs::JointTrajectory setTrajectoryMsg(std::vector<double> goal_jp, std::vector<double> start_jp, double end_time);
+  trajectory_msgs::JointTrajectory setTrajectoryMsg(std::vector<double> goal_jp, std::vector<double> start_jp, double end_time);
+
+  /**Inverts quaternion and changes the frame of reference of the message
+   * Inverting quaternion is necessary, since the WAM's orientation frames are flipped
+   * Changing the frame of reference is important, since moveit plans wrt World frame, and WAM plans wrt base_link frame*/
+  geometry_msgs::PoseStamped convertToolMsg(geometry_msgs::PoseStamped msg);
+
   /** Parses the Zero Cal config file and returns Joint Positions for Home pose.*/ 
   std::vector<double> parseHomeData();
   /**moveit planning interface for WAM*/
@@ -251,6 +257,7 @@ Wam_Node<DOF>::Wam_Node(
   wam_interface_.setMaxVelocityScalingFactor(kMaxVelocityScalingFactor);
   wam_interface_.setGoalTolerance(kGoalTolerance);
   wam_interface_.startStateMonitor();
+  wam_interface_.setEndEffectorLink("ee");
   first_publish_ = false;
   rt_velocity_status_ = false;
   first_rt_msg_ = true;
@@ -313,6 +320,25 @@ trajectory_msgs::JointTrajectory Wam_Node<DOF>::setTrajectoryMsg(std::vector<dou
 }
 
 template <size_t DOF>
+geometry_msgs::PoseStamped Wam_Node<DOF>::convertToolMsg(
+    geometry_msgs::PoseStamped msg) {
+  /**tf listener and buffer to transform pose message frames*/
+  tf2_ros::Buffer tfBuffer;
+  tf2_ros::TransformListener transform_listener_(tfBuffer);
+  geometry_msgs::TransformStamped base_transform;
+  base_transform = tfBuffer.lookupTransform("base_link", "world", ros::Time(0),
+                                            ros::Duration(1.0));
+  tf2::doTransform(msg, msg, base_transform);
+  //Invert Quaternion
+  tf2::Quaternion quat, quat_inv;
+  tf2::convert(msg.pose.orientation, quat);
+  quat_inv = quat.inverse();
+  quat_inv.normalize();
+  tf2::convert(quat_inv, msg.pose.orientation);
+  return msg;
+}
+
+template <size_t DOF>
 std::vector<double> Wam_Node<DOF>::parseHomeData() {
   std::ifstream file;
   if ((int)DOF == 7) {
@@ -366,7 +392,6 @@ bool Wam_Node<DOF>::jointMoveCb(wam_srvs::JointMove::Request& request,
     ROS_INFO_STREAM("Moving WAM to Joint Positions:\n" << request.joint_state);
     //execute plan in a non blocking manner. Allows for stopping trajectory by calling /wam/idle
     wam_interface_.execute(wam_plan);
-    ROS_INFO("Plan Executed");
     response.response = true;
   } else {
     ROS_ERROR_STREAM("Could not move WAM to Joint Positions:\n" << request.joint_state);
@@ -761,50 +786,43 @@ template <size_t DOF>
 void Wam_Node<DOF>::publishWAM() {
   ros::AsyncSpinner spinner(1);
   spinner.start();
-  current_tool_pose_ = wam_interface_.getCurrentPose();
-  geometry_msgs::PoseStamped out;
-  tf2_ros::Buffer tfBuffer;
-  tf2_ros::TransformListener tf2_listener(tfBuffer);
-  geometry_msgs::TransformStamped
-      base_link_to_leap_motion;  // My frames are named "base_link" and
-                                 // "leap_motion"
-
-  base_link_to_leap_motion = tfBuffer.lookupTransform(
-      "base_link", "world", ros::Time(0), ros::Duration(1.0));
-  tool_pose_publisher_.publish(current_tool_pose_);
-
-  /*start with velocities at 0, and update previous tool and joint positions and publish times.*/
-  if (!first_publish_) {
-    first_publish_ = true;
-    previous_velocity_pub_time_ = ros::Time::now();
-    previous_joint_position_ = current_joint_position_;
-    previous_tool_position_ = current_tool_pose_.pose.position;
-    previous_tool_rpy_ = wam_interface_.getCurrentRPY();
-    sensor_msgs::JointState wam_velocity;
-    wam_velocity.velocity.resize(DOF);
-    for (int i = 0; i < (int)DOF; i++) {
-      wam_velocity.velocity.at(i) = 0;
+  while (ros::ok()) {
+    current_tool_pose_ = wam_interface_.getCurrentPose();
+    tool_pose_publisher_.publish(convertToolMsg(current_tool_pose_));
+    /*start with velocities at 0, and update previous tool and joint positions
+     * and publish times to calculate velocity at each time step.*/
+    if (!first_publish_) {
+      first_publish_ = true;
+      previous_velocity_pub_time_ = ros::Time::now();
+      previous_joint_position_ = current_joint_position_;
+      previous_tool_position_ = current_tool_pose_.pose.position;
+      previous_tool_rpy_ = wam_interface_.getCurrentRPY();
+      sensor_msgs::JointState wam_velocity;
+      wam_velocity.velocity.resize(DOF);
+      for (int i = 0; i < (int)DOF; i++) {
+        wam_velocity.velocity.at(i) = 0;
+      }
+      tool_velocity_.linear.x = 0;
+      tool_velocity_.linear.y = 0;
+      tool_velocity_.linear.z = 0;
+      tool_velocity_.angular.x = 0;
+      tool_velocity_.angular.y = 0;
+      tool_velocity_.angular.z = 0;
+      tool_velocity_publisher_.publish(tool_velocity_);
+    } else {
+      current_velocity_pub_time_ = ros::Time::now();
+      current_tool_position_ = current_tool_pose_.pose.position;
+      current_tool_rpy_ = wam_interface_.getCurrentRPY();
+      tool_velocity_publisher_.publish(calcToolVelocity());
+      joint_velocity_publisher_.publish(calcJointVelocity());
+      previous_velocity_pub_time_ = current_velocity_pub_time_;
+      previous_tool_position_ = current_tool_position_;
+      previous_joint_position_ = current_joint_position_;
+      previous_tool_rpy_ = current_tool_rpy_;
+      std_msgs::Bool trajectory_status_msg;
+      trajectory_status_msg.data = trajectory_status_;
+      trajectory_status_publisher_.publish(trajectory_status_msg);
     }
-    tool_velocity_.linear.x = 0;
-    tool_velocity_.linear.y = 0;
-    tool_velocity_.linear.z = 0;
-    tool_velocity_.angular.x = 0;
-    tool_velocity_.angular.y = 0;
-    tool_velocity_.angular.z = 0;
-    tool_velocity_publisher_.publish(tool_velocity_);
-  } else {
-    current_velocity_pub_time_ = ros::Time::now();
-    current_tool_position_ = current_tool_pose_.pose.position;
-    current_tool_rpy_ = wam_interface_.getCurrentRPY();
-    tool_velocity_publisher_.publish(calcToolVelocity());
-    joint_velocity_publisher_.publish(calcJointVelocity());
-    previous_velocity_pub_time_ = current_velocity_pub_time_;
-    previous_tool_position_ = current_tool_position_;
-    previous_joint_position_ = current_joint_position_;
-    previous_tool_rpy_ = current_tool_rpy_;
-    std_msgs::Bool trajectory_status_msg;
-    trajectory_status_msg.data = trajectory_status_;
-    trajectory_status_publisher_.publish(trajectory_status_msg);
   }
   spinner.stop();
 }

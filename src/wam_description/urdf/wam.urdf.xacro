@@ -88,6 +88,6 @@
   <if value="$(arg mono_camera)">
   <mono_camera parent_link="${parent_link}" xyz="${tool_xyz}" />
   </if>
-	#Load Transmission for 4DOF WAM
+	#Load Transmission for WAM and/or BarrettHand
 	<wam_transmission dof="$(arg dof)" hand="$(arg barrett_hand)" />
 </robot>
