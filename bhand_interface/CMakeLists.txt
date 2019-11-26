@@ -25,14 +25,10 @@ find_package(trajectory_msgs REQUIRED)
 find_package(std_msgs REQUIRED)
 
 set(srv_files
-  "srv/CloseGrasp.srv"
-  "srv/CloseSpread.srv"
   "srv/FingerPosition.srv"
   "srv/FingerVelocity.srv"
   "srv/GraspPosition.srv"
   "srv/GraspVelocity.srv"
-  "srv/OpenGrasp.srv"
-  "srv/OpenSpread.srv"
   "srv/SpreadPosition.srv"
   "srv/SpreadVelocity.srv"
 )

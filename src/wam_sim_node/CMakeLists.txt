@@ -32,6 +32,7 @@ find_package(catkin REQUIRED COMPONENTS
   eigen_conversions
   geometry_msgs
   sensor_msgs
+  std_srvs
 )
 
 catkin_package(
@@ -60,6 +61,7 @@ catkin_package(
    tf
    tf_conversions
    eigen_conversions
+   std_srvs
 )
 find_package(Barrett REQUIRED)
 

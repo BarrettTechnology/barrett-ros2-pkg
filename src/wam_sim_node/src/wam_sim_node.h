@@ -13,6 +13,7 @@
 #include "geometry_msgs/Twist.h"
 #include "trajectory_msgs/JointTrajectory.h"
 #include "std_msgs/Bool.h"
+#include "std_srvs/Trigger.h"
 #include "wam_interface/JointMove.h"
 #include "wam_interface/CartPositionMove.h"
 #include "wam_interface/JointTrajectoryMove.h"
@@ -28,8 +29,6 @@
 #include "wam_interface/MoveToHome.h"
 #include "wam_interface/HoldJointPosition.h"
 #include "wam_interface/VelocityLimit.h"
-#include "bhand_interface/OpenGrasp.h"
-#include "bhand_interface/CloseSpread.h"
 //WAM msgs
 #include "wam_interface/RTJointPositions.h"
 #include "wam_interface/RTJointVelocities.h"
@@ -270,8 +269,8 @@ Wam_Node<DOF>::Wam_Node(
   if (found_hand_) {
     ros::NodeHandle n;
     //Subscribe to open grasp and close spread client. Called before moving WAM home.
-    bhand_open_grasp_client_ = n.serviceClient<bhand_interface::OpenGrasp>("/bhand/openGrasp");
-    bhand_close_spread_client_ = n.serviceClient<bhand_interface::CloseSpread>("/bhand/closeSpread");
+    bhand_open_grasp_client_ = n.serviceClient<std_srvs::Trigger>("/bhand/openGrasp");
+    bhand_close_spread_client_ = n.serviceClient<std_srvs::Trigger>("/bhand/closeSpread");
     moveit::planning_interface::MoveGroupInterface bhand_interface("barrett_hand");
     sensor_msgs::JointState bhand_goal_joint_position;
     bhand_goal_joint_position.position.resize(kBhandJointNames.size());
@@ -708,10 +707,8 @@ bool Wam_Node<DOF>::moveHomeCb(wam_interface::MoveToHome::Request& request,
                     moveit::planning_interface::MoveItErrorCode::SUCCESS);
     //Open grasp and close spread before moving WAM home
     if (found_hand_) {
-      bhand_interface::OpenGrasp open_grasp;
-      bhand_interface::CloseSpread close_spread;
-      open_grasp.request.open_grasp = true;
-      close_spread.request.close_spread = true;
+      std_srvs::Trigger open_grasp;
+      std_srvs::Trigger close_spread;
       bhand_open_grasp_client_.call(open_grasp);
       bhand_close_spread_client_.call(close_spread);
     }

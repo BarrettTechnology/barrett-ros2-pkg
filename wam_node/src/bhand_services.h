@@ -113,56 +113,56 @@ class BhandServices : public rclcpp::Node {
     auto open_grasp_cb =
         [this](
             const std::shared_ptr<rmw_request_id_t> request_header,
-            const std::shared_ptr<bhand_interface::srv::OpenGrasp::Request> request,
-            std::shared_ptr<bhand_interface::srv::OpenGrasp::Response> response)
+            const std::shared_ptr<std_srvs::srv::Trigger::Request> request,
+            std::shared_ptr<std_srvs::srv::Trigger::Response> response)
         -> void {
       /*To avoid compiler warning for unused variable*/
       (void)request_header;
       (void)request;
       RCLCPP_INFO(this->get_logger(), "Opening the BarrettHand Grasp");
       this->hand_.open(Hand::GRASP, false);
-      response->response = true;
+      response->success = true;
     };
     auto close_grasp_cb =
         [this](
             const std::shared_ptr<rmw_request_id_t> request_header,
-            const std::shared_ptr<bhand_interface::srv::CloseGrasp::Request> request,
-            std::shared_ptr<bhand_interface::srv::CloseGrasp::Response> response)
+            const std::shared_ptr<std_srvs::srv::Trigger::Request> request,
+            std::shared_ptr<std_srvs::srv::Trigger::Response> response)
         -> void {
       /*To avoid compiler warning for unused variable*/
       (void)request_header;
       (void) request;
       RCLCPP_INFO(this->get_logger(), "Closing the BarrettHand Grasp");
       this->hand_.close(Hand::GRASP, false);
-      response->response = true;
+      response->success = true;
     };
     // BarrettHand Open Spread Callback
     auto open_spread_cb =
         [this](
             const std::shared_ptr<rmw_request_id_t> request_header,
-            const std::shared_ptr<bhand_interface::srv::OpenSpread::Request> request,
-            std::shared_ptr<bhand_interface::srv::OpenSpread::Response> response)
+            const std::shared_ptr<std_srvs::srv::Trigger::Request> request,
+            std::shared_ptr<std_srvs::srv::Trigger::Response> response)
         -> void {
       /*To avoid compiler warning for unused variable*/
       (void)request_header;
       (void) request;
       RCLCPP_INFO(this->get_logger(), "Opening the BarrettHand Spread");
       this->hand_.open(Hand::SPREAD, false);
-      response->response = true;
+      response->success = true;
     };
     // BarrettHand Close Spread Callback
     auto close_spread_cb =
         [this](const std::shared_ptr<rmw_request_id_t> request_header,
-               const std::shared_ptr<bhand_interface::srv::CloseSpread::Request>
+               const std::shared_ptr<std_srvs::srv::Trigger::Request>
                    request,
-               std::shared_ptr<bhand_interface::srv::CloseSpread::Response> response)
+               std::shared_ptr<std_srvs::srv::Trigger::Response> response)
         -> void {
       /*To avoid compiler warning for unused variable*/
       (void)request_header;
       (void) request;
       RCLCPP_INFO(this->get_logger(), "Closing the BarrettHand Spread");
       this->hand_.close(Hand::SPREAD, false);
-      response->response = true;
+      response->success = true;
     };
     // Create Services
     finger_position_srv_ = create_service<bhand_interface::srv::FingerPosition>(
@@ -177,13 +177,13 @@ class BhandServices : public rclcpp::Node {
         "/bhand/moveToGraspVelocity", grasp_velocity_cb);
     spread_velocity_srv_ = create_service<bhand_interface::srv::SpreadVelocity>(
         "/bhand/moveToSpreadVelocity", spread_velocity_cb);
-    open_grasp_srv_ = create_service<bhand_interface::srv::OpenGrasp>(
+    open_grasp_srv_ = create_service<std_srvs::srv::Trigger>(
         "/bhand/openGrasp", open_grasp_cb);
-    close_grasp_srv_ = create_service<bhand_interface::srv::CloseGrasp>(
+    close_grasp_srv_ = create_service<std_srvs::srv::Trigger>(
         "/bhand/closeGrasp", close_grasp_cb);
-    open_spread_srv_ = create_service<bhand_interface::srv::OpenSpread>(
+    open_spread_srv_ = create_service<std_srvs::srv::Trigger>(
         "/bhand/openSpread", open_spread_cb);
-    close_spread_srv_ = create_service<bhand_interface::srv::CloseSpread>(
+    close_spread_srv_ = create_service<std_srvs::srv::Trigger>(
         "/bhand/closeSpread", close_spread_cb);
   }
 
@@ -195,9 +195,9 @@ class BhandServices : public rclcpp::Node {
   rclcpp::Service<bhand_interface::srv::FingerVelocity>::SharedPtr finger_velocity_srv_;
   rclcpp::Service<bhand_interface::srv::GraspVelocity>::SharedPtr grasp_velocity_srv_;
   rclcpp::Service<bhand_interface::srv::SpreadVelocity>::SharedPtr spread_velocity_srv_;
-  rclcpp::Service<bhand_interface::srv::OpenGrasp>::SharedPtr open_grasp_srv_;
-  rclcpp::Service<bhand_interface::srv::CloseGrasp>::SharedPtr close_grasp_srv_;
-  rclcpp::Service<bhand_interface::srv::OpenSpread>::SharedPtr open_spread_srv_;
-  rclcpp::Service<bhand_interface::srv::CloseSpread>::SharedPtr close_spread_srv_;
+  rclcpp::Service<std_srvs::srv::Trigger>::SharedPtr open_grasp_srv_;
+  rclcpp::Service<std_srvs::srv::Trigger>::SharedPtr close_grasp_srv_;
+  rclcpp::Service<std_srvs::srv::Trigger>::SharedPtr open_spread_srv_;
+  rclcpp::Service<std_srvs::srv::Trigger>::SharedPtr close_spread_srv_;
 };
 #endif  // WAM_NODE_SRC_BHAND_SERVICES_H_

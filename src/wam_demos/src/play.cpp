@@ -7,16 +7,16 @@
 #include "std_msgs/Bool.h"
 #include "sensor_msgs/JointState.h"
 #include "std_msgs/Header.h"
-#include "wam_msgs/RTJointPositions.h"
-#include "wam_msgs/RTLinearandAngularVelocity.h"
-#include "wam_msgs/RTCartPose.h"
-#include "wam_msgs/RTJointVelocities.h"
-#include "wam_srvs/Idle.h"
-#include "wam_srvs/JointMove.h"
+#include "wam_interface/RTJointPositions.h"
+#include "wam_interface/RTLinearandAngularVelocity.h"
+#include "wam_interface/RTCartPose.h"
+#include "wam_interface/RTJointVelocities.h"
+#include "wam_interface/Idle.h"
+#include "wam_interface/JointMove.h"
 bool trajStatus;
 double threshold = 0.001;
 
-bool checkMsg(wam_msgs::RTJointPositions msg, std::vector<double> msg1) {
+bool checkMsg(wam_interface::RTJointPositions msg, std::vector<double> msg1) {
   int count = 0;
   for (int i = 0; i < msg.joint_states.size(); i++) {
     if (abs(msg.joint_states.at(i) - msg1.at(i)) < threshold) {
@@ -45,7 +45,7 @@ void playJointPositions(std::string bag_name, ros::Publisher rt_joint_position_p
     ros::Time current_time = ros::Time::now();
     current_msg_time = message_instance.getTime();
     if (first_check) {
-      wam_srvs::JointMove wam_jp_srv;
+      wam_interface::JointMove wam_jp_srv;
       sensor_msgs::JointState::ConstPtr start_joint_position = message_instance.instantiate<sensor_msgs::JointState>();
       wam_jp_srv.request.joint_state.position = start_joint_position->position;
       ROS_INFO_STREAM("Moving WAM to start pose " << *start_joint_position);
@@ -59,8 +59,8 @@ void playJointPositions(std::string bag_name, ros::Publisher rt_joint_position_p
       first_check = false;
       prev_msg_time = current_msg_time;
     }
-    wam_msgs::RTJointPositions::ConstPtr rt_bag_msg =
-        message_instance.instantiate<wam_msgs::RTJointPositions>();
+    wam_interface::RTJointPositions::ConstPtr rt_bag_msg =
+        message_instance.instantiate<wam_interface::RTJointPositions>();
     if (second_check) {
       if (rt_bag_msg != nullptr) {
         prev_msg = rt_bag_msg->joint_states;
@@ -94,7 +94,7 @@ void playJointVelocities(std::string bag_name, ros::Publisher rt_jv_pub,
     ros::Time current_time = ros::Time::now();
     current_msg_time = message_instance.getTime();
     if (first_check) { //move to start position at first check
-      wam_srvs::JointMove wam_jp_srv;
+      wam_interface::JointMove wam_jp_srv;
       sensor_msgs::JointState::ConstPtr start_joint_position = message_instance.instantiate<sensor_msgs::JointState>();
       wam_jp_srv.request.joint_state.position = start_joint_position->position;
       if (!joint_position_move_client.call(wam_jp_srv)) {
@@ -107,8 +107,8 @@ void playJointVelocities(std::string bag_name, ros::Publisher rt_jv_pub,
       first_check = false;
       prev_msg_time = current_msg_time;
     }
-    wam_msgs::RTJointVelocities::ConstPtr rt_bag_msg =
-        message_instance.instantiate<wam_msgs::RTJointVelocities>();
+    wam_interface::RTJointVelocities::ConstPtr rt_bag_msg =
+        message_instance.instantiate<wam_interface::RTJointVelocities>();
     if (rt_bag_msg != nullptr) {
       while ((current_time - prevTime).toSec() <
              (current_msg_time - prev_msg_time).toSec()) {  //wait until (current_msg_time - prev_msg_time) has passed.
@@ -132,12 +132,12 @@ void playToolPoses(std::string bag_name, ros::Publisher rt_tp_pub,
   ros::Time prev_msg_time;
   bool first_check = true;
   for (rosbag::MessageInstance const message_instance : rosbag::View(wam_bag)) {
-    wam_msgs::RTCartPose::ConstPtr rt_bag_msg =
-        message_instance.instantiate<wam_msgs::RTCartPose>();
+    wam_interface::RTCartPose::ConstPtr rt_bag_msg =
+        message_instance.instantiate<wam_interface::RTCartPose>();
     ros::Time current_time = ros::Time::now();
     current_msg_time = message_instance.getTime();
     if (first_check) { //move to start position at first check
-      wam_srvs::JointMove wam_jp_srv;
+      wam_interface::JointMove wam_jp_srv;
       sensor_msgs::JointState::ConstPtr start_joint_position = message_instance.instantiate<sensor_msgs::JointState>();
       wam_jp_srv.request.joint_state.position = start_joint_position->position;
       if (!joint_position_move_client.call(wam_jp_srv)) {
@@ -172,12 +172,12 @@ void playToolVelocities(std::string bag_name, ros::Publisher rt_tv_pub,
   ros::Time prev_msg_time;
   bool first_check = true;
   for (rosbag::MessageInstance const message_instance : rosbag::View(wam_bag)) {
-    wam_msgs::RTLinearandAngularVelocity::ConstPtr rt_bag_msg =
-        message_instance.instantiate<wam_msgs::RTLinearandAngularVelocity>();
+    wam_interface::RTLinearandAngularVelocity::ConstPtr rt_bag_msg =
+        message_instance.instantiate<wam_interface::RTLinearandAngularVelocity>();
     ros::Time current_time = ros::Time::now();
     current_msg_time = message_instance.getTime();
     if (first_check) { //move to start position at first check
-      wam_srvs::JointMove wam_jp_srv;
+      wam_interface::JointMove wam_jp_srv;
       sensor_msgs::JointState::ConstPtr start_joint_position = message_instance.instantiate<sensor_msgs::JointState>();
       wam_jp_srv.request.joint_state.position = start_joint_position->position;
       if (!joint_position_move_client.call(wam_jp_srv)) {
@@ -260,27 +260,27 @@ int main(int argc, char** argv) {
     case 0:
       playJointPositions(
           ros_bag_name,
-          n.advertise<wam_msgs::RTJointPositions>("/wam/RTJointPositionCMD", 100),
-          n.serviceClient<wam_srvs::JointMove>("/wam/moveToJointPosition"));
+          n.advertise<wam_interface::RTJointPositions>("/wam/RTJointPositionCMD", 100),
+          n.serviceClient<wam_interface::JointMove>("/wam/moveToJointPosition"));
           break;
     case 1:
       playToolPoses(
           ros_bag_name,
-          n.advertise<wam_msgs::RTCartPose>("/wam/RTCartPoseCMD", 100),
-          n.serviceClient<wam_srvs::JointMove>("/wam/moveToJointPosition"));
+          n.advertise<wam_interface::RTCartPose>("/wam/RTCartPoseCMD", 100),
+          n.serviceClient<wam_interface::JointMove>("/wam/moveToJointPosition"));
           break;
     case 2:
       playToolVelocities(
           ros_bag_name,
-          n.advertise<wam_msgs::RTLinearandAngularVelocity>(
+          n.advertise<wam_interface::RTLinearandAngularVelocity>(
               "/wam/RTLinearandAngularVelocityCMD", 100),
-          n.serviceClient<wam_srvs::JointMove>("/wam/moveToJointPosition"));
+          n.serviceClient<wam_interface::JointMove>("/wam/moveToJointPosition"));
           break;
     case 3:
       playJointVelocities(
           ros_bag_name,
-          n.advertise<wam_msgs::RTJointVelocities>("/wam/RTJointVelocityCMD", 100),
-          n.serviceClient<wam_srvs::JointMove>("/wam/moveToJointPosition"));
+          n.advertise<wam_interface::RTJointVelocities>("/wam/RTJointVelocityCMD", 100),
+          n.serviceClient<wam_interface::JointMove>("/wam/moveToJointPosition"));
           break;
   }
   while (ros::ok()) {

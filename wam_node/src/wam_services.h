@@ -6,7 +6,7 @@ class WamServices : public rclcpp::Node {
   BARRETT_UNITS_TEMPLATE_TYPEDEFS(DOF);
 public:
   explicit WamServices(systems::Wam<DOF> &wam, ProductManager &pm, Hand* hand, bool found_hand)
-      : Node("WamServices"), wam_(wam), pm_(pm), found_hand_(found_hand), hand_(hand) {
+      : Node("WamServices"), wam_(wam), pm_(pm), hand_(hand), found_hand_(found_hand) {
     auto move_home_cb =
         [this](
             const std::shared_ptr<rmw_request_id_t> request_header,
@@ -220,7 +220,6 @@ public:
   }
 
  protected:
-  bool found_hand_;
   rclcpp::Service<wam_interface::srv::MoveToHome>::SharedPtr move_to_home_srv_;
   rclcpp::Service<wam_interface::srv::GravityCompensate>::SharedPtr
       gravity_comp_srv_;
@@ -243,5 +242,6 @@ public:
   systems::Wam<DOF> &wam_;
   ProductManager &pm_;
   Hand *hand_;
+  bool found_hand_;
 };
 #endif // WAM_NODE_SRC_WAM_SERVICES_H_

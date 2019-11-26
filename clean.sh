@@ -1,9 +1,9 @@
 #!/bin/bash
-cd wam_srvs
+cd wam_interface
 rm -r build
 rm -r install
 rm -r log
-cd ../wam_msgs
+cd ../bhand_interface
 rm -r build
 rm -r install
 rm -r log

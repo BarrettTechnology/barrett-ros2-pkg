@@ -10,6 +10,7 @@
 #include "sensor_msgs/msg/joint_state.hpp"
 #include "trajectory_msgs/msg/joint_trajectory.hpp"
 #include "trajectory_msgs/msg/joint_trajectory_point.hpp"
+#include "std_srvs/srv/trigger.hpp"
 // Custom WAM srvs
 #include "wam_interface/srv/cart_orientation_move.hpp"
 #include "wam_interface/srv/cart_pose_move.hpp"
@@ -34,14 +35,10 @@
 #include "wam_interface/msg/rt_linear_velocity.hpp"
 #include "wam_interface/msg/rt_linearand_angular_velocity.hpp"
 //Custom BarrettHand srvs
-#include "bhand_interface/srv/close_grasp.hpp"
-#include "bhand_interface/srv/close_spread.hpp"
 #include "bhand_interface/srv/finger_position.hpp"
 #include "bhand_interface/srv/finger_velocity.hpp"
 #include "bhand_interface/srv/grasp_position.hpp"
 #include "bhand_interface/srv/grasp_velocity.hpp"
-#include "bhand_interface/srv/open_grasp.hpp"
-#include "bhand_interface/srv/open_spread.hpp"
 #include "bhand_interface/srv/spread_position.hpp"
 #include "bhand_interface/srv/spread_velocity.hpp"
 // Barrett Headers

@@ -2,16 +2,14 @@ cmake_minimum_required(VERSION 2.8.3)
 project(wam_demos)
 
 find_package(catkin REQUIRED COMPONENTS
-  wam_srvs
-  wam_msgs
+  wam_interface
   rosbag
   geometry_msgs
 )
 catkin_package(
   LIBRARIES
   CATKIN_DEPENDS
-  wam_srvs
-  wam_msgs
+  wam_interface
   rosbag
   geometry_msgs
 )

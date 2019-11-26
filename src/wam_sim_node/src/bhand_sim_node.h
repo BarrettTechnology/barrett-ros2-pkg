@@ -2,14 +2,11 @@
 #define SRC_WAM_MOVEIT_NODE_SRC_BHAND_SIM_NODE_H_
 // Bhand Custom srvs
 #include <thread>
-#include "bhand_interface/CloseGrasp.h"
-#include "bhand_interface/CloseSpread.h"
 #include "bhand_interface/FingerPosition.h"
 #include "bhand_interface/FingerVelocity.h"
 #include "bhand_interface/GraspPosition.h"
 #include "bhand_interface/GraspVelocity.h"
-#include "bhand_interface/OpenGrasp.h"
-#include "bhand_interface/OpenSpread.h"
+#include "std_srvs/Trigger.h"
 #include "bhand_interface/SpreadPosition.h"
 #include "bhand_interface/SpreadVelocity.h"
 #include "sensor_msgs/JointState.h"
@@ -29,13 +26,13 @@ class Bhand_Node {
  public:
   /** Callback for /bhand/closeGrasp service.
    */
-  bool closeGraspCb(bhand_interface::CloseGrasp::Request& request,
-                    bhand_interface::CloseGrasp::Response& response);
+  bool closeGraspCb(std_srvs::Trigger::Request& request,
+                    std_srvs::Trigger::Response& response);
 
   /** Callback for /bhand/closeSpread service.
    */
-  bool closeSpreadCb(bhand_interface::CloseSpread::Request& request,
-                     bhand_interface::CloseSpread::Response& response);
+  bool closeSpreadCb(std_srvs::Trigger::Request& request,
+                     std_srvs::Trigger::Response& response);
 
   /** Callback for /bhand/moveToFingerPosition service.
    */
@@ -59,13 +56,13 @@ class Bhand_Node {
 
   /** Callback for /bhand/openGrasp service.
    */
-  bool openGraspCb(bhand_interface::OpenGrasp::Request& request,
-                   bhand_interface::OpenGrasp::Response& response);
+  bool openGraspCb(std_srvs::Trigger::Request& request,
+                   std_srvs::Trigger::Response& response);
 
   /** Callback for /bhand/openSpread service.
    */
-  bool openSpreadCb(bhand_interface::OpenSpread::Request& request,
-                    bhand_interface::OpenSpread::Response& response);
+  bool openSpreadCb(std_srvs::Trigger::Request& request,
+                    std_srvs::Trigger::Response& response);
 
   /** Callback for /bhand/moveToSpreadPosition service.
    */
@@ -240,8 +237,8 @@ void Bhand_Node<DOF>::jointVelocityThreadCb(std::vector<double> goal_velocity) {
 }
 
 template <size_t DOF>
-bool Bhand_Node<DOF>::closeGraspCb(bhand_interface::CloseGrasp::Request& request,
-                              bhand_interface::CloseGrasp::Response& response) {
+bool Bhand_Node<DOF>::closeGraspCb(std_srvs::Trigger::Request& request,
+                              std_srvs::Trigger::Response& response) {
   bhand_interface_.stop();
   velocity_status_ = false;
   ros::AsyncSpinner spinner(2);
@@ -266,18 +263,18 @@ bool Bhand_Node<DOF>::closeGraspCb(bhand_interface::CloseGrasp::Request& request
     // execute plan in a non blocking manner. Allows for stopping trajectory by
     // calling /bhand/idle
     bhand_interface_.execute(bhand_plan);
-    response.response = true;
+    response.success = true;
   } else {
-    ROS_ERROR("Could not open BarrettHand Grasp");
-    response.response = false;
+    ROS_ERROR("Could not close BarrettHand Grasp");
+    response.success = false;
   }
   spinner.stop();
 }
 
 template <size_t DOF>
 bool Bhand_Node<DOF>::closeSpreadCb(
-    bhand_interface::CloseSpread::Request& request,
-    bhand_interface::CloseSpread::Response& response) {
+    std_srvs::Trigger::Request& request,
+    std_srvs::Trigger::Response& response) {
   bhand_interface_.stop();
   velocity_status_ = false;
   ros::AsyncSpinner spinner(2);
@@ -292,14 +289,14 @@ bool Bhand_Node<DOF>::closeSpreadCb(
   bool success = (bhand_interface_.plan(bhand_plan) ==
                   moveit::planning_interface::MoveItErrorCode::SUCCESS);
   if (success) {
-    ROS_INFO("Closing BarrettHand Grasp");
+    ROS_INFO("Closing BarrettHand Spread");
     // execute plan in a non blocking manner. Allows for stopping trajectory by
     // calling /bhand/idle
     bhand_interface_.execute(bhand_plan);
-    response.response = true;
+    response.success = true;
   } else {
-    ROS_ERROR("Could not open BarrettHand Grasp");
-    response.response = false;
+    ROS_ERROR("Could not close BarrettHand Spread");
+    response.success = false;
   }
   spinner.stop();
 }
@@ -416,8 +413,8 @@ bool Bhand_Node<DOF>::graspVelocityCb(
 }
 
 template <size_t DOF>
-bool Bhand_Node<DOF>::openGraspCb(bhand_interface::OpenGrasp::Request& request,
-                                  bhand_interface::OpenGrasp::Response& response) {
+bool Bhand_Node<DOF>::openGraspCb(std_srvs::Trigger::Request& request,
+                                  std_srvs::Trigger::Response& response) {
   bhand_interface_.stop();
   velocity_status_ = false;
   ros::AsyncSpinner spinner(2);
@@ -441,17 +438,17 @@ bool Bhand_Node<DOF>::openGraspCb(bhand_interface::OpenGrasp::Request& request,
     // execute plan in a non blocking manner. Allows for stopping trajectory by
     // calling /bhand/idle
     bhand_interface_.execute(bhand_plan);
-    response.response = true;
+    response.success = true;
   } else {
     ROS_ERROR("Could not open BarrettHand Grasp");
-    response.response = false;
+    response.success = false;
   }
   spinner.stop();
 }
 
 template <size_t DOF>
-bool Bhand_Node<DOF>::openSpreadCb(bhand_interface::OpenSpread::Request& request,
-                                   bhand_interface::OpenSpread::Response& response) {
+bool Bhand_Node<DOF>::openSpreadCb(std_srvs::Trigger::Request& request,
+                                   std_srvs::Trigger::Response& response) {
   bhand_interface_.stop();
   velocity_status_ = false;
   ros::AsyncSpinner spinner(2);
@@ -470,10 +467,10 @@ bool Bhand_Node<DOF>::openSpreadCb(bhand_interface::OpenSpread::Request& request
     // execute plan in a non blocking manner. Allows for stopping trajectory by
     // calling /bhand/idle
     bhand_interface_.execute(bhand_plan);
-    response.response = true;
+    response.success = true;
   } else {
     ROS_ERROR("Could not open BarrettHand Grasp");
-    response.response = false;
+    response.success = false;
   }
   spinner.stop();
 }
