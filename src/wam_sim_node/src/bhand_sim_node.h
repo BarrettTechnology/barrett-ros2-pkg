@@ -78,6 +78,7 @@ class Bhand_Node {
                         bhand_srvs::SpreadVelocity::Response& response);
   // Subscriber callback to monitor /joint_states topic
   void currentJointPositionCb(const sensor_msgs::JointState::ConstPtr& msg);
+
   Bhand_Node(moveit::planning_interface::MoveGroupInterface& bhand_interface__,
              ros::Publisher bhand_joint_position_publisher__, bool standalone_bhand);
 
@@ -264,7 +265,7 @@ bool Bhand_Node<DOF>::closeGraspCb(bhand_srvs::CloseGrasp::Request& request,
     ROS_INFO("Closing BarrettHand Grasp");
     // execute plan in a non blocking manner. Allows for stopping trajectory by
     // calling /bhand/idle
-    bhand_interface_.asyncExecute(bhand_plan);
+    bhand_interface_.execute(bhand_plan);
     response.response = true;
   } else {
     ROS_ERROR("Could not open BarrettHand Grasp");
@@ -294,7 +295,7 @@ bool Bhand_Node<DOF>::closeSpreadCb(
     ROS_INFO("Closing BarrettHand Grasp");
     // execute plan in a non blocking manner. Allows for stopping trajectory by
     // calling /bhand/idle
-    bhand_interface_.asyncExecute(bhand_plan);
+    bhand_interface_.execute(bhand_plan);
     response.response = true;
   } else {
     ROS_ERROR("Could not open BarrettHand Grasp");
@@ -325,7 +326,7 @@ bool Bhand_Node<DOF>::fingerPositionCb(
     ROS_INFO("Closing BarrettHand Grasp");
     // execute plan in a non blocking manner. Allows for stopping trajectory by
     // calling /bhand/idle
-    bhand_interface_.asyncExecute(bhand_plan);
+    bhand_interface_.execute(bhand_plan);
     response.response = true;
   } else {
     ROS_ERROR("Could not open BarrettHand Grasp");
@@ -381,7 +382,7 @@ bool Bhand_Node<DOF>::graspPositionCb(
     ROS_INFO("Closing BarrettHand Grasp");
     // execute plan in a non blocking manner. Allows for stopping trajectory by
     // calling /bhand/idle
-    bhand_interface_.asyncExecute(bhand_plan);
+    bhand_interface_.execute(bhand_plan);
     response.response = true;
   } else {
     ROS_ERROR("Could not open BarrettHand Grasp");
@@ -439,7 +440,7 @@ bool Bhand_Node<DOF>::openGraspCb(bhand_srvs::OpenGrasp::Request& request,
     ROS_INFO("Closing BarrettHand Grasp");
     // execute plan in a non blocking manner. Allows for stopping trajectory by
     // calling /bhand/idle
-    bhand_interface_.asyncExecute(bhand_plan);
+    bhand_interface_.execute(bhand_plan);
     response.response = true;
   } else {
     ROS_ERROR("Could not open BarrettHand Grasp");
@@ -468,7 +469,7 @@ bool Bhand_Node<DOF>::openSpreadCb(bhand_srvs::OpenSpread::Request& request,
     ROS_INFO("Closing BarrettHand Grasp");
     // execute plan in a non blocking manner. Allows for stopping trajectory by
     // calling /bhand/idle
-    bhand_interface_.asyncExecute(bhand_plan);
+    bhand_interface_.execute(bhand_plan);
     response.response = true;
   } else {
     ROS_ERROR("Could not open BarrettHand Grasp");
@@ -498,7 +499,7 @@ bool Bhand_Node<DOF>::spreadPositionCb(
     ROS_INFO("Closing BarrettHand Grasp");
     // execute plan in a non blocking manner. Allows for stopping trajectory by
     // calling /bhand/idle
-    bhand_interface_.asyncExecute(bhand_plan);
+    bhand_interface_.execute(bhand_plan);
     response.response = true;
   } else {
     ROS_ERROR("Could not open BarrettHand Grasp");

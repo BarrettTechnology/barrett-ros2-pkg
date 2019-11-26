@@ -28,6 +28,8 @@
 #include "wam_srvs/MoveToHome.h"
 #include "wam_srvs/HoldJointPosition.h"
 #include "wam_srvs/VelocityLimit.h"
+#include "bhand_srvs/OpenGrasp.h"
+#include "bhand_srvs/CloseSpread.h"
 //WAM msgs
 #include "wam_msgs/RTJointPositions.h"
 #include "wam_msgs/RTJointVelocities.h"
@@ -61,6 +63,8 @@ class Wam_Node {
   ros::Publisher tool_velocity_publisher_;
   ros::Publisher joint_velocity_publisher_;
   ros::Publisher joint_trajectory_publisher_;
+  ros::ServiceClient bhand_open_grasp_client_;
+  ros::ServiceClient bhand_close_spread_client_;
   /*  Publisher for trajectory_status. Trajectory Status is true if Joint Velocity > 0*/
   ros::Publisher trajectory_status_publisher_;
 
@@ -235,7 +239,7 @@ class Wam_Node {
   bool first_rt_msg_;
   /**True if a trajectory is currently active. */
   bool trajectory_status_;
-
+  bool found_hand_;
   /**Callback for joint Veloity Move Thread, used for Real-Time joint and cartesian velocity commands.
     Updates joint positions based on a goal velocity for a set amount of time.
     rt_goal_velocity_, rt_trajectory_duration_, update_rt_ have to be set before calling.*/
@@ -253,7 +257,7 @@ Wam_Node<DOF>::Wam_Node(
     moveit::planning_interface::MoveGroupInterface& wam_interface__,
     ros::Publisher joint_trajectory_publisher__, bool found_hand)
     : wam_interface_(wam_interface__),
-      joint_trajectory_publisher_(joint_trajectory_publisher__) {
+      joint_trajectory_publisher_(joint_trajectory_publisher__), found_hand_(found_hand) {
   wam_interface_.setMaxVelocityScalingFactor(kMaxVelocityScalingFactor);
   wam_interface_.setGoalTolerance(kGoalTolerance);
   wam_interface_.startStateMonitor();
@@ -263,7 +267,11 @@ Wam_Node<DOF>::Wam_Node(
   first_rt_msg_ = true;
   trajectory_status_ = false;
   // move hand to close spread at startup
-  if (found_hand) {
+  if (found_hand_) {
+    ros::NodeHandle n;
+    //Subscribe to open grasp and close spread client. Called before moving WAM home.
+    bhand_open_grasp_client_ = n.serviceClient<bhand_srvs::OpenGrasp>("/bhand/openGrasp");
+    bhand_close_spread_client_ = n.serviceClient<bhand_srvs::CloseSpread>("/bhand/closeSpread");
     moveit::planning_interface::MoveGroupInterface bhand_interface("barrett_hand");
     sensor_msgs::JointState bhand_goal_joint_position;
     bhand_goal_joint_position.position.resize(kBhandJointNames.size());
@@ -698,6 +706,15 @@ bool Wam_Node<DOF>::moveHomeCb(wam_srvs::MoveToHome::Request& request,
     moveit::planning_interface::MoveGroupInterface::Plan wam_plan;
     bool success = (wam_interface_.plan(wam_plan) ==
                     moveit::planning_interface::MoveItErrorCode::SUCCESS);
+    //Open grasp and close spread before moving WAM home
+    if (found_hand_) {
+      bhand_srvs::OpenGrasp open_grasp;
+      bhand_srvs::CloseSpread close_spread;
+      open_grasp.request.open_grasp = true;
+      close_spread.request.close_spread = true;
+      bhand_open_grasp_client_.call(open_grasp);
+      bhand_close_spread_client_.call(close_spread);
+    }
     if (success) {
       ROS_INFO("Moving WAM Home");
       //execute plan in a non blocking manner. Allows for stopping trajectory by calling /wam/idle
@@ -765,7 +782,7 @@ sensor_msgs::JointState Wam_Node<DOF>::calcJointVelocity() {
     if (!isinf(joint_velocity.velocity.at(i)) &&
         !isnan(joint_velocity.velocity.at(i)) && (
             joint_velocity.velocity.at(i) >
-            ((kMaxVelocityScalingFactor * kMaxVelocity) + 0.1))) {
+            ((kMaxVelocityScalingFactor * kMaxVelocity) + 0.4))) {
       ROS_ERROR("Velocity Limit reached");
     }
     if (!isinf(joint_velocity.velocity.at(i)) &&
