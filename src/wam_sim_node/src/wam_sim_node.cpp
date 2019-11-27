@@ -49,9 +49,6 @@ int wam_main(bool found_hand, bool found_fts) {
       "/wam/moveToCartPosition", &Wam_Node<DOF>::cartPositionMoveCb, &wam_node);
   ros::ServiceServer pose_move_srv = n.advertiseService(
       "/wam/moveToCartPose", &Wam_Node<DOF>::cartPoseMoveCb, &wam_node);
-  ros::ServiceServer joint_traj_srv =
-      n.advertiseService("/wam/moveToJointTrajectory",
-                         &Wam_Node<DOF>::jointTrajectoryMoveCb, &wam_node);
   ros::ServiceServer home_srv = n.advertiseService(
       "/wam/moveHome", &Wam_Node<DOF>::moveHomeCb, &wam_node);
   ros::ServiceServer idle_srv =

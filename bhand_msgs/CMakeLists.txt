@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.5)
-project(bhand_interface)
+project(bhand_msgs)
 
 # Default to C99
 if(NOT CMAKE_C_STANDARD)
@@ -23,23 +23,12 @@ find_package(geometry_msgs REQUIRED)
 find_package(sensor_msgs REQUIRED)
 find_package(trajectory_msgs REQUIRED)
 find_package(std_msgs REQUIRED)
-
-set(srv_files
-  "srv/FingerPosition.srv"
-  "srv/FingerVelocity.srv"
-  "srv/GraspPosition.srv"
-  "srv/GraspVelocity.srv"
-  "srv/SpreadPosition.srv"
-  "srv/SpreadVelocity.srv"
-)
-
 set(msg_files
   "msg/TactileStates.msg"
 )
-
 rosidl_generate_interfaces(${PROJECT_NAME} 
-  ${srv_files} ${msg_files}
-  DEPENDENCIES builtin_interfaces std_msgs sensor_msgs geometry_msgs trajectory_msgs
+  ${msg_files}
+  DEPENDENCIES builtin_interfaces std_msgs geometry_msgs
 )
 
 if(BUILD_TESTING)

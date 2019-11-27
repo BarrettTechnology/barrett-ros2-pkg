@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.5)
-project(wam_interface)
+project(wam_msgs)
 
 # Default to C99
 if(NOT CMAKE_C_STANDARD)
@@ -33,25 +33,9 @@ set(msg_files
   "msg/RTLinearandAngularVelocity.msg"
   "msg/RTJointVelocities.msg"
 )
-
-set(srv_files
-  "srv/GravityCompensate.srv"
-  "srv/MoveToHome.srv"
-  "srv/Idle.srv"
-  "srv/HoldJointPosition.srv"
-  "srv/HoldCartPose.srv"
-  "srv/HoldCartPosition.srv"
-  "srv/HoldCartOrientation.srv"
-  "srv/CartOrientationMove.srv"
-  "srv/JointMove.srv"
-  "srv/CartPositionMove.srv"
-  "srv/CartPoseMove.srv"
-  "srv/JointTrajectoryMove.srv"
-  "srv/VelocityLimit.srv"
-)
 rosidl_generate_interfaces(${PROJECT_NAME} 
-  ${msg_files} ${srv_files}
-  DEPENDENCIES builtin_interfaces std_msgs geometry_msgs trajectory_msgs sensor_msgs
+  ${msg_files}
+  DEPENDENCIES builtin_interfaces std_msgs geometry_msgs
 )
 
 if(BUILD_TESTING)

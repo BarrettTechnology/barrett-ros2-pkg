@@ -7,14 +7,14 @@
 #include <math.h>
 #include "sensor_msgs/JointState.h"
 #include "std_msgs/Header.h"
-#include "wam_interface/RTJointPositions.h"
-#include "wam_interface/JointMove.h"
-#include "wam_interface/Idle.h"
+#include "wam_msgs/RTJointPositions.h"
+#include "wam_srvs/JointMove.h"
 #include "geometry_msgs/PoseStamped.h"
 #include "geometry_msgs/Twist.h"
-#include "wam_interface/RTLinearandAngularVelocity.h"
-#include "wam_interface/RTCartPose.h"
-#include "wam_interface/RTJointVelocities.h"
+#include "wam_msgs/RTLinearandAngularVelocity.h"
+#include "wam_msgs/RTCartPose.h"
+#include "wam_msgs/RTJointVelocities.h"
+#include "std_srvs/Trigger.h"
 #include "teach.h"
 /**Function to parse args 
  * Possible args are:
@@ -134,7 +134,7 @@ int main(int argc, char** argv) {
   ros_bag_name = "wam_rosbags/" + ros_bag_name;
   Teach teach(
       ros_bag_name,
-      n.serviceClient<wam_interface::Idle>("/wam/idle"), option);
+      n.serviceClient<std_srvs::Trigger>("/wam/idle"), option);
   ros::Subscriber wam_jp_sub =
       n.subscribe("/joint_states", 100, &Teach::wamJointPositionCb, &teach);
   ros::Subscriber wam_jv_sub = n.subscribe(

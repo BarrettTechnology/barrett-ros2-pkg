@@ -1,11 +1,19 @@
 #!/bin/bash
 source /opt/ros/dashing/setup.bash
 
-cd wam_interface
+cd wam_srvs
 colcon build
 source install/setup.bash
 
-cd ../bhand_interface
+cd ../wam_msgs
+colcon build
+source install/setup.bash
+
+cd ../bhand_srvs
+colcon build
+source install/setup.bash
+
+cd ../bhand_msgs
 colcon build
 source install/setup.bash
 

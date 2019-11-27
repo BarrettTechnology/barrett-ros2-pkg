@@ -20,7 +20,8 @@ find_package(catkin REQUIRED COMPONENTS
   moveit_ros_planning
   moveit_ros_planning_interface
   moveit_ros_robot_interaction
-  wam_interface
+  wam_srvs
+  wam_msgs
   moveit_ros_visualization
   moveit_ros_warehouse
   moveit_setup_assistant

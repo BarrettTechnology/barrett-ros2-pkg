@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 2.8.3)
-project(wam_interface)
+project(wam_msgs)
 
 find_package(catkin REQUIRED COMPONENTS
   roscpp
@@ -21,23 +21,6 @@ add_message_files(
   RTLinearandAngularVelocity.msg
   RTJointVelocities.msg
 )
-add_service_files(
-  FILES
-  GravityCompensate.srv
-  MoveToHome.srv
-  Idle.srv
-  HoldJointPosition.srv
-  HoldCartPose.srv
-  HoldCartPosition.srv
-  HoldCartOrientation.srv
-  CartOrientationMove.srv
-  CartPoseMove.srv
-  JointTrajectoryMove.srv
-  CartPositionMove.srv
-  JointMove.srv
-  VelocityLimit.srv
-)
-
 generate_messages(
   DEPENDENCIES
   sensor_msgs

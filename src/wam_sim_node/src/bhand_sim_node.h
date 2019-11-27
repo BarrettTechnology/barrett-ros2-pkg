@@ -2,13 +2,13 @@
 #define SRC_WAM_MOVEIT_NODE_SRC_BHAND_SIM_NODE_H_
 // Bhand Custom srvs
 #include <thread>
-#include "bhand_interface/FingerPosition.h"
-#include "bhand_interface/FingerVelocity.h"
-#include "bhand_interface/GraspPosition.h"
-#include "bhand_interface/GraspVelocity.h"
+#include "bhand_srvs/FingerPosition.h"
+#include "bhand_srvs/FingerVelocity.h"
+#include "bhand_srvs/GraspPosition.h"
+#include "bhand_srvs/GraspVelocity.h"
 #include "std_srvs/Trigger.h"
-#include "bhand_interface/SpreadPosition.h"
-#include "bhand_interface/SpreadVelocity.h"
+#include "bhand_srvs/SpreadPosition.h"
+#include "bhand_srvs/SpreadVelocity.h"
 #include "sensor_msgs/JointState.h"
 #include <moveit/move_group_interface/move_group_interface.h>
 
@@ -36,23 +36,23 @@ class Bhand_Node {
 
   /** Callback for /bhand/moveToFingerPosition service.
    */
-  bool fingerPositionCb(bhand_interface::FingerPosition::Request& request,
-                        bhand_interface::FingerPosition::Response& response);
+  bool fingerPositionCb(bhand_srvs::FingerPosition::Request& request,
+                        bhand_srvs::FingerPosition::Response& response);
 
   /** Callback for /bhand/moveToFingerVelocity service.
    */
-  bool fingerVelocityCb(bhand_interface::FingerVelocity::Request& request,
-                        bhand_interface::FingerVelocity::Response& response);
+  bool fingerVelocityCb(bhand_srvs::FingerVelocity::Request& request,
+                        bhand_srvs::FingerVelocity::Response& response);
 
   /** Callback for /bhand/moveToGraspPosition service.
    */
-  bool graspPositionCb(bhand_interface::GraspPosition::Request& request,
-                       bhand_interface::GraspPosition::Response& response);
+  bool graspPositionCb(bhand_srvs::GraspPosition::Request& request,
+                       bhand_srvs::GraspPosition::Response& response);
 
   /** Callback for /bhand/moveToGraspVelocity service.
    */
-  bool graspVelocityCb(bhand_interface::GraspVelocity::Request& request,
-                       bhand_interface::GraspVelocity::Response& response);
+  bool graspVelocityCb(bhand_srvs::GraspVelocity::Request& request,
+                       bhand_srvs::GraspVelocity::Response& response);
 
   /** Callback for /bhand/openGrasp service.
    */
@@ -66,13 +66,13 @@ class Bhand_Node {
 
   /** Callback for /bhand/moveToSpreadPosition service.
    */
-  bool spreadPositionCb(bhand_interface::SpreadPosition::Request& request,
-                        bhand_interface::SpreadPosition::Response& response);
+  bool spreadPositionCb(bhand_srvs::SpreadPosition::Request& request,
+                        bhand_srvs::SpreadPosition::Response& response);
 
   /** Callback for /bhand/moveToSpreadVelocity service.
    */
-  bool spreadVelocityCb(bhand_interface::SpreadVelocity::Request& request,
-                        bhand_interface::SpreadVelocity::Response& response);
+  bool spreadVelocityCb(bhand_srvs::SpreadVelocity::Request& request,
+                        bhand_srvs::SpreadVelocity::Response& response);
   // Subscriber callback to monitor /joint_states topic
   void currentJointPositionCb(const sensor_msgs::JointState::ConstPtr& msg);
 
@@ -303,8 +303,8 @@ bool Bhand_Node<DOF>::closeSpreadCb(
 
 template <size_t DOF>
 bool Bhand_Node<DOF>::fingerPositionCb(
-    bhand_interface::FingerPosition::Request& request,
-    bhand_interface::FingerPosition::Response& response) {
+    bhand_srvs::FingerPosition::Request& request,
+    bhand_srvs::FingerPosition::Response& response) {
   bhand_interface_.stop();
   velocity_status_ = false;
   ros::AsyncSpinner spinner(2);
@@ -334,8 +334,8 @@ bool Bhand_Node<DOF>::fingerPositionCb(
 
 template <size_t DOF>
 bool Bhand_Node<DOF>::fingerVelocityCb(
-    bhand_interface::FingerVelocity::Request& request,
-    bhand_interface::FingerVelocity::Response& response) {
+    bhand_srvs::FingerVelocity::Request& request,
+    bhand_srvs::FingerVelocity::Response& response) {
   bhand_interface_.stop();
   velocity_status_ = false;  // stop any existing velocity control
   std::vector<double> goal_velocity;
@@ -356,8 +356,8 @@ bool Bhand_Node<DOF>::fingerVelocityCb(
 
 template <size_t DOF>
 bool Bhand_Node<DOF>::graspPositionCb(
-    bhand_interface::GraspPosition::Request& request,
-    bhand_interface::GraspPosition::Response& response) {
+    bhand_srvs::GraspPosition::Request& request,
+    bhand_srvs::GraspPosition::Response& response) {
   bhand_interface_.stop();
   velocity_status_ = false;
   ros::AsyncSpinner spinner(2);
@@ -390,8 +390,8 @@ bool Bhand_Node<DOF>::graspPositionCb(
 
 template <size_t DOF>
 bool Bhand_Node<DOF>::graspVelocityCb(
-    bhand_interface::GraspVelocity::Request& request,
-    bhand_interface::GraspVelocity::Response& response) {
+    bhand_srvs::GraspVelocity::Request& request,
+    bhand_srvs::GraspVelocity::Response& response) {
   bhand_interface_.stop();
   velocity_status_ = false;  // stop any existing velocity control
   std::vector<double> goal_velocity;
@@ -477,8 +477,8 @@ bool Bhand_Node<DOF>::openSpreadCb(std_srvs::Trigger::Request& request,
 
 template <size_t DOF>
 bool Bhand_Node<DOF>::spreadPositionCb(
-    bhand_interface::SpreadPosition::Request& request,
-    bhand_interface::SpreadPosition::Response& response) {
+    bhand_srvs::SpreadPosition::Request& request,
+    bhand_srvs::SpreadPosition::Response& response) {
   bhand_interface_.stop();
   velocity_status_ = false;
   ros::AsyncSpinner spinner(2);
@@ -507,8 +507,8 @@ bool Bhand_Node<DOF>::spreadPositionCb(
 
 template <size_t DOF>
 bool Bhand_Node<DOF>::spreadVelocityCb(
-    bhand_interface::SpreadVelocity::Request& request,
-    bhand_interface::SpreadVelocity::Response& response) {
+    bhand_srvs::SpreadVelocity::Request& request,
+    bhand_srvs::SpreadVelocity::Response& response) {
   bhand_interface_.stop();
   velocity_status_ = false;  // stop any existing velocity control
   std::vector<double> goal_velocity;

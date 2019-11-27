@@ -24,18 +24,10 @@ find_package(sensor_msgs REQUIRED)
 find_package(trajectory_msgs REQUIRED)
 find_package(std_msgs REQUIRED)
 set(srv_files
-  "srv/GravityCompensate.srv"
-  "srv/MoveToHome.srv"
-  "srv/Idle.srv"
-  "srv/HoldJointPosition.srv"
-  "srv/HoldCartPose.srv"
-  "srv/HoldCartPosition.srv"
-  "srv/HoldCartOrientation.srv"
   "srv/CartOrientationMove.srv"
   "srv/JointMove.srv"
   "srv/CartPositionMove.srv"
   "srv/CartPoseMove.srv"
-  "srv/JointTrajectoryMove.srv"
   "srv/VelocityLimit.srv"
 )
 rosidl_generate_interfaces(${PROJECT_NAME} 

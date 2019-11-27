@@ -69,7 +69,7 @@
 		<arg name="stereo_camera" value="$(arg stereo_camera)" />
 	</include>
 	<!-- Given the published joint states, publish tf for the robot links -->
-	<node name="robot_state_publisher" pkg="robot_state_publisher" type="robot_state_publisher" respawn="false" output="log" />
+	<node name="robot_state_publisher" pkg="robot_state_publisher" type="robot_state_publisher" respawn="false" output="screen" />
 	<!-- Run the main MoveIt! executable without trajectory execution (we do not have controllers configured by default) -->
 	<include file="$(find wam_moveit_config)/launch/move_group.launch">
 		<arg name="allow_trajectory_execution" value="true" />
@@ -94,27 +94,27 @@
 	</include>
 	<group if="$(arg mono_camera)">
 		<group if="$(arg bhand)">
-			<node name="rviz" pkg="rviz" type="rviz" respawn="false" args="-d $(find wam_moveit_config)/config/bhand_camera_config.rviz" output="log" />
+			<node name="rviz" pkg="rviz" type="rviz" respawn="false" args="-d $(find wam_moveit_config)/config/bhand_camera_config.rviz" output="screen" />
 		</group>
 		<group if="$(arg bhand_fts)">
-			<node name="rviz" pkg="rviz" type="rviz" respawn="false" args="-d $(find wam_moveit_config)/config/bhand_camera_config.rviz" output="log" />
+			<node name="rviz" pkg="rviz" type="rviz" respawn="false" args="-d $(find wam_moveit_config)/config/bhand_camera_config.rviz" output="screen" />
 		</group>
 		<group unless="$(arg bhand)">
 			<group unless="$(arg bhand_fts)">
-				<node name="rviz" pkg="rviz" type="rviz" respawn="false" args="-d $(find wam_moveit_config)/config/wam_camera_config.rviz" output="log" />
+				<node name="rviz" pkg="rviz" type="rviz" respawn="false" args="-d $(find wam_moveit_config)/config/wam_camera_config.rviz" output="screen" />
 			</group>
 		</group>
 	</group>
 	<group if="$(arg stereo_camera)">
 		<group if="$(arg bhand)">
-			<node name="rviz" pkg="rviz" type="rviz" respawn="false" args="-d $(find wam_moveit_config)/config/bhand_stereo_camera_config.rviz" output="log" />
+			<node name="rviz" pkg="rviz" type="rviz" respawn="false" args="-d $(find wam_moveit_config)/config/bhand_stereo_camera_config.rviz" output="screen" />
 		</group>
 		<group if="$(arg bhand_fts)">
-			<node name="rviz" pkg="rviz" type="rviz" respawn="false" args="-d $(find wam_moveit_config)/config/bhand_stereo_camera_config.rviz" output="log" />
+			<node name="rviz" pkg="rviz" type="rviz" respawn="false" args="-d $(find wam_moveit_config)/config/bhand_stereo_camera_config.rviz" output="screen" />
 		</group>
 		<group unless="$(arg bhand)">
 			<group unless="$(arg bhand_fts)">
-				<node name="rviz" pkg="rviz" type="rviz" respawn="false" args="-d $(find wam_moveit_config)/config/wam_stereo_camera_config.rviz" output="log" />
+				<node name="rviz" pkg="rviz" type="rviz" respawn="false" args="-d $(find wam_moveit_config)/config/wam_stereo_camera_config.rviz" output="screen" />
 			</group>
 		</group>
 	</group>
@@ -122,14 +122,14 @@
 	<group unless="$(arg mono_camera)">
 		<group unless="$(arg stereo_camera)">
 			<group if="$(arg bhand)">
-				<node name="rviz" pkg="rviz" type="rviz" respawn="false" args="-d $(find wam_moveit_config)/config/bhand_config.rviz" output="log" />
+				<node name="rviz" pkg="rviz" type="rviz" respawn="false" args="-d $(find wam_moveit_config)/config/bhand_config.rviz" output="screen" />
 			</group>
 			<group if="$(arg bhand_fts)">
-				<node name="rviz" pkg="rviz" type="rviz" respawn="false" args="-d $(find wam_moveit_config)/config/bhand_config.rviz" output="log" />
+				<node name="rviz" pkg="rviz" type="rviz" respawn="false" args="-d $(find wam_moveit_config)/config/bhand_config.rviz" output="screen" />
 			</group>
 			<group unless="$(arg bhand)">
 				<group unless="$(arg bhand_fts)">
-					<node name="rviz" pkg="rviz" type="rviz" respawn="false" args="-d $(find wam_moveit_config)/config/wam_config.rviz" output="log" />
+					<node name="rviz" pkg="rviz" type="rviz" respawn="false" args="-d $(find wam_moveit_config)/config/wam_config.rviz" output="screen" />
 				</group>
 			</group>
 		</group>

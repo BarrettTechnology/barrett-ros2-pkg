@@ -3,42 +3,37 @@
 
 #include <thread>
 #include <fstream>
+
 #include <tf2_geometry_msgs/tf2_geometry_msgs.h>
 #include <tf2_geometry_msgs/tf2_geometry_msgs.h>
 #include <tf2_ros/transform_listener.h>
+
 #include "sensor_msgs/JointState.h"
 #include "geometry_msgs/PoseStamped.h"
 #include "geometry_msgs/Quaternion.h"
 #include "geometry_msgs/Point.h"
 #include "geometry_msgs/Twist.h"
 #include "trajectory_msgs/JointTrajectory.h"
-#include "std_msgs/Bool.h"
-#include "std_srvs/Trigger.h"
-#include "wam_interface/JointMove.h"
-#include "wam_interface/CartPositionMove.h"
-#include "wam_interface/JointTrajectoryMove.h"
-#include "wam_interface/Idle.h"
-#include "wam_interface/CartPoseMove.h"
-#include <moveit/move_group_interface/move_group_interface.h>
-#include "wam_interface/HoldCartOrientation.h"
-#include "wam_interface/HoldCartPosition.h"
-#include "wam_interface/HoldCartPose.h"
-#include "wam_interface/CartOrientationMove.h"
-#include "wam_interface/HoldJointPosition.h"
-#include "wam_interface/GravityCompensate.h"
-#include "wam_interface/MoveToHome.h"
-#include "wam_interface/HoldJointPosition.h"
-#include "wam_interface/VelocityLimit.h"
-//WAM msgs
-#include "wam_interface/RTJointPositions.h"
-#include "wam_interface/RTJointVelocities.h"
-#include "wam_interface/RTCartPosition.h"
-#include "wam_interface/RTCartOrientation.h"
-#include "wam_interface/RTCartPose.h"
-#include "wam_interface/RTAngularVelocity.h"
-#include "wam_interface/RTLinearVelocity.h"
-#include "wam_interface/RTLinearandAngularVelocity.h"
 #include "std_srvs/Empty.h" //for Random Pose Move service
+#include "std_srvs/SetBool.h" 
+#include "std_srvs/Trigger.h"
+#include "std_msgs/Bool.h"
+
+#include "wam_srvs/JointMove.h"
+#include "wam_srvs/CartPositionMove.h"
+#include "wam_srvs/CartPoseMove.h"
+#include <moveit/move_group_interface/move_group_interface.h>
+#include "wam_srvs/CartOrientationMove.h"
+#include "wam_srvs/VelocityLimit.h"
+//WAM msgs
+#include "wam_msgs/RTJointPositions.h"
+#include "wam_msgs/RTJointVelocities.h"
+#include "wam_msgs/RTCartPosition.h"
+#include "wam_msgs/RTCartOrientation.h"
+#include "wam_msgs/RTCartPose.h"
+#include "wam_msgs/RTAngularVelocity.h"
+#include "wam_msgs/RTLinearVelocity.h"
+#include "wam_msgs/RTLinearandAngularVelocity.h"
 
 const double kGoalTolerance = 0.1; //defines goal tolerance for moveit control
 double kMaxVelocityScalingFactor = 0.1;  //Set a scaling factor for optionally reducing the maximum joint velocity in moveit
@@ -71,25 +66,25 @@ class Wam_Node {
    *  Sets the target for wam_interface_ to requested joint position and asyncronously executes it. 
    *  Trajectory can be terminated by calling /wam/idle.
    */
-  bool jointMoveCb(wam_interface::JointMove::Request& request, wam_interface::JointMove::Response& response);
+  bool jointMoveCb(wam_srvs::JointMove::Request& request, wam_srvs::JointMove::Response& response);
 
   /** Callback for /wam/moveToCartOrientation service. 
    *  Sets the target for wam_interface_ to requested cartesian orientation and asyncronously executes the trajectory. 
    *  Trajectory can be terminated by calling /wam/idle.
    */
-  bool cartOrientationCb(wam_interface::CartOrientationMove::Request& request, wam_interface::CartOrientationMove::Response& response);
+  bool cartOrientationCb(wam_srvs::CartOrientationMove::Request& request, wam_srvs::CartOrientationMove::Response& response);
 
   /** Callback for /wam/moveToCartPostion service. 
    *  Sets the target for wam_interface_ to requested cartesian position and asyncronously executes the trajectory. 
    *  Trajectory can be terminated by calling /wam/idle.
    */
-  bool cartPositionMoveCb(wam_interface::CartPositionMove::Request& request, wam_interface::CartPositionMove::Response& response);
+  bool cartPositionMoveCb(wam_srvs::CartPositionMove::Request& request, wam_srvs::CartPositionMove::Response& response);
 
   /** Callback for /wam/moveToCartPose service. 
    *  Sets the target for wam_interface_ to requested cartesian pose and asyncronously executes the trajectory. 
    *  Trajectory can be terminated by calling /wam/idle.
    */
-  bool cartPoseMoveCb(wam_interface::CartPoseMove::Request& request, wam_interface::CartPoseMove::Response& response);
+  bool cartPoseMoveCb(wam_srvs::CartPoseMove::Request& request, wam_srvs::CartPoseMove::Response& response);
 
   /** Callback for /wam/moveToRandomPosition service. 
    *  Sets the target for wam_interface_ to a random joint position and asyncronously executes the trajectory.
@@ -100,93 +95,87 @@ class Wam_Node {
   /** Callback for /wam/idle service. 
    *  Stops any trajectory execution, if active.
    */
-  bool idleCb(wam_interface::Idle::Request& request, wam_interface::Idle::Response& response);
-
-  /** Callback for /wam/moveToJointTrajectory service. 
-   *  Sets the target for wam_interface_ to goal trajectory points and executes trajectory.
-   *  Trajectory can be terminated by calling /wam/idle.
-   */
-  bool jointTrajectoryMoveCb(wam_interface::JointTrajectoryMove::Request& request, wam_interface::JointTrajectoryMove::Response& response);
+  bool idleCb(std_srvs::Trigger::Request& request, std_srvs::Trigger::Response& response);
 
   /** Callback for /wam/holdCartPosition service. 
    *  Sets the target for wam_interface_ to current cartesian position. Stops any active trajectory.
    */
-  bool holdCartPositionCb(wam_interface::HoldCartPosition::Request& request, wam_interface::HoldCartPosition::Response& response);
+  bool holdCartPositionCb(std_srvs::SetBool::Request& request, std_srvs::SetBool::Response& response);
 
   /** Callback for /wam/holdCartPose service. 
    *  Sets the target for wam_interface_ to current cartesian pose. Stops any active trajectory.
    */
-  bool holdCartPoseCb(wam_interface::HoldCartPose::Request& request, wam_interface::HoldCartPose::Response& response);
+  bool holdCartPoseCb(std_srvs::SetBool::Request& request, std_srvs::SetBool::Response& response);
 
   /** Callback for /wam/holdJointPosition service. 
    *  Sets the target for wam_interface_ to current joint position. Stops any active trajectory.
    */
-  bool holdJointPositionCb(wam_interface::HoldJointPosition::Request& request, wam_interface::HoldJointPosition::Response& response);
+  bool holdJointPositionCb(std_srvs::SetBool::Request& request, std_srvs::SetBool::Response& response);
 
   /** Callback for /wam/holdCartOrientation service. 
    *  Sets the target for wam_interface_ to current cartesian orientation. Stops any active trajectory.
    */
-  bool holdCartOrientationCb(wam_interface::HoldCartOrientation::Request& request, wam_interface::HoldCartOrientation::Response& response);
+  bool holdCartOrientationCb(std_srvs::SetBool::Request& request, std_srvs::SetBool::Response& response);
 
   /** Callback for /wam/gravityCompensate service. 
    *  Does nothing, present for compatibility with code written for wam_node.
    */
-  bool gravityCompensateCb(wam_interface::GravityCompensate::Request& request, wam_interface::GravityCompensate::Response& response);
+  bool gravityCompensateCb(std_srvs::SetBool::Request& request, std_srvs::SetBool::Response& response);
 
   /** Callback for /wam/moveHome service. 
    *  Sets the target for wam_interface_ to home_jp, and asyncronously executes trajectory.
    *  Trajectory can be terminated by calling /wam/idle.
    */
-  bool moveHomeCb(wam_interface::MoveToHome::Request& request, wam_interface::MoveToHome::Response& response);
+  bool moveHomeCb(std_srvs::Trigger::Request& request, std_srvs::Trigger::Response& response);
 
   /** Callback for /wam/setVelocityLimit service. 
    *  Sets joint velocity limit for wam_interface_ to requested value. Max velocity in SRDF files is 10rad/s.
    */
-  bool setVelocityLimitCb(wam_interface::VelocityLimit::Request& request, wam_interface::VelocityLimit::Response& response);
+  bool setVelocityLimitCb(wam_srvs::VelocityLimit::Request& request, wam_srvs::VelocityLimit::Response& response);
 
   /** Callback for /wam/RTJointPositionCMD topic.
    *  Directly publishes requested joint position to the /joint_states topic, to visualize in RVIZ.
    */
-  void rtJointPositionCb(const wam_interface::RTJointPositions::ConstPtr& msg);
+  void rtJointPositionCb(const wam_msgs::RTJointPositions::ConstPtr& msg);
 
   /** Callback for /wam/RTLinearandAngularVelocityCMD topic.
    *  Converts Linear and Angular Velocity to Joint Velocity and sets Joint Position based on Joint Velocity for kRtTimeout_s.
    */
-  void rtLinearAngularVelocityCb(const wam_interface::RTLinearandAngularVelocity::ConstPtr& msg);
+  void rtLinearAngularVelocityCb(const wam_msgs::RTLinearandAngularVelocity::ConstPtr& msg);
 
   /** Callback for /wam/RTAngularVelocityCMD topic.
    *  Converts Angular Velocity to Joint Velocity and sets Joint Position based on Joint Velocity for kRtTimeout_s.
    */
-  void rtAngularVelocityCb(const wam_interface::RTAngularVelocity::ConstPtr& msg);
+  void rtAngularVelocityCb(const wam_msgs::RTAngularVelocity::ConstPtr& msg);
 
   /** Callback for /wam/RTLinearVelocityCMD topic.
    *  Converts Linear Velocity to Joint Velocity and sets Joint Position based on Joint Velocity for kRtTimeout_s.
    */
-  void rtLinearVelocityCb(const wam_interface::RTLinearVelocity::ConstPtr& msg);
+  void rtLinearVelocityCb(const wam_msgs::RTLinearVelocity::ConstPtr& msg);
 
   /** Callback for /wam/RTCartPositionCMD topic.
    *  Uses inverse kinematics to convert cartesian position to joint position, and publishes
    *  it to the /joint_states topic to visualize in RVIZ.
    */
-  void rtCartPositionCb(const wam_interface::RTCartPosition::ConstPtr& msg);
+  void rtCartPositionCb(const wam_msgs::RTCartPosition::ConstPtr& msg);
 
   /** Callback for /wam/RTCartOrientationCMD topic.
    *  Uses inverse kinematics to convert cartesian orientation to joint position, and publishes
    *  it to the /joint_states topic to visualize in RVIZ.
    */
-  void rtCartOrientationCb(const wam_interface::RTCartOrientation::ConstPtr& msg);
+  void rtCartOrientationCb(const wam_msgs::RTCartOrientation::ConstPtr& msg);
 
   /** Callback for /wam/RTCartPoseCMD topic.
    *  Uses inverse kinematics to convert cartesian pose to joint position, and publishes
    *  it to the /joint_states topic to visualize in RVIZ.
    */
-  void rtCartPoseCb(const wam_interface::RTCartPose::ConstPtr& msg);
+  void rtCartPoseCb(const wam_msgs::RTCartPose::ConstPtr& msg);
 
   /** Callback for /wam/RTJointVelocityCMD topic.
    *  Updates joint positions based on joint velocity for kRtTimeout_s time, and publishes it to the /joint_states
    *  topic to visualize in RVIZ.
    */
-  void rtJointVelocityCb(const wam_interface::RTJointVelocities::ConstPtr& msg);
+  void rtJointVelocityCb(const wam_msgs::RTJointVelocities::ConstPtr& msg);
 
   /** Subscriber Callback function for Current Joint Position. Updates current_joint_position_ at each step.*/
   void currentJointPositionCb(const sensor_msgs::JointState::ConstPtr& msg);
@@ -379,8 +368,8 @@ std::vector<double> Wam_Node<DOF>::parseHomeData() {
 }
 
 template <size_t DOF>
-bool Wam_Node<DOF>::jointMoveCb(wam_interface::JointMove::Request& request,
-                   wam_interface::JointMove::Response& response) {
+bool Wam_Node<DOF>::jointMoveCb(wam_srvs::JointMove::Request& request,
+                   wam_srvs::JointMove::Response& response) {
   if (request.joint_state.position.size() != DOF) {
     ROS_ERROR("Commanded Joint State != DOF");
     response.response = false;
@@ -409,8 +398,8 @@ bool Wam_Node<DOF>::jointMoveCb(wam_interface::JointMove::Request& request,
 }
 
 template <size_t DOF>
-bool Wam_Node<DOF>::cartOrientationCb(wam_interface::CartOrientationMove::Request& request,
-                                 wam_interface::CartOrientationMove::Response& response) {
+bool Wam_Node<DOF>::cartOrientationCb(wam_srvs::CartOrientationMove::Request& request,
+                                 wam_srvs::CartOrientationMove::Response& response) {
   response.response = true;
   ros::AsyncSpinner spinner(2);
   spinner.start();
@@ -434,8 +423,8 @@ bool Wam_Node<DOF>::cartOrientationCb(wam_interface::CartOrientationMove::Reques
 }
 
 template <size_t DOF>
-bool Wam_Node<DOF>::cartPositionMoveCb(wam_interface::CartPositionMove::Request& request,
-                                wam_interface::CartPositionMove::Response& response) {
+bool Wam_Node<DOF>::cartPositionMoveCb(wam_srvs::CartPositionMove::Request& request,
+                                wam_srvs::CartPositionMove::Response& response) {
   response.response = true;
   ros::AsyncSpinner spinner(2);
   spinner.start();
@@ -459,8 +448,8 @@ bool Wam_Node<DOF>::cartPositionMoveCb(wam_interface::CartPositionMove::Request&
 }
 
 template <size_t DOF>
-bool Wam_Node<DOF>::cartPoseMoveCb(wam_interface::CartPoseMove::Request& request,
-                            wam_interface::CartPoseMove::Response& response) {
+bool Wam_Node<DOF>::cartPoseMoveCb(wam_srvs::CartPoseMove::Request& request,
+                            wam_srvs::CartPoseMove::Response& response) {
   wam_interface_.stop();  //stop any active trajectory
   ros::AsyncSpinner spinner(2);
   spinner.start();
@@ -478,43 +467,6 @@ bool Wam_Node<DOF>::cartPoseMoveCb(wam_interface::CartPoseMove::Request& request
     ROS_ERROR("Could not move WAM to Cartesian Pose");
     response.response = false;
   }
-  spinner.stop();
-  return true;
-}
-
-template <size_t DOF>
-bool Wam_Node<DOF>::jointTrajectoryMoveCb(wam_interface::JointTrajectoryMove::Request& request, wam_interface::JointTrajectoryMove::Response& response) {
-  wam_interface_.stop();  //stop any active trajectory
-  ros::AsyncSpinner spinner(2);
-  spinner.start();
-  for (int i = 0; i < request.joint_trajectory.points.size(); i++) {
-    if (request.joint_trajectory.points[i].positions.size() != DOF) {
-      ROS_ERROR("Invalid Joint Trajectory command recieved. Joint States != DOF");
-      response.response = false;
-      return false;
-    }
-    wam_interface_.setStartStateToCurrentState();
-    wam_interface_.setMaxVelocityScalingFactor(kMaxVelocityScalingFactor);
-    wam_interface_.setJointValueTarget(request.joint_trajectory.points[i].positions);
-    moveit::planning_interface::MoveGroupInterface::Plan wam_plan;
-    bool success = (wam_interface_.plan(wam_plan) ==
-                    moveit::planning_interface::MoveItErrorCode::SUCCESS);
-    if (success) {
-      ROS_INFO_STREAM("Moving WAM to Joint Position: \n"
-                      << request.joint_trajectory.points[i]);
-      /* Execute plan in a blocking manner. Completes one
-      trajectory point before going to the next */
-      wam_interface_.execute(wam_plan); 
-    } else {
-      ROS_INFO_STREAM("Could not move WAM to Joint Position: \n"
-                      << request.joint_trajectory.points[i]);
-      ROS_ERROR("Aborting Trajectory");
-      response.response = false;
-      spinner.stop();
-      return false;
-    }
-  }
-  response.response = true;
   spinner.stop();
   return true;
 }
@@ -543,23 +495,21 @@ bool Wam_Node<DOF>::randomMoveCb(std_srvs::Empty::Request& request,
 }
 
 template <size_t DOF>
-bool Wam_Node<DOF>::idleCb(wam_interface::Idle::Request& request,
-                       wam_interface::Idle::Response& response) {
-  if (request.idle) {
-    ros::AsyncSpinner spinner(2);
-    spinner.start();
-    rt_velocity_status_ = false;
-    wam_interface_.stop(); //stop any trajectory execution, if one is active
-    response.response = true;
-    spinner.stop();
-    return true;
-  }
+bool Wam_Node<DOF>::idleCb(std_srvs::Trigger::Request& request,
+                           std_srvs::Trigger::Response& response) {
+  ros::AsyncSpinner spinner(2);
+  spinner.start();
+  rt_velocity_status_ = false;
+  wam_interface_.stop();  // stop any trajectory execution, if one is active
+  response.success = true;
+  spinner.stop();
+  return true;
 }
 
 template <size_t DOF>
-bool Wam_Node<DOF>::holdCartPositionCb(wam_interface::HoldCartPosition::Request& request, wam_interface::HoldCartPosition::Response& response) {
+bool Wam_Node<DOF>::holdCartPositionCb(std_srvs::SetBool::Request& request, std_srvs::SetBool::Response& response) {
   wam_interface_.stop();  //stop any active trajectory
-  if (request.hold) {
+  if (request.data) {
     ros::AsyncSpinner spinner(2);
     spinner.start();
     wam_interface_.setStartStateToCurrentState();
@@ -575,24 +525,24 @@ bool Wam_Node<DOF>::holdCartPositionCb(wam_interface::HoldCartPosition::Request&
       // execute plan in a non blocking manner. Allows for stopping trajectory
       // by calling /wam/idle
       wam_interface_.asyncExecute(wam_plan);
-      response.response = true;
+      response.success = true;
     } else {
       ROS_ERROR("Could not Hold Cartesian Position");
-      response.response = false;
+      response.success = false;
     }
     spinner.stop();
     return true;
   } else {
     ROS_INFO("Releasing Cartesian Position hold");
-    response.response = true;
+    response.success = true;
   }
 }
 
 template <size_t DOF>
-bool Wam_Node<DOF>::holdCartPoseCb(wam_interface::HoldCartPose::Request& request,
-                                      wam_interface::HoldCartPose::Response& response) {
+bool Wam_Node<DOF>::holdCartPoseCb(std_srvs::SetBool::Request& request,
+                                      std_srvs::SetBool::Response& response) {
   wam_interface_.stop();  //stop any active trajectory
-  if (request.hold) {
+  if (request.data) {
     ros::AsyncSpinner spinner(2);
     spinner.start();
     wam_interface_.setStartStateToCurrentState();
@@ -605,24 +555,24 @@ bool Wam_Node<DOF>::holdCartPoseCb(wam_interface::HoldCartPose::Request& request
       ROS_INFO("Holding Cartesian Pose");
       //execute plan in a non blocking manner. Allows for stopping trajectory by calling /wam/idle
       wam_interface_.asyncExecute(wam_plan);
-      response.response = true;
+      response.success = true;
     } else {
       ROS_ERROR("Could not hold Cartesian Pose");
-      response.response = false;
+      response.success = false;
     }
     spinner.stop();
     return true;
   } else {
     ROS_INFO("Releasing Cartesian Pose hold");
-    response.response = true;
+    response.success = true;
   }
 }
 
 template <size_t DOF>
-bool Wam_Node<DOF>::holdJointPositionCb(wam_interface::HoldJointPosition::Request& request,
-                            wam_interface::HoldJointPosition::Response& response) {
+bool Wam_Node<DOF>::holdJointPositionCb(std_srvs::SetBool::Request& request,
+                            std_srvs::SetBool::Response& response) {
   wam_interface_.stop();  //stop any active trajectory
-  if (request.hold) {
+  if (request.data) {
     ros::AsyncSpinner spinner(2);
     spinner.start();
     wam_interface_.setStartStateToCurrentState();
@@ -635,25 +585,25 @@ bool Wam_Node<DOF>::holdJointPositionCb(wam_interface::HoldJointPosition::Reques
       ROS_INFO("Holding Joint Position");
       //execute plan in a non blocking manner. Allows for stopping trajectory by calling /wam/idle
       wam_interface_.asyncExecute(wam_plan);
-      response.response = true;
+      response.success = true;
     } else {
       ROS_ERROR("Could not hold Joint Position");
-      response.response = false;
+      response.success = false;
     }
     spinner.stop();
     return true;
   } else {
     ROS_INFO("Releasing Joint Position hold");
-    response.response = true;
+    response.success = true;
   }
 }
 
 template <size_t DOF>
 bool Wam_Node<DOF>::holdCartOrientationCb(
-    wam_interface::HoldCartOrientation::Request& request,
-    wam_interface::HoldCartOrientation::Response& response) {
+    std_srvs::SetBool::Request& request,
+    std_srvs::SetBool::Response& response) {
   wam_interface_.stop();  //stop any active trajectory
-  if (request.hold) {
+  if (request.data) {
     ros::AsyncSpinner spinner(2);
     spinner.start();
     wam_interface_.setStartStateToCurrentState();
@@ -667,67 +617,66 @@ bool Wam_Node<DOF>::holdCartOrientationCb(
       ROS_INFO("Holding Cartesian Orientation");
       //execute plan in a non blocking manner. Allows for stopping trajectory by calling /wam/idle
       wam_interface_.asyncExecute(wam_plan);
-      response.response = true;
+      response.success = true;
     } else {
       ROS_ERROR("Could not hold Cartesian Orientation");
-      response.response = false;
+      response.success = false;
     }
     spinner.stop();
     return true;
   } else {
     ROS_INFO("Releasing Cartesian Orientation hold");
-    response.response = true;
+    response.success = true;
   }
 }
 
 template <size_t DOF>                              
-bool Wam_Node<DOF>::gravityCompensateCb(wam_interface::GravityCompensate::Request& request,
-                     wam_interface::GravityCompensate::Response& response) {
-  if (request.gravity_compensate) {
+bool Wam_Node<DOF>::gravityCompensateCb(std_srvs::SetBool::Request& request,
+                     std_srvs::SetBool::Response& response) {
+  if (request.data) {
     ROS_INFO("Gravity Compensation turned on");
-    response.response = true;
+    response.success = true;
   } else {
     ROS_INFO("Gravity Compensation turned off");
-    response.response = true;
-  }
-}
-
-template <size_t DOF>                     
-bool Wam_Node<DOF>::moveHomeCb(wam_interface::MoveToHome::Request& request,
-                  wam_interface::MoveToHome::Response& response) {
-  wam_interface_.stop();  //stop any active trajectory
-  if (request.move_home) {
-    ros::AsyncSpinner spinner(2);
-    spinner.start();
-    wam_interface_.setStartStateToCurrentState();
-    wam_interface_.setMaxVelocityScalingFactor(kMaxVelocityScalingFactor);
-    wam_interface_.setJointValueTarget(home_jp_);
-    moveit::planning_interface::MoveGroupInterface::Plan wam_plan;
-    bool success = (wam_interface_.plan(wam_plan) ==
-                    moveit::planning_interface::MoveItErrorCode::SUCCESS);
-    //Open grasp and close spread before moving WAM home
-    if (found_hand_) {
-      std_srvs::Trigger open_grasp;
-      std_srvs::Trigger close_spread;
-      bhand_open_grasp_client_.call(open_grasp);
-      bhand_close_spread_client_.call(close_spread);
-    }
-    if (success) {
-      ROS_INFO("Moving WAM Home");
-      //execute plan in a non blocking manner. Allows for stopping trajectory by calling /wam/idle
-      wam_interface_.asyncExecute(wam_plan);
-      response.response = true;
-    } else {
-      ROS_ERROR("Could not move WAM Home");
-      response.response = false;
-    }
-    spinner.stop();
-    return true;
+    response.success = true;
   }
 }
 
 template <size_t DOF>
-bool Wam_Node<DOF>::setVelocityLimitCb(wam_interface::VelocityLimit::Request& request, wam_interface::VelocityLimit::Response& response) {
+bool Wam_Node<DOF>::moveHomeCb(std_srvs::Trigger::Request& request,
+                               std_srvs::Trigger::Response& response) {
+  wam_interface_.stop();  // stop any active trajectory
+  ros::AsyncSpinner spinner(2);
+  spinner.start();
+  wam_interface_.setStartStateToCurrentState();
+  wam_interface_.setMaxVelocityScalingFactor(kMaxVelocityScalingFactor);
+  wam_interface_.setJointValueTarget(home_jp_);
+  moveit::planning_interface::MoveGroupInterface::Plan wam_plan;
+  bool success = (wam_interface_.plan(wam_plan) ==
+                  moveit::planning_interface::MoveItErrorCode::SUCCESS);
+  // Open grasp and close spread before moving WAM home
+  if (found_hand_) {
+    std_srvs::Trigger open_grasp;
+    std_srvs::Trigger close_spread;
+    bhand_open_grasp_client_.call(open_grasp);
+    bhand_close_spread_client_.call(close_spread);
+  }
+  if (success) {
+    ROS_INFO("Moving WAM Home");
+    // execute plan in a non blocking manner. Allows for stopping trajectory by
+    // calling /wam/idle
+    wam_interface_.asyncExecute(wam_plan);
+    response.success = true;
+  } else {
+    ROS_ERROR("Could not move WAM Home");
+    response.success = false;
+  }
+  spinner.stop();
+  return true;
+}
+
+template <size_t DOF>
+bool Wam_Node<DOF>::setVelocityLimitCb(wam_srvs::VelocityLimit::Request& request, wam_srvs::VelocityLimit::Response& response) {
   ros::AsyncSpinner spinner(1);
   spinner.start();
   ROS_INFO("Setting WAM Velocity Limit");
@@ -835,7 +784,6 @@ void Wam_Node<DOF>::publishWAM() {
       previous_tool_rpy_ = current_tool_rpy_;
       std_msgs::Bool trajectory_status_msg;
       trajectory_status_msg.data = trajectory_status_;
-      trajectory_status_publisher_.publish(trajectory_status_msg);
     }
   }
   spinner.stop();
@@ -853,7 +801,7 @@ void Wam_Node<DOF>::currentJointPositionCb(const sensor_msgs::JointState::ConstP
 }
 
 template <size_t DOF>
-void Wam_Node<DOF>::rtJointPositionCb(const wam_interface::RTJointPositions::ConstPtr& msg) {
+void Wam_Node<DOF>::rtJointPositionCb(const wam_msgs::RTJointPositions::ConstPtr& msg) {
   sensor_msgs::JointState joint_position_msg;
   trajectory_msgs::JointTrajectory joint_traj_msg;
   trajectory_msgs::JointTrajectoryPoint point1, point2;
@@ -866,7 +814,7 @@ void Wam_Node<DOF>::rtJointPositionCb(const wam_interface::RTJointPositions::Con
 }
 
 template <size_t DOF>
-void Wam_Node<DOF>::rtCartPositionCb(const wam_interface::RTCartPosition::ConstPtr& msg) {
+void Wam_Node<DOF>::rtCartPositionCb(const wam_msgs::RTCartPosition::ConstPtr& msg) {
   wam_state_->setJointGroupPositions("wam", current_joint_position_.position);
   wam_state_->update(); //update all link transforms
   geometry_msgs::Pose goal_pose;
@@ -881,7 +829,7 @@ void Wam_Node<DOF>::rtCartPositionCb(const wam_interface::RTCartPosition::ConstP
 }
 
 template <size_t DOF>
-void Wam_Node<DOF>::rtCartOrientationCb(const wam_interface::RTCartOrientation::ConstPtr& msg) {
+void Wam_Node<DOF>::rtCartOrientationCb(const wam_msgs::RTCartOrientation::ConstPtr& msg) {
   wam_state_->setJointGroupPositions("wam", current_joint_position_.position);
   wam_state_->update(); //update all link transforms
   geometry_msgs::Pose goal_pose;
@@ -896,7 +844,7 @@ void Wam_Node<DOF>::rtCartOrientationCb(const wam_interface::RTCartOrientation::
 }
 
 template <size_t DOF>
-void Wam_Node<DOF>::rtCartPoseCb(const wam_interface::RTCartPose::ConstPtr& msg) {
+void Wam_Node<DOF>::rtCartPoseCb(const wam_msgs::RTCartPose::ConstPtr& msg) {
   wam_state_->setJointGroupPositions("wam", current_joint_position_.position);
   wam_state_->update(); //update all link transforms
   geometry_msgs::Pose goal_pose;
@@ -945,7 +893,7 @@ void Wam_Node<DOF>::jointVelocityThreadCb() {
 }
 
 template <size_t DOF>
-void Wam_Node<DOF>::rtJointVelocityCb(const wam_interface::RTJointVelocities::ConstPtr& msg) {
+void Wam_Node<DOF>::rtJointVelocityCb(const wam_msgs::RTJointVelocities::ConstPtr& msg) {
   if (msg->velocities.size() != (int)DOF) {
     ROS_ERROR("Invalid Joint Velocity command. Please enter %lu Joint Velocities.",DOF);
     return;
@@ -967,7 +915,7 @@ void Wam_Node<DOF>::rtJointVelocityCb(const wam_interface::RTJointVelocities::Co
 */
 template <size_t DOF>
 void Wam_Node<DOF>::rtLinearAngularVelocityCb( 
-    const wam_interface::RTLinearandAngularVelocity::ConstPtr& msg) {
+    const wam_msgs::RTLinearandAngularVelocity::ConstPtr& msg) {
   if (first_rt_msg_) {
     first_rt_msg_ = false;
     rt_trajectory_duration_ = kRtTimeout_s;
@@ -1020,7 +968,7 @@ void Wam_Node<DOF>::rtLinearAngularVelocityCb(
  * qdot = pseudoinverse(jacobian) * goal_twist.
 */
 template <size_t DOF>
-void Wam_Node<DOF>::rtAngularVelocityCb(const wam_interface::RTAngularVelocity::ConstPtr& msg) {
+void Wam_Node<DOF>::rtAngularVelocityCb(const wam_msgs::RTAngularVelocity::ConstPtr& msg) {
   if (first_rt_msg_) {
     first_rt_msg_ = false;
     rt_trajectory_duration_ = kRtTimeout_s;
@@ -1073,7 +1021,7 @@ void Wam_Node<DOF>::rtAngularVelocityCb(const wam_interface::RTAngularVelocity::
  * qdot = pseudoinverse(jacobian) * goal_twist.
 */
 template <size_t DOF>
-void Wam_Node<DOF>::rtLinearVelocityCb(const wam_interface::RTLinearVelocity::ConstPtr& msg) {
+void Wam_Node<DOF>::rtLinearVelocityCb(const wam_msgs::RTLinearVelocity::ConstPtr& msg) {
   if (first_rt_msg_) {
     first_rt_msg_ = false;
     rt_trajectory_duration_ = kRtTimeout_s;

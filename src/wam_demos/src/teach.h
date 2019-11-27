@@ -7,10 +7,10 @@ class Teach {
  private:
   rosbag::Bag wam_bag_;
   //command messages
-  wam_interface::RTJointPositions rt_joint_position_cmd_;
-  wam_interface::RTJointVelocities rt_joint_velocity_cmd_;
-  wam_interface::RTCartPose wam_cart_pose_cmd_;
-  wam_interface::RTLinearandAngularVelocity wam_tool_velocity_cmd_;
+  wam_msgs::RTJointPositions rt_joint_position_cmd_;
+  wam_msgs::RTJointVelocities rt_joint_velocity_cmd_;
+  wam_msgs::RTCartPose wam_cart_pose_cmd_;
+  wam_msgs::RTLinearandAngularVelocity wam_tool_velocity_cmd_;
   
   sensor_msgs::JointState current_joint_position_;
   //indicators for recording rosbags
@@ -139,12 +139,11 @@ void Teach::startTeaching() {
       joint_velocity_teach_ = true;
       break;
   }
-  wam_interface::Idle idle_srv_call;
-  idle_srv_call.request.idle = true;
+  std_srvs::Trigger idle_srv_call;
   if (!idle_srv_.call(idle_srv_call)) {
     ROS_ERROR("Could not idle WAM");
     exit(0);
-  } else if (!idle_srv_call.response.response) {
+  } else if (!idle_srv_call.response.success) {
     ROS_ERROR("Could not idle WAM");
     exit(0);
   }

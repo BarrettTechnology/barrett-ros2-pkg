@@ -2,14 +2,16 @@ cmake_minimum_required(VERSION 2.8.3)
 project(wam_demos)
 
 find_package(catkin REQUIRED COMPONENTS
-  wam_interface
+  wam_srvs
+  wam_msgs
   rosbag
   geometry_msgs
 )
 catkin_package(
   LIBRARIES
   CATKIN_DEPENDS
-  wam_interface
+  wam_srvs
+  wam_msgs
   rosbag
   geometry_msgs
 )
@@ -28,3 +30,4 @@ add_executable(play
     src/play.cpp
 )
 target_link_libraries(play ${catkin_LIBRARIES})
+

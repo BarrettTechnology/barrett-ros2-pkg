@@ -1,7 +1,7 @@
 #ifndef SRC_WAM_MOVEIT_NODE_SRC_GAZEBO_PUBLISHER_H_
 #define SRC_WAM_MOVEIT_NODE_SRC_GAZEBO_PUBLISHER_H_
 // Class to Publish Gazebo messages to ROS Topics
-#include "bhand_interface/TactileStates.h"
+#include "bhand_msgs/TactileStates.h"
 class Gazebo_Publishers {
   public:
 		void tactileSensorCb(ConstTactilePtr &msg);
@@ -9,7 +9,7 @@ class Gazebo_Publishers {
 		void publishMsgs();
 	private:
 		ros::Publisher tactile_state_publisher_;
-		bhand_interface::TactileStates tactile_msg_, prev_tactile_msg_;
+		bhand_msgs::TactileStates tactile_msg_, prev_tactile_msg_;
 };
 
 Gazebo_Publishers::Gazebo_Publishers(ros::Publisher tactile_state_publisher) : tactile_state_publisher_(tactile_state_publisher) {}
