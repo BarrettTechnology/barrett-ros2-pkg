@@ -213,7 +213,6 @@ void Bhand_Node<DOF>::jointVelocityThreadCb(std::vector<double> goal_velocity) {
                  std::bind(std::divides<double>(), std::placeholders::_1, kPublishFrequency));
   while (!limit_reached && velocity_status_) {
     if (!velocity_status_) {
-      ROS_INFO("Status set to false");
     }
     goal_jp = current_joint_position_;
     //add step_size to goal_jp
@@ -320,13 +319,15 @@ bool Bhand_Node<DOF>::fingerPositionCb(
   bool success = (bhand_interface_.plan(bhand_plan) ==
                   moveit::planning_interface::MoveItErrorCode::SUCCESS);
   if (success) {
-    ROS_INFO("Closing BarrettHand Grasp");
+    ROS_INFO("Moving BarrettHand to Finger Positions %.3f, %.3f, %.3f radians",
+             request.posistion[0], request.posistion[1], request.posistion[2]);
     // execute plan in a non blocking manner. Allows for stopping trajectory by
     // calling /bhand/idle
     bhand_interface_.execute(bhand_plan);
     response.response = true;
   } else {
-    ROS_ERROR("Could not open BarrettHand Grasp");
+    ROS_ERROR("Could not move BarrettHand to Finger Positions %.3f, %.3f, %.3f radians",
+             request.posistion[0], request.posistion[1], request.posistion[2]);
     response.response = false;
   }
   spinner.stop();
@@ -346,6 +347,7 @@ bool Bhand_Node<DOF>::fingerVelocityCb(
     goal_velocity[4] = request.velocity[1];
     goal_velocity[6] = request.velocity[2];
     velocity_status_ = true;
+    ROS_INFO("Moving BarrettHand to Finger Velocities: %.3f, %.3f, %.3f rad/s");
     std::thread jointVelocityThread(&Bhand_Node::jointVelocityThreadCb, this,
                                     goal_velocity);
     jointVelocityThread.detach();
@@ -376,7 +378,7 @@ bool Bhand_Node<DOF>::graspPositionCb(
   bool success = (bhand_interface_.plan(bhand_plan) ==
                   moveit::planning_interface::MoveItErrorCode::SUCCESS);
   if (success) {
-    ROS_INFO("Closing BarrettHand Grasp");
+    ROS_INFO("Moving BarrettHand Grasp: %.3f radians", request.position);
     // execute plan in a non blocking manner. Allows for stopping trajectory by
     // calling /bhand/idle
     bhand_interface_.execute(bhand_plan);
@@ -410,6 +412,7 @@ bool Bhand_Node<DOF>::graspVelocityCb(
   std::thread jointVelocityThread(&Bhand_Node::jointVelocityThreadCb, this,
                                   goal_velocity);
   jointVelocityThread.detach();
+  ROS_INFO("Moving BarrettHand Grasp Velocity: %.3f rad/s", request.velocity);
 }
 
 template <size_t DOF>
@@ -434,7 +437,7 @@ bool Bhand_Node<DOF>::openGraspCb(std_srvs::Trigger::Request& request,
   bool success = (bhand_interface_.plan(bhand_plan) ==
                   moveit::planning_interface::MoveItErrorCode::SUCCESS);
   if (success) {
-    ROS_INFO("Closing BarrettHand Grasp");
+    ROS_INFO("Opening BarrettHand Grasp");
     // execute plan in a non blocking manner. Allows for stopping trajectory by
     // calling /bhand/idle
     bhand_interface_.execute(bhand_plan);
@@ -463,13 +466,13 @@ bool Bhand_Node<DOF>::openSpreadCb(std_srvs::Trigger::Request& request,
   bool success = (bhand_interface_.plan(bhand_plan) ==
                   moveit::planning_interface::MoveItErrorCode::SUCCESS);
   if (success) {
-    ROS_INFO("Closing BarrettHand Grasp");
+    ROS_INFO("Opening BarrettHand Spread");
     // execute plan in a non blocking manner. Allows for stopping trajectory by
     // calling /bhand/idle
     bhand_interface_.execute(bhand_plan);
     response.success = true;
   } else {
-    ROS_ERROR("Could not open BarrettHand Grasp");
+    ROS_ERROR("Could not open BarrettHand Spread");
     response.success = false;
   }
   spinner.stop();
@@ -493,13 +496,13 @@ bool Bhand_Node<DOF>::spreadPositionCb(
   bool success = (bhand_interface_.plan(bhand_plan) ==
                   moveit::planning_interface::MoveItErrorCode::SUCCESS);
   if (success) {
-    ROS_INFO("Closing BarrettHand Grasp");
+    ROS_INFO("Moving BarrettHand Spread: %.3f radians", request.position);
     // execute plan in a non blocking manner. Allows for stopping trajectory by
     // calling /bhand/idle
     bhand_interface_.execute(bhand_plan);
     response.response = true;
   } else {
-    ROS_ERROR("Could not open BarrettHand Grasp");
+    ROS_ERROR("Could not move BarrettHand Spread to %.3f radians", request.position);
     response.response = false;
   }
   spinner.stop();
@@ -520,6 +523,7 @@ bool Bhand_Node<DOF>::spreadVelocityCb(
   std::thread jointVelocityThread(&Bhand_Node::jointVelocityThreadCb, this,
                                   goal_velocity);
   jointVelocityThread.detach();
+  ROS_INFO("Moving BarrettHand Spread Velocity: %.3f rad/s");
 }
 
 #endif //SRC_WAM_MOVEIT_NODE_SRC_BHAND_SIM_NODE_H_

@@ -52,7 +52,7 @@ class BhandServices : public rclcpp::Node {
         -> void {
       /*To avoid compiler warning for unused variable*/
       (void)request_header;
-      RCLCPP_INFO(this->get_logger(), "Moving BarrettHand Spread: %.3f",
+      RCLCPP_INFO(this->get_logger(), "Moving BarrettHand Spread: %.3f radians",
                   request->position);
       this->hand_.trapezoidalMove(Hand::jp_type(request->position),
                                   Hand::SPREAD, false);
