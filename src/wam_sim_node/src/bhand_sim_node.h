@@ -320,14 +320,14 @@ bool Bhand_Node<DOF>::fingerPositionCb(
                   moveit::planning_interface::MoveItErrorCode::SUCCESS);
   if (success) {
     ROS_INFO("Moving BarrettHand to Finger Positions %.3f, %.3f, %.3f radians",
-             request.posistion[0], request.posistion[1], request.posistion[2]);
+             request.position[0], request.position[1], request.position[2]);
     // execute plan in a non blocking manner. Allows for stopping trajectory by
     // calling /bhand/idle
     bhand_interface_.execute(bhand_plan);
     response.response = true;
   } else {
     ROS_ERROR("Could not move BarrettHand to Finger Positions %.3f, %.3f, %.3f radians",
-             request.posistion[0], request.posistion[1], request.posistion[2]);
+             request.position[0], request.position[1], request.position[2]);
     response.response = false;
   }
   spinner.stop();
@@ -347,7 +347,8 @@ bool Bhand_Node<DOF>::fingerVelocityCb(
     goal_velocity[4] = request.velocity[1];
     goal_velocity[6] = request.velocity[2];
     velocity_status_ = true;
-    ROS_INFO("Moving BarrettHand to Finger Velocities: %.3f, %.3f, %.3f rad/s");
+    ROS_INFO("Moving BarrettHand to Finger Velocities: %.3f, %.3f, %.3f rad/s",
+             request.velocity[0], request.velocity[1], request.velocity[2]);
     std::thread jointVelocityThread(&Bhand_Node::jointVelocityThreadCb, this,
                                     goal_velocity);
     jointVelocityThread.detach();
@@ -523,7 +524,7 @@ bool Bhand_Node<DOF>::spreadVelocityCb(
   std::thread jointVelocityThread(&Bhand_Node::jointVelocityThreadCb, this,
                                   goal_velocity);
   jointVelocityThread.detach();
-  ROS_INFO("Moving BarrettHand Spread Velocity: %.3f rad/s");
+  ROS_INFO("Moving BarrettHand Spread Velocity: %.3f rad/s", request.velocity);
 }
 
 #endif //SRC_WAM_MOVEIT_NODE_SRC_BHAND_SIM_NODE_H_

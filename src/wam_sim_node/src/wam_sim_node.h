@@ -204,7 +204,7 @@ class Wam_Node {
   /**Inverts quaternion and changes the frame of reference of the message
    * Inverting quaternion is necessary, since the WAM's orientation frames are flipped
    * Changing the frame of reference is important, since moveit plans wrt World frame, and WAM plans wrt base_link frame*/
-  geometry_msgs::PoseStamped convertToolMsg(geometry_msgs::PoseStamped msg);
+  geometry_msgs::PoseStamped convertToolMsg(geometry_msgs::PoseStamped msg, std::string frame1, std::string frame2);
 
   /** Parses the Zero Cal config file and returns Joint Positions for Home pose.*/ 
   std::vector<double> parseHomeData();
@@ -317,12 +317,12 @@ trajectory_msgs::JointTrajectory Wam_Node<DOF>::setTrajectoryMsg(std::vector<dou
 
 template <size_t DOF>
 geometry_msgs::PoseStamped Wam_Node<DOF>::convertToolMsg(
-    geometry_msgs::PoseStamped msg) {
+    geometry_msgs::PoseStamped msg, std::string frame1, std::string frame2) {
   /**tf listener and buffer to transform pose message frames*/
   tf2_ros::Buffer tfBuffer;
   tf2_ros::TransformListener transform_listener_(tfBuffer);
   geometry_msgs::TransformStamped base_transform;
-  base_transform = tfBuffer.lookupTransform("base_link", "world", ros::Time(0),
+  base_transform = tfBuffer.lookupTransform(frame1, frame2, ros::Time(0),
                                             ros::Duration(1.0));
   tf2::doTransform(msg, msg, base_transform);
   //Invert Quaternion
@@ -751,7 +751,7 @@ void Wam_Node<DOF>::publishWAM() {
   spinner.start();
   while (ros::ok()) {
     current_tool_pose_ = wam_interface_.getCurrentPose();
-    tool_pose_publisher_.publish(convertToolMsg(current_tool_pose_));
+    tool_pose_publisher_.publish(convertToolMsg(current_tool_pose_, "base_link", "world"));
     /*start with velocities at 0, and update previous tool and joint positions
      * and publish times to calculate velocity at each time step.*/
     if (!first_publish_) {
