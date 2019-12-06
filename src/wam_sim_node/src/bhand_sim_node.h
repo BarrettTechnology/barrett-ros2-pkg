@@ -20,8 +20,8 @@ std::vector<std::string> kBhandJointNames = {
     "bhand_j22_joint", "bhand_j23_joint", "bhand_j32_joint", "bhand_j33_joint"};
 std::vector<double> kBhandUpperJointLimits = {3.14159265, 2.44346095, 2.44346095, 0, 2.44346095, 2.44346095, 2.44346095, 2.44346095};
 std::vector<double> kBhandLowerJointLimits = {0, 0, 0, -3.14159265, 0, 0, 0, 0};
-template <size_t DOF>
 
+template <size_t DOF>
 class Bhand_Node {
  public:
   /** Callback for /bhand/closeGrasp service.

@@ -136,13 +136,13 @@ int main(int argc, char** argv) {
       ros_bag_name,
       n.serviceClient<std_srvs::Trigger>("/wam/idle"), option);
   ros::Subscriber wam_jp_sub =
-      n.subscribe("/joint_states", 100, &Teach::wamJointPositionCb, &teach);
+      n.subscribe("/joint_states", 1000, &Teach::wamJointPositionCb, &teach);
   ros::Subscriber wam_jv_sub = n.subscribe(
-      "/wam/jointVelocity", 100, &Teach::wamJointVelocityCb, &teach);
+      "/wam/jointVelocity", 1000, &Teach::wamJointVelocityCb, &teach);
   ros::Subscriber wam_tp_sub =
-      n.subscribe("/wam/ToolPose", 100, &Teach::wamToolPoseCb, &teach);
+      n.subscribe("/wam/ToolPose", 1000, &Teach::wamToolPoseCb, &teach);
   ros::Subscriber wam_tv_sub = n.subscribe(
-      "/wam/toolVelocity", 100, &Teach::wamToolVelocityCb, &teach);
+      "/wam/toolVelocity", 1000, &Teach::wamToolVelocityCb, &teach);
   std::string input;
   ROS_INFO("Press any key to start Teaching");
   getline(std::cin, input);

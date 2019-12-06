@@ -76,14 +76,14 @@ int wam_main(bool found_hand, bool found_fts) {
       n.subscribe("/wam/RTJointPositionCMD", 100,
                   &Wam_Node<DOF>::rtJointPositionCb, &wam_node);
   ros::Subscriber rt_pose_velocty_sub =
-      n.subscribe("/wam/RTLinearandAngularVelocityCMD", 100,
+      n.subscribe("/wam/RTLinearandAngularVelocityCMD", 1000,
                   &Wam_Node<DOF>::rtLinearAngularVelocityCb, &wam_node);
-  ros::Subscriber rt_angular_velocity_sub =
+/*   ros::Subscriber rt_angular_velocity_sub =
       n.subscribe("/wam/RTAngularVelocityCMD", 100,
                   &Wam_Node<DOF>::rtAngularVelocityCb, &wam_node);
   ros::Subscriber rt_linear_velocity_sub =
       n.subscribe("/wam/RTLinearVelocityCMD", 100,
-                  &Wam_Node<DOF>::rtLinearVelocityCb, &wam_node);
+                  &Wam_Node<DOF>::rtLinearVelocityCb, &wam_node); */
   ros::Subscriber rt_cart_position_sub =
       n.subscribe("/wam/RTCartPositionCMD", 100,
                   &Wam_Node<DOF>::rtCartPositionCb, &wam_node);
