@@ -14,7 +14,7 @@
 
 const double kGoalTolerance = 0.01; //defines goal tolerance for moveit control
 const double kPublishFrequency = 250;
-double kMaxVelocityScalingFactor = 1;  //Set a scaling factor for optionally reducing the maximum joint velocity in moveit
+double kMaxVelocityScalingFactor = 2;  //Set a scaling factor for optionally reducing the maximum joint velocity in moveit
 std::vector<std::string> kBhandJointNames = {
     "bhand_j11_joint", "bhand_j12_joint", "bhand_j13_joint", "bhand_j21_joint",
     "bhand_j22_joint", "bhand_j23_joint", "bhand_j32_joint", "bhand_j33_joint"};
@@ -73,6 +73,9 @@ class Bhand_Node {
    */
   bool spreadVelocityCb(bhand_srvs::SpreadVelocity::Request& request,
                         bhand_srvs::SpreadVelocity::Response& response);
+  /** Callback for /bhand/idle service.
+   */
+  bool idleCb(std_srvs::Trigger::Request& request, std_srvs::Trigger::Response& response);
   // Subscriber callback to monitor /joint_states topic
   void currentJointPositionCb(const sensor_msgs::JointState::ConstPtr& msg);
 
@@ -527,4 +530,13 @@ bool Bhand_Node<DOF>::spreadVelocityCb(
   ROS_INFO("Moving BarrettHand Spread Velocity: %.3f rad/s", request.velocity);
 }
 
+template <size_t DOF>
+bool Bhand_Node<DOF>::idleCb(std_srvs::Trigger::Request& request, std_srvs::Trigger::Response& response) {
+  ros::AsyncSpinner spinner(2);
+  spinner.start();
+  bhand_interface_.stop();  // stop any trajectory execution, if one is active
+  response.success = true;
+  spinner.stop();
+  return true;
+}
 #endif //SRC_WAM_MOVEIT_NODE_SRC_BHAND_SIM_NODE_H_

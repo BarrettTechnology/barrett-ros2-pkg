@@ -49,7 +49,8 @@ int bhand_main(int argc, char** argv) {
       "/bhand/openSpread", &Bhand_Node<DOF>::openSpreadCb, &bhand_node);
   ros::ServiceServer close_spread_srv = n.advertiseService(
       "/bhand/closeSpread", &Bhand_Node<DOF>::closeSpreadCb, &bhand_node);
-  
+  ros::ServiceServer idle_srv = n.advertiseService(
+      "/bhand/idle", &Bhand_Node<DOF>::idleCb, &bhand_node);
   ros::Subscriber cur_joint_pos_sub = n.subscribe("/joint_states", 100, &Bhand_Node<DOF>::currentJointPositionCb, &bhand_node);
   ros::Rate loop_rate(kPublishFrequency);
   while (ros::ok()) {

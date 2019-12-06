@@ -297,8 +297,22 @@ Wam_Node<DOF>::Wam_Node(
   ros::AsyncSpinner spinner(2);
   spinner.start();
   wam_interface_.move(); //plan and move to target position
-  spinner.stop();
-  
+  if (found_hand_) {
+    std::vector<double> start_jp;
+    start_jp = home_jp_.position;
+    start_jp[3] -=0.35;
+    wam_interface_.setJointValueTarget(start_jp);
+    wam_interface_.move(); //plan and move to target position
+    sensor_msgs::JointState bhand_goal_joint_position;
+    bhand_goal_joint_position.position.resize(kBhandJointNames.size());
+    bhand_goal_joint_position.name = kBhandJointNames;
+    bhand_goal_joint_position.position[0] = 0;
+    bhand_goal_joint_position.position[3] = 0;
+    moveit::planning_interface::MoveGroupInterface bhand_interface("barrett_hand");
+    bhand_interface.setJointValueTarget(bhand_goal_joint_position);
+    bhand_interface.move();  // plan and move to target position
+    spinner.stop();
+  }
 }
 
 template <size_t DOF>
