@@ -13,7 +13,8 @@ public:
             const std::shared_ptr<std_srvs::srv::Trigger::Request> request,
             std::shared_ptr<std_srvs::srv::Trigger::Response> response) -> void {
       /*To avoid compiler warning for unused variable*/
-      (void)request_header; 
+      (void)request_header;
+      (void)request;
         RCLCPP_INFO(this->get_logger(), "Moving WAM Home");
         if (found_hand_) {
           this->hand_->open(Hand::GRASP, true);
@@ -44,6 +45,7 @@ public:
                const std::shared_ptr<std_srvs::srv::Trigger::Request> request,
                std::shared_ptr<std_srvs::srv::Trigger::Response> response) -> void {
       (void)request_header;
+      (void)request;
         RCLCPP_INFO(this->get_logger(), "Idling WAM");
         this->wam_.idle();
         response->success = true;

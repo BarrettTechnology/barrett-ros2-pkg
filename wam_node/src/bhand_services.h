@@ -6,6 +6,21 @@ class BhandServices : public rclcpp::Node {
  public:
   explicit BhandServices(Hand& hand)
       : Node("BhandServices"), hand_(hand) {
+    // BarrettHand Idle callback
+    auto bhand_idle_cb =
+        [this](
+            const std::shared_ptr<rmw_request_id_t> request_header,
+            const std::shared_ptr<std_srvs::srv::Trigger::Request>
+                request,
+            std::shared_ptr<std_srvs::srv::Trigger::Response> response)
+        -> void {
+      /*To avoid compiler warning for unused variable*/
+      (void)request_header;
+      (void)request;
+      RCLCPP_INFO(this->get_logger(), "Idling Barrett Hand");
+      this->hand_.idle();
+      response->success = true;
+    };
     // BarrettHand Finger Position Callback
     auto finger_position_cb =
         [this](const std::shared_ptr<rmw_request_id_t> request_header,
@@ -177,6 +192,8 @@ class BhandServices : public rclcpp::Node {
         "/bhand/moveToGraspVelocity", grasp_velocity_cb);
     spread_velocity_srv_ = create_service<bhand_srvs::srv::SpreadVelocity>(
         "/bhand/moveToSpreadVelocity", spread_velocity_cb);
+    idle_srv_ = create_service<std_srvs::srv::Trigger>(
+        "/bhand/ilde", bhand_idle_cb);
     open_grasp_srv_ = create_service<std_srvs::srv::Trigger>(
         "/bhand/openGrasp", open_grasp_cb);
     close_grasp_srv_ = create_service<std_srvs::srv::Trigger>(
@@ -195,6 +212,7 @@ class BhandServices : public rclcpp::Node {
   rclcpp::Service<bhand_srvs::srv::FingerVelocity>::SharedPtr finger_velocity_srv_;
   rclcpp::Service<bhand_srvs::srv::GraspVelocity>::SharedPtr grasp_velocity_srv_;
   rclcpp::Service<bhand_srvs::srv::SpreadVelocity>::SharedPtr spread_velocity_srv_;
+  rclcpp::Service<std_srvs::srv::Trigger>::SharedPtr idle_srv_;
   rclcpp::Service<std_srvs::srv::Trigger>::SharedPtr open_grasp_srv_;
   rclcpp::Service<std_srvs::srv::Trigger>::SharedPtr close_grasp_srv_;
   rclcpp::Service<std_srvs::srv::Trigger>::SharedPtr open_spread_srv_;
