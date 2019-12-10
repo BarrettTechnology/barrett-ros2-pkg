@@ -5,7 +5,7 @@
 #include "geometry_msgs/msg/point.hpp"
 #include "geometry_msgs/msg/pose_stamped.hpp"
 #include "geometry_msgs/msg/quaternion.hpp"
-#include "geometry_msgs/msg/twist.hpp"
+#include "geometry_msgs/msg/twist_stamped.hpp"
 #include "std_msgs/msg/bool.hpp"
 #include "sensor_msgs/msg/joint_state.hpp"
 #include "trajectory_msgs/msg/joint_trajectory.hpp"
@@ -91,6 +91,14 @@ bool customWaitForWAM(ProductManager &pm, std::shared_ptr<rclcpp::Node> node) {
   }
   return true;
 }
+//std::thread Callback for spinning a node in a different thread
+void spinThreadCb(std::shared_ptr<rclcpp::Node> node, double frequency) {
+  rclcpp::Rate loop_rate(frequency);
+  while (rclcpp::ok()) {
+    rclcpp::spin_some(node);
+    loop_rate.sleep();
+  }
+}
 
 template <size_t DOF>
 int wam_main(ProductManager &pm, systems::Wam<DOF> *wam,
@@ -100,7 +108,7 @@ int wam_main(ProductManager &pm, systems::Wam<DOF> *wam,
   SafetyModule *sm = pm.getSafetyModule();
   if (found_wam) {
     wam->gravityCompensate(true);
-    pm.getSafetyModule()->setVelocityLimit(1.5);
+    pm.getSafetyModule()->setVelocityLimit(2);
     pm.getSafetyModule()->setTorqueLimit(3.0);
   }
   if (found_wam && found_hand) { //found wam and hand.
@@ -114,14 +122,17 @@ int wam_main(ProductManager &pm, systems::Wam<DOF> *wam,
     hand->update();
     //WAMPublisher publishes hand and WAM joint states.
     auto publish_node = std::make_shared<WamPublishers<DOF>>(*wam, pm, found_hand);
+    std::thread publishThread(spinThreadCb, publish_node, kPublishFrequency);
+    publishThread.detach();
     auto service_node = std::make_shared<WamServices<DOF>>(*wam, pm, pm.getHand(), found_hand);
+
     auto subscriber_node = std::make_shared<WamSubscribers<DOF>>(*wam, pm);
+    std::thread subscribeThread(spinThreadCb, subscriber_node, kPublishFrequency);
+    subscribeThread.detach();
     auto bhand_services_node = std::make_shared<BhandServices>(*pm.getHand());
     while (rclcpp::ok() &&
            pm.getSafetyModule()->getMode() == SafetyModule::ACTIVE) {
-      rclcpp::spin_some(publish_node);
       rclcpp::spin_some(service_node);
-      rclcpp::spin_some(subscriber_node);
       rclcpp::spin_some(bhand_services_node);
       subscriber_node->updateRT();
       loop_rate.sleep();
@@ -130,13 +141,20 @@ int wam_main(ProductManager &pm, systems::Wam<DOF> *wam,
     rclcpp::shutdown();
   } else if (found_wam && !found_hand) { //found only wam, no hand
     auto publish_node = std::make_shared<WamPublishers<DOF>>(*wam, pm, found_hand);
-    auto service_node = std::make_shared<WamServices<DOF>>(*wam, pm, pm.getHand(), found_hand); 
+    //std::thread publishThread(spinThreadCb, publish_node, kPublishFrequency);
+    //publishThread.detach();
+    auto service_node = std::make_shared<WamServices<DOF>>(*wam, pm, pm.getHand(), found_hand);
+
     auto subscriber_node = std::make_shared<WamSubscribers<DOF>>(*wam, pm);
+    //std::thread subscribeThread(spinThreadCb, subscriber_node, kPublishFrequency);
+    //subscribeThread.detach();
+    rclcpp::executors::MultiThreadedExecutor executor;
+    executor.add_node(publish_node);
+    executor.add_node(service_node);
+    executor.add_node(subscriber_node);
     while (rclcpp::ok() &&
            pm.getSafetyModule()->getMode() == SafetyModule::ACTIVE) {
-      rclcpp::spin_some(publish_node);
-      rclcpp::spin_some(service_node);
-      rclcpp::spin_some(subscriber_node);
+      executor.spin_some();
       subscriber_node->updateRT();
       loop_rate.sleep();
     }

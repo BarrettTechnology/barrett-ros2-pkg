@@ -10,7 +10,7 @@
 #include "wam_msgs/RTJointPositions.h"
 #include "wam_srvs/JointMove.h"
 #include "geometry_msgs/PoseStamped.h"
-#include "geometry_msgs/Twist.h"
+#include "geometry_msgs/TwistStamped.h"
 #include "wam_msgs/RTLinearandAngularVelocity.h"
 #include "wam_msgs/RTCartPose.h"
 #include "wam_msgs/RTJointVelocities.h"

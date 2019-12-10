@@ -7,6 +7,7 @@ static const int kPublishFrequency = 500;
 rclcpp::Time kRtMsgTimeout(0,500000000);  //Timeout for RT messages: 0.5 seconds
 static const double kCartesianSpeed = 0.03; // Default Cartesian Velocity
 const double kDefaultRateLimits = 1;        // 1m/s or 1rad/s
+int count_msg = 0;
 template <size_t DOF>
 class WamSubscribers : public rclcpp::Node {
   BARRETT_UNITS_TEMPLATE_TYPEDEFS(DOF);
@@ -167,17 +168,27 @@ void WamSubscribers<DOF>::rtJointPositionCb(
                  DOF);
     return;
   }
-  //If joint position control is activated, update values.
-  if (rt_joint_position_status_) {
+  if (!rt_joint_position_status_) {
+    rt_joint_position_status_ = true;
+    jp_track_.setValue(wam_.getJointPositions());
+    joint_rate_limiter_.setLimit(jp_rate_limits_);
+    systems::forceConnect(jp_track_.output, joint_rate_limiter_.input);
+    wam_.trackReferenceSignal(joint_rate_limiter_.output);
+    logging = true;
+    std::thread thread(&WamSubscribers::startLogging,this);
+    thread.detach();
+  } else if (rt_joint_position_status_) {
     for (int i = 0; i < (int)DOF; i++) {
       jp_cmd_[i] = msg->joint_states[i];
-      if (msg->rate_limits.size() != DOF) { //if rate limits not set, use default
+      if (msg->rate_limits.size() !=
+          DOF) {  // if rate limits not set, use default
         jp_rate_limits_[i] = kDefaultRateLimits;
       } else {
         jp_rate_limits_[i] = msg->rate_limits[i];
       }
     }
-    new_rt_cmd_ = true; 
+    jp_track_.setValue(jp_cmd_);
+    joint_rate_limiter_.setLimit(jp_rate_limits_);
   }
   rt_joint_position_msg_time_ =  rclcpp::Clock().now();
 }
@@ -185,13 +196,65 @@ void WamSubscribers<DOF>::rtJointPositionCb(
 template <size_t DOF>
 void WamSubscribers<DOF>::rtLinearAngularVelocityCb(
     const wam_msgs::msg::RTLinearandAngularVelocity::SharedPtr msg) {
-  //If velocity control is activated, update values.
-  if (rt_linear_angular_velocity_status_) {
+  // If velocity control is activated, update values.
+  if (!rt_linear_angular_velocity_status_) {
+    rt_linear_angular_velocity_status_ = true;
+    // start with linear velocity at 0
+    cp_type start_cp;
+    start_cp(0) = 0;
+    start_cp(1) = 0;
+    start_cp(2) = 0;
+    linear_vel_direction_track_.setValue(start_cp);
+    // start with angular velocity at 0
+    math::Vector<3>::type start_rpy;
+    start_rpy(0) = 0;
+    start_rpy(1) = 0;
+    start_rpy(2) = 0;
+    angular_vel_direction_track_.setValue(start_rpy);
+    current_cp_track_.setValue(wam_.getToolPosition());
+    current_rpy_track_.setValue(toRPY(wam_.getToolOrientation()));
+    /* Set ramp slope to goal linear velocity magnitude
+       multiply output of ramp with linear velocity direction to get a linear
+       velocity vector.*/
+    ramp_.setSlope(linear_velocity_mag_);
+    systems::forceConnect(ramp_.output, linear_velocity_mult_.input1);
+    systems::forceConnect(linear_vel_direction_track_.output,
+                          linear_velocity_mult_.input2);
+    /* Set ramp1_ slope to goal angular velocity magnitude
+       multiply output of ramp with angular velocity direction to get a angular
+       velocity vector.*/
+    ramp1_.setSlope(angular_velocity_mag_);
+    systems::forceConnect(ramp1_.output, angular_velocity_mult_.input1);
+    systems::forceConnect(angular_vel_direction_track_.output,
+                          angular_velocity_mult_.input2);
+    // Add output of multiplier to current position
+    systems::forceConnect(linear_velocity_mult_.output,
+                          cart_position_summer_.getInput(0));
+    systems::forceConnect(current_cp_track_.output,
+                          cart_position_summer_.getInput(1));
+    // Add output of multiplier to current orientation
+    systems::forceConnect(angular_velocity_mult_.output,
+                          cart_orientation_summer_.getInput(0));
+    systems::forceConnect(current_rpy_track_.output,
+                          cart_orientation_summer_.getInput(1));
+    // Group cartesian position and orientation
+    systems::forceConnect(cart_position_summer_.output,
+                          rt_pose_cmd_.getInput<0>());
+    // Convert RPY to quaternion.
+    systems::forceConnect(cart_orientation_summer_.output, to_quat_.input);
+    systems::forceConnect(to_quat_.output, rt_pose_cmd_.getInput<1>());
+    ramp_.stop();
+    ramp1_.stop();
+    ramp_.setOutput(0.0);  // start ramp at 0
+    ramp1_.setOutput(0.0);
+    ramp_.start();
+    ramp1_.start();
+    wam_.trackReferenceSignal(rt_pose_cmd_.output);
+  } else if (rt_linear_angular_velocity_status_) {
     for (int i = 0; i < 3; i++) {
       rt_linear_velocity_cmd_[i] = msg->linear_velocity_direction[i];
       rt_angular_velocity_cmd_[i] = msg->angular_velocity_direction[i];
     }
-    new_rt_cmd_ = true;
     if (msg->linear_velocity_magnitude != 0) {
       linear_velocity_mag_ = msg->linear_velocity_magnitude;
     } else { //use default speed
@@ -202,6 +265,14 @@ void WamSubscribers<DOF>::rtLinearAngularVelocityCb(
     } else { //use default speed
       angular_velocity_mag_ = kCartesianSpeed;
     }
+    ramp_.reset();
+    ramp1_.reset();
+    ramp_.setSlope(linear_velocity_mag_);
+    ramp1_.setSlope(angular_velocity_mag_);
+    linear_vel_direction_track_.setValue(rt_linear_velocity_cmd_);
+    angular_vel_direction_track_.setValue(rt_angular_velocity_cmd_);
+    current_cp_track_.setValue(wam_.tpoTpController.referenceInput.getValue());
+    current_rpy_track_.setValue(toRPY(wam_.tpoToController.referenceInput.getValue()));
   }
   rt_linear_angular_velocity_msg_time_ =  rclcpp::Clock().now();
 }
@@ -209,17 +280,42 @@ void WamSubscribers<DOF>::rtLinearAngularVelocityCb(
 template <size_t DOF>
 void WamSubscribers<DOF>::rtAngularVelocityCb(
     const wam_msgs::msg::RTAngularVelocity::SharedPtr msg) {
-  //If velocity control is activated, update values.
-  if (rt_angular_velocity_status_) {
+  //Initialize systems
+  if (!rt_angular_velocity_status_) {
+    rt_angular_velocity_status_ = true;
+    angular_vel_direction_track_.setValue(math::Vector<3>::type(0, 0, 0));
+    //get current RPY
+    current_rpy_track_.setValue(toRPY(wam_.getToolOrientation()));
+    current_cp_track_.setValue(wam_.getToolPosition());
+    /* Set ramp1_ slope to goal angular velocity magnitude
+    multiply output of ramp with angular velocity direction to get a angular velocity vector.*/ 
+    systems::forceConnect(ramp_.output, angular_velocity_mult_.input1);
+    systems::forceConnect(angular_vel_direction_track_.output, angular_velocity_mult_.input2);
+    //Add output of multiplier to current orientation
+    systems::forceConnect(angular_velocity_mult_.output, cart_orientation_summer_.getInput(0));
+    systems::forceConnect(current_rpy_track_.output, cart_orientation_summer_.getInput(1));
+    //convert to quaternion
+    systems::forceConnect(cart_orientation_summer_.output, to_quat_.input);
+    systems::forceConnect(current_cp_track_.output, rt_pose_cmd_.getInput<0>());
+    systems::forceConnect(to_quat_.output, rt_pose_cmd_.getInput<1>());
+    ramp_.setSlope(angular_velocity_mag_);
+    ramp_.stop();
+    ramp_.setOutput(0.0);
+    ramp_.start();
+    wam_.trackReferenceSignal(rt_pose_cmd_.output);
+  } else if (rt_angular_velocity_status_) {
     for (int i = 0; i < 3; i++) {
       rt_angular_velocity_cmd_[i] = msg->direction[i];
     }
-    new_rt_cmd_ = true;
     if (msg->magnitude != 0) {
       angular_velocity_mag_ = msg->magnitude;
     } else { //use default speed
       angular_velocity_mag_ = kCartesianSpeed;
     }
+    ramp_.reset();
+    ramp_.setSlope(angular_velocity_mag_);
+    angular_vel_direction_track_.setValue(rt_angular_velocity_cmd_);
+    current_rpy_track_.setValue(toRPY(wam_.tpoToController.referenceInput.getValue()));
   }
   rt_angular_velocity_msg_time_ =  rclcpp::Clock().now();
 }
@@ -227,17 +323,38 @@ void WamSubscribers<DOF>::rtAngularVelocityCb(
 template <size_t DOF>
 void WamSubscribers<DOF>::rtLinearVelocityCb(
     const wam_msgs::msg::RTLinearVelocity::SharedPtr msg) {
-  //If velocity control is activated, update values.
-  if (rt_linear_velocity_status_) {
+  if (!rt_linear_velocity_status_) {
+    rt_linear_velocity_status_ = true;
+    linear_vel_direction_track_.setValue(cp_type(0, 0, 0));
+    current_cp_track_.setValue(wam_.getToolPosition());
+    current_quat_track_.setValue(wam_.getToolOrientation());
+/* Set ramp slope to goal linear velocity magnitude
+multiply output of ramp with linear velocity direction to get a linear velocity vector.*/ 
+    systems::forceConnect(ramp_.output, linear_velocity_mult_.input1);
+    systems::forceConnect(linear_vel_direction_track_.output, linear_velocity_mult_.input2);
+//Add output of multiplier to current orientation
+    systems::forceConnect(linear_velocity_mult_.output, cart_position_summer_.getInput(0));
+    systems::forceConnect(current_cp_track_.output, cart_position_summer_.getInput(1));
+    systems::forceConnect(cart_position_summer_.output, rt_pose_cmd_.getInput<0>());;
+    systems::forceConnect(current_quat_track_.output, rt_pose_cmd_.getInput<1>());
+    ramp_.setSlope(linear_velocity_mag_);
+    ramp_.stop();
+    ramp_.setOutput(0.0);
+    ramp_.start();
+    wam_.trackReferenceSignal(rt_pose_cmd_.output);
+  } else if (rt_linear_velocity_status_) {
     for (int i = 0; i < 3; i++) {
       rt_linear_velocity_cmd_[i] = msg->direction[i];
     }
-    new_rt_cmd_ = true;
     if (msg->magnitude != 0) {
       linear_velocity_mag_ = msg->magnitude;
     } else { //use default speed
       linear_velocity_mag_ = kCartesianSpeed;
     }
+    ramp_.reset();
+    ramp_.setSlope(linear_velocity_mag_);
+    linear_vel_direction_track_.setValue(rt_linear_velocity_cmd_);
+    current_cp_track_.setValue(wam_.tpoTpController.referenceInput.getValue());
   }
   rt_linear_velocity_msg_time_ =  rclcpp::Clock().now();
 }
@@ -245,8 +362,18 @@ void WamSubscribers<DOF>::rtLinearVelocityCb(
 template <size_t DOF>
 void WamSubscribers<DOF>::rtCartPositionCb(
     const wam_msgs::msg::RTCartPosition::SharedPtr msg) {
-  //If cartesian position control is activated, update values.
-  if (rt_cart_position_status_) {
+  if (!rt_cart_position_status_) {
+    rt_cart_position_status_ = true;
+//Start with goal as current position
+    cp_cmd_track_.setValue(wam_.getToolPosition());
+    current_quat_track_.setValue(wam_.getToolOrientation());
+//set the value of rate limiter to subscribed rate limits, and limit goal CP by that. 
+    cartesian_rate_limiter_.setLimit(rt_cartesian_position_rate_limits_);
+    systems::forceConnect(cp_cmd_track_.output, cartesian_rate_limiter_.input);
+    systems::forceConnect(cartesian_rate_limiter_.output, rt_pose_cmd_.getInput<0>());
+    systems::forceConnect(current_quat_track_.output, rt_pose_cmd_.getInput<1>());
+    wam_.trackReferenceSignal(rt_pose_cmd_.output);
+  } else if (rt_cart_position_status_) {
     if (msg->rate_limits.size() == 3) {
       for (int i = 0; i < 3; i++) {
         rt_cartesian_position_rate_limits_[i] = msg->rate_limits[i];
@@ -257,7 +384,8 @@ void WamSubscribers<DOF>::rtCartPositionCb(
       }
     }
     rt_cartesian_position_cmd_ << msg->point.x, msg->point.y, msg->point.z;
-    new_rt_cmd_ = true;
+    cp_cmd_track_.setValue(rt_cartesian_position_cmd_);
+    cartesian_rate_limiter_.setLimit(rt_cartesian_position_rate_limits_);
   }
   rt_cart_position_msg_time_ =  rclcpp::Clock().now();
 }
@@ -265,8 +393,18 @@ void WamSubscribers<DOF>::rtCartPositionCb(
 template <size_t DOF>
 void WamSubscribers<DOF>::rtCartPoseCb(
     const wam_msgs::msg::RTCartPose::SharedPtr msg) {
-  //If cart pose control is activated, update values.
-  if (rt_cart_pose_status_) {
+  if (!rt_cart_pose_status_) {
+    rt_cart_pose_status_ = true;
+    //goal CP and goal orientation
+    cp_cmd_track_.setValue(wam_.getToolPosition());
+    quat_cmd_track_.setValue(wam_.getToolOrientation());
+    //limit rates by subscribed limits
+    systems::forceConnect(cp_cmd_track_.output, cartesian_rate_limiter_.input);
+    systems::forceConnect(cartesian_rate_limiter_.output, rt_pose_cmd_.getInput<0>());
+    systems::forceConnect(quat_cmd_track_.output, rt_pose_cmd_.getInput<1>()); //no connection to RL 
+    wam_.trackReferenceSignal(rt_pose_cmd_.output);
+    cartesian_rate_limiter_.setLimit(rt_cartesian_position_rate_limits_);
+  } else if (rt_cart_pose_status_) {
     if (msg->position_rate_limits.size() == 3) {
       for (int i = 0; i < 3; i++) {
         rt_cartesian_position_rate_limits_[i] = msg->position_rate_limits[i];
@@ -292,7 +430,9 @@ void WamSubscribers<DOF>::rtCartPoseCb(
       rt_cartesian_orientation_rl_.z() = kDefaultRateLimits;
       rt_cartesian_orientation_rl_.w() = kDefaultRateLimits; */
     }
-    new_rt_cmd_ = true;
+    cp_cmd_track_.setValue(rt_cartesian_position_cmd_);
+    quat_cmd_track_.setValue(rt_cartesian_orientation_cmd_);
+    cartesian_rate_limiter_.setLimit(rt_cartesian_position_rate_limits_);
   }
   rt_cart_pose_msg_time_ =  rclcpp::Clock().now();
 }
@@ -300,7 +440,16 @@ void WamSubscribers<DOF>::rtCartPoseCb(
 template <size_t DOF>
 void WamSubscribers<DOF>::rtCartOrientationCb(
     const wam_msgs::msg::RTCartOrientation::SharedPtr msg) {
-  if (rt_cart_orientation_status_) {
+  if (!rt_cart_orientation_status_) {
+    rt_cart_orientation_status_ = true;
+    //goal orientation
+    quat_cmd_track_.setValue(wam_.getToolOrientation());
+    current_cp_track_.setValue(wam_.getToolPosition());
+    //no rate limiter for orientation.
+    systems::forceConnect(current_cp_track_.output, rt_pose_cmd_.getInput<0>());
+    systems::forceConnect(quat_cmd_track_.output, rt_pose_cmd_.getInput<1>()); //no connection to RL
+    wam_.trackReferenceSignal(rt_pose_cmd_.output);
+  } else if (rt_cart_orientation_status_) {
 /*     rt_cartesian_orientation_rl_.x() =  msg->rate_limits[0];
     rt_cartesian_orientation_rl_.y() = msg->rate_limits[1];
     rt_cartesian_orientation_rl_.z() = msg->rate_limits[2];
@@ -310,7 +459,7 @@ void WamSubscribers<DOF>::rtCartOrientationCb(
     rt_cartesian_orientation_cmd_.y() = msg->orientation.y;
     rt_cartesian_orientation_cmd_.z() = msg->orientation.z;
     rt_cartesian_orientation_cmd_.w() = msg->orientation.w;
-    new_rt_cmd_ = true;
+    quat_cmd_track_.setValue(rt_cartesian_orientation_cmd_);
   }
   rt_cart_orientation_msg_time_ =  rclcpp::Clock().now();
 }
@@ -323,12 +472,20 @@ void WamSubscribers<DOF>::rtJointVelocityCb(
     RCLCPP_ERROR(this->get_logger(), "Invalid Joint Velocity command. Please enter %d velocities", DOF);
     return;
   }
-  if (rt_joint_velocity_status_) {
-    new_rt_cmd_ = true;
+  count_msg = count_msg + 1;
+  if (!rt_joint_velocity_status_) {
+    rt_joint_velocity_status_ = true;
+    jv_type jv_start;
+    for (int i = 0; i < (int)DOF; i++) {
+      jv_start(i) = 0;
+    }
+    jv_track_.setValue(jv_start);
+    //wam_.trackReferenceSignal(jv_track_.output);
+  } else {
     for (int i = 0; i < (int)DOF; i++) {
       rt_joint_velocity_cmd_[i] = msg->velocities[i];
     }
-    new_rt_cmd_ = true;
+    jv_track_.setValue(rt_joint_velocity_cmd_);
   }
   rt_joint_velocity_msg_time_ =  rclcpp::Clock().now();
 }
@@ -370,204 +527,15 @@ void WamSubscribers<DOF>::startLogging() {
 
 template <size_t DOF>
 void WamSubscribers<DOF>::updateRT() {
-  // Checks if joint position message is within timeout
+  // Checks if messages have been published within timeout
   if (rclcpp::Time(rt_joint_position_msg_time_.nanoseconds() + kRtMsgTimeout.nanoseconds())  > rclcpp::Clock().now()) {
-    //Checks if systems have been intitialized
-    if (!rt_joint_position_status_) {
-      //start at current position
-      jp_track_.setValue(wam_.getJointPositions());
-      joint_rate_limiter_.setLimit(jp_rate_limits_);
-      systems::forceConnect(jp_track_.output, joint_rate_limiter_.input);
-      wam_.trackReferenceSignal(joint_rate_limiter_.output);
-      logging = true;
-      std::thread thread(&WamSubscribers::startLogging,this);
-      thread.detach(); 
-    } else if (new_rt_cmd_) {
-      jp_track_.setValue(jp_cmd_);
-      joint_rate_limiter_.setLimit(jp_rate_limits_);
-    }
-    rt_joint_position_status_ = true;
-    new_rt_cmd_ = false;
-    prev_joint_position_msg_time_ = rt_joint_position_msg_time_;
-    prev_jp_cmd_ = jp_cmd_;
-    // Checks if linear velocity message is within timeout
   } else if (rclcpp::Time(rt_linear_angular_velocity_msg_time_.nanoseconds() + kRtMsgTimeout.nanoseconds())  > rclcpp::Clock().now()) {
-    //Checks if systems have been initialized
-    if (!rt_linear_angular_velocity_status_) {
-      //start with linear velocity at 0
-      cp_type start_cp;
-      start_cp(0) = 0;
-      start_cp(1) = 0;
-      start_cp(2) = 0;
-      linear_vel_direction_track_.setValue(start_cp);
-      //start with angular velocity at 0
-      math::Vector<3>::type start_rpy;
-      start_rpy(0) = 0;
-      start_rpy(1) = 0;
-      start_rpy(2) = 0;
-      angular_vel_direction_track_.setValue(start_rpy);
-      current_cp_track_.setValue(wam_.getToolPosition());
-      current_rpy_track_.setValue(toRPY(wam_.getToolOrientation()));
-      /* Set ramp slope to goal linear velocity magnitude
-         multiply output of ramp with linear velocity direction to get a linear velocity vector.*/ 
-      ramp_.setSlope(linear_velocity_mag_);
-      systems::forceConnect(ramp_.output, linear_velocity_mult_.input1);
-      systems::forceConnect(linear_vel_direction_track_.output, linear_velocity_mult_.input2);
-      /* Set ramp1_ slope to goal angular velocity magnitude
-         multiply output of ramp with angular velocity direction to get a angular velocity vector.*/ 
-      ramp1_.setSlope(angular_velocity_mag_);
-      systems::forceConnect(ramp1_.output, angular_velocity_mult_.input1);
-      systems::forceConnect(angular_vel_direction_track_.output, angular_velocity_mult_.input2);
-      //Add output of multiplier to current position
-      systems::forceConnect(linear_velocity_mult_.output, cart_position_summer_.getInput(0));
-      systems::forceConnect(current_cp_track_.output, cart_position_summer_.getInput(1));
-      //Add output of multiplier to current orientation
-      systems::forceConnect(angular_velocity_mult_.output, cart_orientation_summer_.getInput(0));
-      systems::forceConnect(current_rpy_track_.output, cart_orientation_summer_.getInput(1));
-      //Group cartesian position and orientation
-      systems::forceConnect(cart_position_summer_.output, rt_pose_cmd_.getInput<0>());
-      //Convert RPY to quaternion.
-      systems::forceConnect(cart_orientation_summer_.output, to_quat_.input);
-      systems::forceConnect(to_quat_.output, rt_pose_cmd_.getInput<1>());
-      ramp_.stop();
-      ramp1_.stop();
-      ramp_.setOutput(0.0); //start ramp at 0
-      ramp1_.setOutput(0.0);
-      ramp_.start();
-      ramp1_.start();
-      wam_.trackReferenceSignal(rt_pose_cmd_.output);
-    } else if(new_rt_cmd_) {
-      ramp_.reset();
-      ramp1_.reset();
-      ramp_.setSlope(linear_velocity_mag_);
-      ramp1_.setSlope(angular_velocity_mag_);
-      linear_vel_direction_track_.setValue(rt_linear_velocity_cmd_);
-      angular_vel_direction_track_.setValue(rt_angular_velocity_cmd_);
-      current_cp_track_.setValue(wam_.tpoTpController.referenceInput.getValue());
-      current_rpy_track_.setValue(toRPY(wam_.tpoToController.referenceInput.getValue()));
-    }
-    rt_linear_angular_velocity_status_ = true;
-    new_rt_cmd_ = false;
   } else if (rclcpp::Time(rt_angular_velocity_msg_time_.nanoseconds() + kRtMsgTimeout.nanoseconds())  > rclcpp::Clock().now()) {
-    if (!rt_angular_velocity_status_) {
-      //Start with angular velocity at 0
-      angular_vel_direction_track_.setValue(math::Vector<3>::type(0, 0, 0));
-      //get current RPY
-      current_rpy_track_.setValue(toRPY(wam_.getToolOrientation()));
-      current_cp_track_.setValue(wam_.getToolPosition());
-      /* Set ramp1_ slope to goal angular velocity magnitude
-         multiply output of ramp with angular velocity direction to get a angular velocity vector.*/ 
-      systems::forceConnect(ramp_.output, angular_velocity_mult_.input1);
-      systems::forceConnect(angular_vel_direction_track_.output, angular_velocity_mult_.input2);
-      //Add output of multiplier to current orientation
-      systems::forceConnect(angular_velocity_mult_.output, cart_orientation_summer_.getInput(0));
-      systems::forceConnect(current_rpy_track_.output, cart_orientation_summer_.getInput(1));
-      //convert to quaternion
-      systems::forceConnect(cart_orientation_summer_.output, to_quat_.input);
-      systems::forceConnect(current_cp_track_.output, rt_pose_cmd_.getInput<0>());
-      systems::forceConnect(to_quat_.output, rt_pose_cmd_.getInput<1>());
-      ramp_.setSlope(angular_velocity_mag_);
-      ramp_.stop();
-      ramp_.setOutput(0.0);
-      ramp_.start();
-      wam_.trackReferenceSignal(rt_pose_cmd_.output);
-    } else if(new_rt_cmd_) {
-      ramp_.reset();
-      ramp_.setSlope(angular_velocity_mag_);
-      angular_vel_direction_track_.setValue(rt_angular_velocity_cmd_);
-      current_rpy_track_.setValue(toRPY(wam_.tpoToController.referenceInput.getValue()));
-    }
-    rt_angular_velocity_status_ = true;
-    new_rt_cmd_ = false;
   } else if (rclcpp::Time(rt_linear_velocity_msg_time_.nanoseconds() + kRtMsgTimeout.nanoseconds())  > rclcpp::Clock().now()) {
-    if (!rt_linear_velocity_status_) {
-      linear_vel_direction_track_.setValue(cp_type(0, 0, 0));
-      current_cp_track_.setValue(wam_.getToolPosition());
-      current_quat_track_.setValue(wam_.getToolOrientation());
-       /* Set ramp slope to goal linear velocity magnitude
-         multiply output of ramp with linear velocity direction to get a linear velocity vector.*/ 
-      systems::forceConnect(ramp_.output, linear_velocity_mult_.input1);
-      systems::forceConnect(linear_vel_direction_track_.output, linear_velocity_mult_.input2);
-      //Add output of multiplier to current orientation
-      systems::forceConnect(linear_velocity_mult_.output, cart_position_summer_.getInput(0));
-      systems::forceConnect(current_cp_track_.output, cart_position_summer_.getInput(1));
-      systems::forceConnect(cart_position_summer_.output, rt_pose_cmd_.getInput<0>());;
-      systems::forceConnect(current_quat_track_.output, rt_pose_cmd_.getInput<1>());
-      ramp_.setSlope(linear_velocity_mag_);
-      ramp_.stop();
-      ramp_.setOutput(0.0);
-      ramp_.start();
-      wam_.trackReferenceSignal(rt_pose_cmd_.output);
-    } else if(new_rt_cmd_) {
-      ramp_.reset();
-      ramp_.setSlope(linear_velocity_mag_);
-      linear_vel_direction_track_.setValue(rt_linear_velocity_cmd_);
-      current_cp_track_.setValue(wam_.tpoTpController.referenceInput.getValue());
-    }
-    rt_linear_velocity_status_ = true;
-    new_rt_cmd_ = false;
   } else if (rclcpp::Time(rt_cart_position_msg_time_.nanoseconds() + kRtMsgTimeout.nanoseconds())  > rclcpp::Clock().now()) {
-    if (!rt_cart_position_status_) {
-      //Start with goal as current position
-      cp_cmd_track_.setValue(wam_.getToolPosition());
-      current_quat_track_.setValue(wam_.getToolOrientation());
-      //set the value of rate limiter to subscribed rate limits, and limit goal CP by that. 
-      cartesian_rate_limiter_.setLimit(rt_cartesian_position_rate_limits_);
-      systems::forceConnect(cp_cmd_track_.output, cartesian_rate_limiter_.input);
-      systems::forceConnect(cartesian_rate_limiter_.output, rt_pose_cmd_.getInput<0>());
-      systems::forceConnect(current_quat_track_.output, rt_pose_cmd_.getInput<1>());
-      wam_.trackReferenceSignal(rt_pose_cmd_.output);
-    } else if(new_rt_cmd_) {
-      cp_cmd_track_.setValue(rt_cartesian_position_cmd_);
-      cartesian_rate_limiter_.setLimit(rt_cartesian_position_rate_limits_);
-    }
-    rt_cart_position_status_ = true;
-    new_rt_cmd_ = false;
   } else if (rclcpp::Time(rt_cart_pose_msg_time_.nanoseconds() + kRtMsgTimeout.nanoseconds())  > rclcpp::Clock().now()) {
-    if (!rt_cart_pose_status_) {
-      //goal CP and goal orientation
-      cp_cmd_track_.setValue(wam_.getToolPosition());
-      quat_cmd_track_.setValue(wam_.getToolOrientation());
-      //limit rates by subscribed limits
-      systems::forceConnect(cp_cmd_track_.output, cartesian_rate_limiter_.input);
-      systems::forceConnect(cartesian_rate_limiter_.output, rt_pose_cmd_.getInput<0>());
-      systems::forceConnect(quat_cmd_track_.output, rt_pose_cmd_.getInput<1>()); //no connection to RL 
-      wam_.trackReferenceSignal(rt_pose_cmd_.output);
-      cartesian_rate_limiter_.setLimit(rt_cartesian_position_rate_limits_);
-    } else if(new_rt_cmd_) {
-      cp_cmd_track_.setValue(rt_cartesian_position_cmd_);
-      quat_cmd_track_.setValue(rt_cartesian_orientation_cmd_);
-      cartesian_rate_limiter_.setLimit(rt_cartesian_position_rate_limits_);
-    }
-    rt_cart_pose_status_ = true;
-    new_rt_cmd_ = false;
   } else if (rclcpp::Time(rt_cart_orientation_msg_time_.nanoseconds() + kRtMsgTimeout.nanoseconds())  > rclcpp::Clock().now()) {
-    if (!rt_cart_orientation_status_) {
-      //goal orientation
-      quat_cmd_track_.setValue(wam_.getToolOrientation());
-      current_cp_track_.setValue(wam_.getToolPosition());
-      //no rate limiter for orientation.
-      systems::forceConnect(current_cp_track_.output, rt_pose_cmd_.getInput<0>());
-      systems::forceConnect(quat_cmd_track_.output, rt_pose_cmd_.getInput<1>()); //no connection to RL
-      wam_.trackReferenceSignal(rt_pose_cmd_.output);
-    } else if(new_rt_cmd_) {
-      quat_cmd_track_.setValue(rt_cartesian_orientation_cmd_);
-    }
-    rt_cart_orientation_status_ = true;
-    new_rt_cmd_ = false;
   } else if (rclcpp::Time(rt_joint_velocity_msg_time_.nanoseconds() + kRtMsgTimeout.nanoseconds())  > rclcpp::Clock().now()) {
-    if (!rt_joint_velocity_status_) {
-      jv_type jv_start;
-      for (int i = 0; i < (int)DOF; i++) {
-        jv_start(i) = 0;
-      }
-      jv_track_.setValue(jv_start);
-      wam_.trackReferenceSignal(jv_track_.output);
-    } else if(new_rt_cmd_) {
-      jv_track_.setValue(rt_joint_velocity_cmd_);
-    }
-    rt_joint_velocity_status_ = true;
-    new_rt_cmd_ = false;
   } else if (rt_joint_position_status_ | rt_linear_angular_velocity_status_ |
              rt_linear_velocity_status_ | rt_angular_velocity_status_ |
              rt_cart_pose_status_ | rt_cart_position_status_ |
@@ -578,7 +546,7 @@ void WamSubscribers<DOF>::updateRT() {
     rt_cart_orientation_status_ = rt_joint_velocity_status_ = false;
     wam_.moveTo(wam_.getJointPositions());
     logging = false;
-    RCLCPP_ERROR(this->get_logger(),"RT Control timed-out");
+    RCLCPP_ERROR(this->get_logger(),"RT Control timed-out count %d", count_msg);
   }
 }
 
