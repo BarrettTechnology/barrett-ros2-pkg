@@ -7,7 +7,7 @@ static const int kPublishFrequency = 500;
 rclcpp::Time kRtMsgTimeout(0,500000000);  //Timeout for RT messages: 0.5 seconds
 static const double kCartesianSpeed = 0.03; // Default Cartesian Velocity
 const double kDefaultRateLimits = 1;        // 1m/s or 1rad/s
-int count_msg = 0;
+
 template <size_t DOF>
 class WamSubscribers : public rclcpp::Node {
   BARRETT_UNITS_TEMPLATE_TYPEDEFS(DOF);
@@ -157,7 +157,6 @@ math::Vector<3>::type WamSubscribers<DOF>::toRPY(Eigen::Quaterniond inquat)
   tf2::Matrix3x3(q).getRPY(rpy[0], rpy[1], rpy[2]);
   return rpy;
 }
-
 template <size_t DOF>
 void WamSubscribers<DOF>::rtJointPositionCb(
     const wam_msgs::msg::RTJointPositions::SharedPtr msg) {
@@ -174,9 +173,6 @@ void WamSubscribers<DOF>::rtJointPositionCb(
     joint_rate_limiter_.setLimit(jp_rate_limits_);
     systems::forceConnect(jp_track_.output, joint_rate_limiter_.input);
     wam_.trackReferenceSignal(joint_rate_limiter_.output);
-    logging = true;
-    std::thread thread(&WamSubscribers::startLogging,this);
-    thread.detach();
   } else if (rt_joint_position_status_) {
     for (int i = 0; i < (int)DOF; i++) {
       jp_cmd_[i] = msg->joint_states[i];
@@ -472,7 +468,6 @@ void WamSubscribers<DOF>::rtJointVelocityCb(
     RCLCPP_ERROR(this->get_logger(), "Invalid Joint Velocity command. Please enter %d velocities", DOF);
     return;
   }
-  count_msg = count_msg + 1;
   if (!rt_joint_velocity_status_) {
     rt_joint_velocity_status_ = true;
     jv_type jv_start;
@@ -480,7 +475,7 @@ void WamSubscribers<DOF>::rtJointVelocityCb(
       jv_start(i) = 0;
     }
     jv_track_.setValue(jv_start);
-    //wam_.trackReferenceSignal(jv_track_.output);
+    wam_.trackReferenceSignal(jv_track_.output);
   } else {
     for (int i = 0; i < (int)DOF; i++) {
       rt_joint_velocity_cmd_[i] = msg->velocities[i];
@@ -546,7 +541,7 @@ void WamSubscribers<DOF>::updateRT() {
     rt_cart_orientation_status_ = rt_joint_velocity_status_ = false;
     wam_.moveTo(wam_.getJointPositions());
     logging = false;
-    RCLCPP_ERROR(this->get_logger(),"RT Control timed-out count %d", count_msg);
+    RCLCPP_ERROR(this->get_logger(),"RT Control timed-out");
   }
 }
 

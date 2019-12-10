@@ -12,7 +12,6 @@
 #include "wam_msgs/RTCartPose.h"
 #include "wam_msgs/RTJointVelocities.h"
 #include "wam_srvs/JointMove.h"
-int count = 0;
 wam_srvs::JointMove setServiceCall(
     sensor_msgs::JointState::ConstPtr start_joint_position) {
   wam_srvs::JointMove wam_jp_srv;
@@ -69,6 +68,7 @@ void playJointPositions(std::string bag_name, ros::Publisher rt_joint_position_p
         ROS_ERROR("Could not move to start Pose 2");
         exit(0);
       }
+      std::this_thread::sleep_for(std::chrono::seconds(2));
       ROS_INFO("Moved WAM to start Pose");
       first_check = false;
       prev_msg_time = current_msg_time;
@@ -110,6 +110,7 @@ void playJointVelocities(std::string bag_name, ros::Publisher rt_jv_pub,
         ROS_ERROR("Could not move to start Pose");
         exit(0);
       }
+      std::this_thread::sleep_for(std::chrono::seconds(2));
       first_check = false;
       prev_msg_time = current_msg_time;
     }
@@ -122,7 +123,6 @@ void playJointVelocities(std::string bag_name, ros::Publisher rt_jv_pub,
       }
       prev_msg_time = current_msg_time;
       prevTime = current_time;
-      count = count + 1;
       rt_jv_pub.publish(rt_bag_msg);
     }
   }
@@ -150,6 +150,7 @@ void playToolPoses(std::string bag_name, ros::Publisher rt_tp_pub,
         ROS_ERROR("Could not move to start Pose");
         exit(0);
       }
+      std::this_thread::sleep_for(std::chrono::seconds(2));
       first_check = false;
       prev_msg_time = current_msg_time;
     }
@@ -190,6 +191,7 @@ void playToolVelocities(std::string bag_name, ros::Publisher rt_tv_pub,
         ROS_ERROR("Could not move to start Pose");
         exit(0);
       }
+      std::this_thread::sleep_for(std::chrono::seconds(2));
       first_check = false;
       prev_msg_time = current_msg_time;
     }
@@ -253,7 +255,7 @@ int main(int argc, char** argv) {
     case 0:
       playJointPositions(
           ros_bag_name,
-          n.advertise<wam_msgs::RTJointPositions>("/wam/RTJointPositionCMD", 100),
+          n.advertise<wam_msgs::RTJointPositions>("/wam/RTJointPositionCMD", 1000),
           n.serviceClient<wam_srvs::JointMove>("/wam/moveToJointPosition"));
           break;
     case 1:
@@ -280,5 +282,4 @@ int main(int argc, char** argv) {
     ros::spinOnce();
     loop_rate.sleep();
   }
-  std::cout << "Count is " << count << std::endl;
 }

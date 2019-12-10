@@ -91,11 +91,12 @@ bool customWaitForWAM(ProductManager &pm, std::shared_ptr<rclcpp::Node> node) {
   }
   return true;
 }
-//std::thread Callback for spinning a node in a different thread
-void spinThreadCb(std::shared_ptr<rclcpp::Node> node, double frequency) {
+
+template <size_t DOF>
+void updateRTThreadCb(std::shared_ptr<WamSubscribers<DOF>> node, double frequency) {
   rclcpp::Rate loop_rate(frequency);
   while (rclcpp::ok()) {
-    rclcpp::spin_some(node);
+    node->updateRT();
     loop_rate.sleep();
   }
 }
@@ -122,40 +123,43 @@ int wam_main(ProductManager &pm, systems::Wam<DOF> *wam,
     hand->update();
     //WAMPublisher publishes hand and WAM joint states.
     auto publish_node = std::make_shared<WamPublishers<DOF>>(*wam, pm, found_hand);
-    std::thread publishThread(spinThreadCb, publish_node, kPublishFrequency);
-    publishThread.detach();
     auto service_node = std::make_shared<WamServices<DOF>>(*wam, pm, pm.getHand(), found_hand);
-
     auto subscriber_node = std::make_shared<WamSubscribers<DOF>>(*wam, pm);
-    std::thread subscribeThread(spinThreadCb, subscriber_node, kPublishFrequency);
-    subscribeThread.detach();
     auto bhand_services_node = std::make_shared<BhandServices>(*pm.getHand());
-    while (rclcpp::ok() &&
-           pm.getSafetyModule()->getMode() == SafetyModule::ACTIVE) {
-      rclcpp::spin_some(service_node);
-      rclcpp::spin_some(bhand_services_node);
-      subscriber_node->updateRT();
+    rclcpp::executors::MultiThreadedExecutor executor;
+    executor.add_node(publish_node);
+    executor.add_node(service_node);
+    executor.add_node(subscriber_node);
+    executor.add_node(bhand_services_node);
+    std::thread update_rt_thread(updateRTThreadCb<DOF>, subscriber_node, kPublishFrequency);
+    update_rt_thread.detach();
+    rclcpp::Rate loop_rate(kPublishFrequency);
+    while (rclcpp::ok()) {
+      executor.spin_some();
+      publish_node->publishJointPositions();
+      publish_node->publishCartPose();
+      publish_node->publishToolVelocity();
+      publish_node->publishJointVelocities();
       loop_rate.sleep();
     }
     customWaitForMode(SafetyModule::IDLE, sm, publish_node);
     rclcpp::shutdown();
   } else if (found_wam && !found_hand) { //found only wam, no hand
     auto publish_node = std::make_shared<WamPublishers<DOF>>(*wam, pm, found_hand);
-    //std::thread publishThread(spinThreadCb, publish_node, kPublishFrequency);
-    //publishThread.detach();
     auto service_node = std::make_shared<WamServices<DOF>>(*wam, pm, pm.getHand(), found_hand);
-
     auto subscriber_node = std::make_shared<WamSubscribers<DOF>>(*wam, pm);
-    //std::thread subscribeThread(spinThreadCb, subscriber_node, kPublishFrequency);
-    //subscribeThread.detach();
     rclcpp::executors::MultiThreadedExecutor executor;
-    executor.add_node(publish_node);
     executor.add_node(service_node);
     executor.add_node(subscriber_node);
-    while (rclcpp::ok() &&
-           pm.getSafetyModule()->getMode() == SafetyModule::ACTIVE) {
+    std::thread update_rt_thread(updateRTThreadCb<DOF>, subscriber_node, kPublishFrequency);
+    update_rt_thread.detach();
+    rclcpp::Rate loop_rate(kPublishFrequency);
+    while (rclcpp::ok()) {
       executor.spin_some();
-      subscriber_node->updateRT();
+      publish_node->publishJointPositions();
+      publish_node->publishCartPose();
+      publish_node->publishToolVelocity();
+      publish_node->publishJointVelocities();
       loop_rate.sleep();
     }
     customWaitForMode(SafetyModule::IDLE, sm, publish_node);
@@ -166,11 +170,10 @@ int wam_main(ProductManager &pm, systems::Wam<DOF> *wam,
     hand->update();
     auto bhand_services_node = std::make_shared<BhandServices>(*pm.getHand());
     auto bhand_publisher_node = std::make_shared<BhandPublishers>(*pm.getHand());
-    while (rclcpp::ok()) {
-      rclcpp::spin_some(bhand_services_node);
-      rclcpp::spin_some(bhand_publisher_node);
-      loop_rate.sleep();
-    }
+    rclcpp::executors::MultiThreadedExecutor executor;
+    executor.add_node(bhand_services_node);
+    executor.add_node(bhand_publisher_node);
+    executor.spin();
     rclcpp::shutdown();
   }
   return 0;

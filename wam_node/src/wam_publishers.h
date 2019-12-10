@@ -12,6 +12,10 @@ template <size_t DOF>
 class WamPublishers : public rclcpp::Node {
   BARRETT_UNITS_TEMPLATE_TYPEDEFS(DOF);
  public:
+  void publishJointPositions();
+  void publishCartPose();
+  void publishToolVelocity();
+  void publishJointVelocities();
   explicit WamPublishers(systems::Wam<DOF> &wam, ProductManager &pm, bool found_hand)
       : Node("WamPublishers"), wam_(wam), pm_(pm) {
     first_publish_ = true;
@@ -25,16 +29,6 @@ class WamPublishers : public rclcpp::Node {
         this->create_publisher<geometry_msgs::msg::PoseStamped>("/wam/ToolPose", 100);
     tool_velocity_pub_ = this->create_publisher<geometry_msgs::msg::TwistStamped>(
         "/wam/toolVelocity", 100);
-    /*Create a timer for each publisher. Automatically triggers the callback
-     * function every 2ms*/
-    joint_position_pub_timer_ = this->create_wall_timer(
-        2ms, std::bind(&WamPublishers::publishJointPositions, this));
-    tool_pose_pub_timer_ = this->create_wall_timer(
-        2ms, std::bind(&WamPublishers::publishCartPose, this));
-    tool_velocity_pub_timer_ = this->create_wall_timer(
-        2ms, std::bind(&WamPublishers::publishToolVelocity, this));
-    joint_velocity_pub_timer_ = this->create_wall_timer(
-        2ms, std::bind(&WamPublishers::publishJointVelocities, this));
     if (found_hand_) {  // if hand is present, publish hand joint states
       hand_ = pm.getHand();
       joint_position_msg_.position.resize(DOF + kBhandJointNames.size());
@@ -89,10 +83,6 @@ class WamPublishers : public rclcpp::Node {
    * (current_tool_pose_-previous_tool_pose_)/(current_velocity_pub_time_-prev_velocity_pub_time_)
    */
   geometry_msgs::msg::TwistStamped calcToolVelocity();
-  void publishJointPositions();
-  void publishCartPose();
-  void publishToolVelocity();
-  void publishJointVelocities();
   // Simple Function for converting Quaternion to RPY
   math::Vector<3>::type toRPY(Eigen::Quaterniond inquat);
 };

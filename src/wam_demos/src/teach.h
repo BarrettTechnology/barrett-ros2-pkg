@@ -1,7 +1,7 @@
 #ifndef SRC_WAM_DEMOS_SRC_TEACH_
 #define SRC_WAM_DEMOS_SRC_TEACH_
 //Set ratelimits very high. Negates the effects of systems::RateLimiter
-const double kRateLimits = 1000;
+const double kRateLimits = 500;
 using namespace std::chrono; 
 class Teach {
  private:
@@ -66,7 +66,7 @@ void Teach::wamJointPositionCb(
       rt_joint_position_cmd_.joint_states.at(i-start) = msg->position.at(i);
       rt_joint_position_cmd_.rate_limits.at(i-start) = kRateLimits;
     }
-    wam_bag_.write("/wam/RTJointPositionCMD", msg->header.stamp, rt_joint_position_cmd_);
+    wam_bag_.write("/wam/RTJointPositionCMD", ros::Time::now(), rt_joint_position_cmd_);
   }
 }
 
@@ -78,7 +78,7 @@ void Teach::wamJointVelocityCb(
     for (int i = 0; i < msg->velocity.size(); i++) {
       rt_joint_velocity_cmd_.velocities.at(i) = msg->velocity.at(i);
     }
-    wam_bag_.write("/wam/RTJointVelocityCMD", msg->header.stamp, rt_joint_velocity_cmd_);
+    wam_bag_.write("/wam/RTJointVelocityCMD", ros::Time::now(), rt_joint_velocity_cmd_);
   }
 }
 
@@ -88,7 +88,7 @@ void Teach::wamToolPoseCb(
   if (tool_pose_teach_) {
     wam_cart_pose_cmd_.point = msg->pose.position;
     wam_cart_pose_cmd_.orientation = msg->pose.orientation;
-    wam_bag_.write("/wam/RTCartPoseCMD", msg->header.stamp, wam_cart_pose_cmd_);
+    wam_bag_.write("/wam/RTCartPoseCMD", ros::Time::now(), wam_cart_pose_cmd_);
     for (int i = 0; i < 3; i++) {
         wam_cart_pose_cmd_.position_rate_limits.at(i) = kRateLimits * 0.1;
         wam_cart_pose_cmd_.orientation_rate_limits.at(i) = kRateLimits * 0.1;
@@ -130,7 +130,7 @@ void Teach::wamToolVelocityCb(const geometry_msgs::TwistStamped::ConstPtr& msg) 
       wam_tool_velocity_cmd_.linear_velocity_direction[1] = 0;
       wam_tool_velocity_cmd_.linear_velocity_direction[2] = 0;
     }
-    wam_bag_.write("/wam/RTLinearandAngularVelocityCMD", msg->header.stamp,
+    wam_bag_.write("/wam/RTLinearandAngularVelocityCMD", ros::Time::now(),
                   wam_tool_velocity_cmd_);
   }
 }
