@@ -1,4 +1,3 @@
-
 # barrett-ros2-pkg
 > ROS2 package for the Barrett WAM and related products
 
@@ -40,6 +39,15 @@ This repository includes the following components:
 - TBD
 
 ## Pre-Requisites
+Start with a clean Ubuntu 18.04 installation. Create a USB installer, assumes USB stick > 2GB at /dev/sdc (verify this!):
+```sh
+sudo bash
+apt install pv
+wget http://releases.ubuntu.com/bionic/ubuntu-18.04.3-desktop-amd64.iso
+dd if=ubuntu-18.04.3-desktop-amd64.iso |pv -s 2G |dd of=/dev/sdc bs=8M
+```
+Boot from the USB stick and install Ubuntu to the hard disk.
+
 Perform an install of ROS 2 Dashing Diademata [via Debian](https://index.ros.org//doc/ros2/Installation/Dashing/Linux-Install-Debians/) (recommended) or [source](https://index.ros.org/doc/ros2/Installation/Dashing/Linux-Development-Setup/). You will need the `robot_state_publisher` package to run the wam simulator:
 ```sh
 sudo apt-get install ros-dashing-robot-state-publisher
