@@ -5,7 +5,7 @@ import subprocess
 import os
 import sys
 os.system("killall roslaunch")
-p1 = subprocess.Popen(['roslaunch' , 'perception_palm', 'perception_palm.launch', 'mono_camera:=false']) #launch as a subprocess, so libbarrett prompts can be shown on screen
+p1 = subprocess.Popen(['roslaunch' , 'perception_palm', 'perception_palm.launch', 'mono_camera:=false'])
 def generate_launch_description(): 
     return LaunchDescription([
         #Node(package="wam_node", node_executable="wam_node", output="screen"),

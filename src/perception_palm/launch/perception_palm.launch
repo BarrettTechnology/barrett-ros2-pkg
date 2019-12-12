@@ -40,7 +40,7 @@
 				<param name="height" type="int" value="1200" />
 				<param name="fps" type="int" value="30" />
 				<param name="frame" type="string" value="monocular_camera" />
-				<param name="device" type="string" value="/dev/video1" />
+				<param name="device" type="string" value="/dev/video2" />
 			</node>
       <node name="rviz" pkg="rviz" type="rviz" respawn="false" args="-d $(find perception_palm)/launch/palm_mono.rviz" output="screen" />
 		</group>
