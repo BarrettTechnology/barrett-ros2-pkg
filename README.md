@@ -93,6 +93,7 @@ colcon build --symlink-install --packages-select ros1_bridge --cmake-force-confi
 Source the `ros1_bridge` before running any of the launch files, or add it to `bashrc`:
 ```sh
 echo 'source ~/ros1-bridge-ws/install/local_setup.bash' >> ~/.bashrc
+exec "$BASH"
 ```
 ## Running WAM Simulation
 **Note: The simulation requires a new terminal with ROS2 sourced first, and then ROS1. This is a requirement to run the ```ros1_bridge```.**
