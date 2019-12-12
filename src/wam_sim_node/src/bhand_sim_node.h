@@ -14,7 +14,7 @@
 
 const double kGoalTolerance = 0.01; //defines goal tolerance for moveit control
 const double kPublishFrequency = 250;
-double kMaxVelocityScalingFactor = 2;  //Set a scaling factor for optionally reducing the maximum joint velocity in moveit
+double kMaxVelocityScalingFactor = 1;  //Set a scaling factor for optionally reducing the maximum joint velocity in moveit
 std::vector<std::string> kBhandJointNames = {
     "bhand_j11_joint", "bhand_j12_joint", "bhand_j13_joint", "bhand_j21_joint",
     "bhand_j22_joint", "bhand_j23_joint", "bhand_j32_joint", "bhand_j33_joint"};

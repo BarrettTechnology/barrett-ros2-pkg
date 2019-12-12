@@ -1,6 +1,7 @@
 <?xml version="1.0"?>
 <robot xmlns:xacro="http://www.ros.org/wiki/xacro" xmlns:controller="http://playerstage.sourceforge.net/gazebo/xmlschema/#controller">
 	<macro name="wam_transmission" params="dof hand">
+	<if value="${dof == 4}">
 		<transmission name="trans_q1">
 			<type>
 				transmission_interface/SimpleTransmission
@@ -73,6 +74,7 @@
 				</mechanicalReduction>
 			</actuator>
 		</transmission>
+		</if>
 		<if value="${dof == 7}">
 			<transmission name="trans_q5">
 				<type>
