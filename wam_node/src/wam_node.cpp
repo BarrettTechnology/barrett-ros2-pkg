@@ -35,6 +35,10 @@
 #include "bhand_srvs/srv/grasp_velocity.hpp"
 #include "bhand_srvs/srv/spread_position.hpp"
 #include "bhand_srvs/srv/spread_velocity.hpp"
+//Custom BarrettHand msgs
+#include "bhand_msgs/msg/finger_tip_torques.hpp"
+#include "bhand_msgs/msg/tactile_state.hpp"
+#include "bhand_msgs/msg/tactile_state_array.hpp"
 // Barrett Headers
 #include <barrett/detail/stl_utils.h>
 #include <barrett/products/product_manager.h>
@@ -63,6 +67,9 @@ void customWaitForMode(enum SafetyModule::SafetyMode mode, SafetyModule *sm,
                        double pollingPeriod_s = 0.25) {
   if (sm->getMode() == mode) {
     return;
+  }
+  if (sm->getMode() == SafetyModule::ESTOP) {
+    RCLCPP_INFO(node->get_logger(), "WAM is currently E-Stopped");
   }
   RCLCPP_INFO(node->get_logger(), "Please %s the WAM.\n",
               SafetyModule::getSafetyModeStr(mode));
@@ -125,12 +132,14 @@ int wam_main(ProductManager &pm, systems::Wam<DOF> *wam,
     //WAMPublisher publishes hand and WAM joint states.
     auto publish_node = std::make_shared<WamPublishers<DOF>>(*wam, pm, found_hand, found_fts);
     auto service_node = std::make_shared<WamServices<DOF>>(*wam, pm, pm.getHand(), found_hand);
+    auto bhand_publisher_node = std::make_shared<BhandPublishers>(pm, *pm.getHand(), pm.foundForceTorqueSensor(), found_wam);
     auto subscriber_node = std::make_shared<WamSubscribers<DOF>>(*wam, pm);
     auto bhand_services_node = std::make_shared<BhandServices>(*pm.getHand());
     rclcpp::executors::MultiThreadedExecutor executor;
     executor.add_node(service_node);
     executor.add_node(subscriber_node);
     executor.add_node(bhand_services_node);
+    executor.add_node(bhand_publisher_node);
     std::thread update_rt_thread(updateRTThreadCb<DOF>, subscriber_node, kPublishFrequency);
     update_rt_thread.detach();
     rclcpp::Rate loop_rate(kPublishFrequency);
@@ -171,7 +180,7 @@ int wam_main(ProductManager &pm, systems::Wam<DOF> *wam,
     hand->initialize();
     hand->update();
     auto bhand_services_node = std::make_shared<BhandServices>(*pm.getHand());
-    auto bhand_publisher_node = std::make_shared<BhandPublishers>(pm, *pm.getHand(), pm.foundForceTorqueSensor());
+    auto bhand_publisher_node = std::make_shared<BhandPublishers>(pm, *pm.getHand(), pm.foundForceTorqueSensor(), found_wam);
     rclcpp::executors::MultiThreadedExecutor executor;
     executor.add_node(bhand_services_node);
     executor.add_node(bhand_publisher_node);

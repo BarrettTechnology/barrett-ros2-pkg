@@ -12,7 +12,9 @@ find_package(catkin REQUIRED COMPONENTS
 
 add_message_files(
   FILES
-  TactileStates.msg
+  TactileState.msg
+  TactileStateArray.msg
+  FingerTipTorques.msg
 )
 generate_messages(
   DEPENDENCIES

@@ -24,7 +24,9 @@ find_package(sensor_msgs REQUIRED)
 find_package(trajectory_msgs REQUIRED)
 find_package(std_msgs REQUIRED)
 set(msg_files
-  "msg/TactileStates.msg"
+  "msg/TactileState.msg"
+  "msg/TactileStateArray.msg"
+  "msg/FingerTipTorques.msg"
 )
 rosidl_generate_interfaces(${PROJECT_NAME} 
   ${msg_files}
