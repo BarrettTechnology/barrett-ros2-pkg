@@ -48,13 +48,13 @@ dd if=ubuntu-18.04.3-desktop-amd64.iso |pv -s 2G |dd of=/dev/sdc bs=8M
 ```
 Boot from the USB stick and install Ubuntu to the hard disk.
 
-Perform an install of ROS 2 Dashing Diademata [via Debian](https://index.ros.org//doc/ros2/Installation/Dashing/Linux-Install-Debians/) (recommended) or [source](https://index.ros.org/doc/ros2/Installation/Dashing/Linux-Development-Setup/). You will need the `robot_state_publisher` package to run the wam simulator:
+Perform an install of ROS 2 Dashing Diademata [via Debian](https://index.ros.org//doc/ros2/Installation/Dashing/Linux-Install-Debians/) (recommended) or [source](https://index.ros.org/doc/ros2/Installation/Dashing/Linux-Development-Setup/). You will need the `robot_state_publisher` package to run the wam simulator (in case you installed ROS_Base instead of ROS_Desktop):
 ```sh
 sudo apt-get install ros-dashing-robot-state-publisher
 ```
 You will also need the `ros1_bridge` package. In order to use custom `msg` and `srv` files with the ROS1 bridge, it needs to be built from source. Clone the git repository in a new workspace (it will be built after building the custom `msg` and `srv` files) and install it's dependencies.
 ```sh
-sudo apt-get install ros-dashing-launch*
+sudo apt-get install git ros-dashing-launch*
 cd ~
 mkdir -p ros1-bridge-ws
 cd ~/ros1-bridge-ws
