@@ -15,11 +15,13 @@ class WamPublishers : public rclcpp::Node {
   void publishJointPositions();
   void publishCartPose();
   void publishToolVelocity();
+  void publishSensors();
   void publishJointVelocities();
-  explicit WamPublishers(systems::Wam<DOF> &wam, ProductManager &pm, bool found_hand)
+  explicit WamPublishers(systems::Wam<DOF> &wam, ProductManager &pm, bool found_hand, bool found_fts)
       : Node("WamPublishers"), wam_(wam), pm_(pm) {
     first_publish_ = true;
     found_hand_ = found_hand;
+    found_fts_ = found_fts;
     joint_position_pub_ = this->create_publisher<sensor_msgs::msg::JointState>(
         "/joint_states", 100);
     trajectory_status_pub_ = this->create_publisher<std_msgs::msg::Bool>("wam/trajectoryStatus", 100);
@@ -29,6 +31,10 @@ class WamPublishers : public rclcpp::Node {
         this->create_publisher<geometry_msgs::msg::PoseStamped>("/wam/ToolPose", 100);
     tool_velocity_pub_ = this->create_publisher<geometry_msgs::msg::TwistStamped>(
         "/wam/toolVelocity", 100);
+    if (found_fts_) {
+      fts_ = pm.getForceTorqueSensor();
+      fts_pub_ = this->create_publisher<geometry_msgs::msg::Wrench>("/wam/ftsStates", 100);
+    }
     if (found_hand_) {  // if hand is present, publish hand joint states
       hand_ = pm.getHand();
       joint_position_msg_.position.resize(DOF + kBhandJointNames.size());
@@ -53,8 +59,11 @@ class WamPublishers : public rclcpp::Node {
   }
 
  protected:
-  bool found_hand_;
+  bool found_hand_, found_fts_;
   Hand *hand_;
+  cf_type cf_;
+  ct_type ct_;
+  ForceTorqueSensor* fts_;
   rclcpp::Publisher<sensor_msgs::msg::JointState>::SharedPtr
       joint_position_pub_;
   rclcpp::Publisher<sensor_msgs::msg::JointState>::SharedPtr
@@ -62,8 +71,10 @@ class WamPublishers : public rclcpp::Node {
   rclcpp::Publisher<geometry_msgs::msg::PoseStamped>::SharedPtr tool_pose_pub_;
   rclcpp::Publisher<geometry_msgs::msg::TwistStamped>::SharedPtr tool_velocity_pub_;
   rclcpp::Publisher<std_msgs::msg::Bool>::SharedPtr trajectory_status_pub_;
+  rclcpp::Publisher<geometry_msgs::msg::Wrench>::SharedPtr fts_pub_;
   systems::Wam<DOF> &wam_;
   ProductManager &pm_;
+  geometry_msgs::msg::Wrench fts_state_;
   // Libbarrett Data Types
   pose_type current_tool_pose_;
   pose_type prev_tool_pose_;
@@ -209,6 +220,22 @@ void WamPublishers<DOF>::publishToolVelocity() {
     tool_velocity_pub_->publish(calcToolVelocity());
     prev_tool_pose_ = current_tool_pose_;
     prev_velocity_pub_time_ = current_velocity_pub_time_;
+  }
+}
+
+template <size_t DOF>
+void WamPublishers<DOF>::publishSensors() {
+  if (found_fts_) {
+    fts_->update();
+    cf_ = math::saturate(fts_->getForce(), 99.99);
+    ct_ = math::saturate(fts_->getTorque(), 9.999);
+    fts_state_.force.x = cf_[0];
+    fts_state_.force.y = cf_[1];
+    fts_state_.force.z = cf_[2];
+    fts_state_.torque.x = ct_[0];
+    fts_state_.torque.y = ct_[1];
+    fts_state_.torque.z = ct_[2];
+    fts_pub_->publish(fts_state_);
   }
 }
 

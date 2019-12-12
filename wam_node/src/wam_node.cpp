@@ -6,6 +6,7 @@
 #include "geometry_msgs/msg/pose_stamped.hpp"
 #include "geometry_msgs/msg/quaternion.hpp"
 #include "geometry_msgs/msg/twist_stamped.hpp"
+#include "geometry_msgs/msg/wrench.hpp"
 #include "std_msgs/msg/bool.hpp"
 #include "sensor_msgs/msg/joint_state.hpp"
 #include "trajectory_msgs/msg/joint_trajectory.hpp"
@@ -103,7 +104,7 @@ void updateRTThreadCb(std::shared_ptr<WamSubscribers<DOF>> node, double frequenc
 
 template <size_t DOF>
 int wam_main(ProductManager &pm, systems::Wam<DOF> *wam,
-             bool found_wam, bool found_hand) {
+             bool found_wam, bool found_hand, bool found_fts) {
   BARRETT_UNITS_TEMPLATE_TYPEDEFS(DOF);
   rclcpp::Rate loop_rate(kPublishFrequency);
   SafetyModule *sm = pm.getSafetyModule();
@@ -122,7 +123,7 @@ int wam_main(ProductManager &pm, systems::Wam<DOF> *wam,
     hand->initialize();
     hand->update();
     //WAMPublisher publishes hand and WAM joint states.
-    auto publish_node = std::make_shared<WamPublishers<DOF>>(*wam, pm, found_hand);
+    auto publish_node = std::make_shared<WamPublishers<DOF>>(*wam, pm, found_hand, found_fts);
     auto service_node = std::make_shared<WamServices<DOF>>(*wam, pm, pm.getHand(), found_hand);
     auto subscriber_node = std::make_shared<WamSubscribers<DOF>>(*wam, pm);
     auto bhand_services_node = std::make_shared<BhandServices>(*pm.getHand());
@@ -139,12 +140,13 @@ int wam_main(ProductManager &pm, systems::Wam<DOF> *wam,
       publish_node->publishCartPose();
       publish_node->publishToolVelocity();
       publish_node->publishJointVelocities();
+      publish_node->publishSensors();
       loop_rate.sleep();
     }
     customWaitForMode(SafetyModule::IDLE, sm, publish_node);
     rclcpp::shutdown();
   } else if (found_wam && !found_hand) { //found only wam, no hand
-    auto publish_node = std::make_shared<WamPublishers<DOF>>(*wam, pm, found_hand);
+    auto publish_node = std::make_shared<WamPublishers<DOF>>(*wam, pm, found_hand, found_fts);
     auto service_node = std::make_shared<WamServices<DOF>>(*wam, pm, pm.getHand(), found_hand);
     auto subscriber_node = std::make_shared<WamSubscribers<DOF>>(*wam, pm);
     rclcpp::executors::MultiThreadedExecutor executor;
@@ -159,6 +161,7 @@ int wam_main(ProductManager &pm, systems::Wam<DOF> *wam,
       publish_node->publishCartPose();
       publish_node->publishToolVelocity();
       publish_node->publishJointVelocities();
+      publish_node->publishSensors();
       loop_rate.sleep();
     }
     customWaitForMode(SafetyModule::IDLE, sm, publish_node);
@@ -168,7 +171,7 @@ int wam_main(ProductManager &pm, systems::Wam<DOF> *wam,
     hand->initialize();
     hand->update();
     auto bhand_services_node = std::make_shared<BhandServices>(*pm.getHand());
-    auto bhand_publisher_node = std::make_shared<BhandPublishers>(*pm.getHand());
+    auto bhand_publisher_node = std::make_shared<BhandPublishers>(pm, *pm.getHand(), pm.foundForceTorqueSensor());
     rclcpp::executors::MultiThreadedExecutor executor;
     executor.add_node(bhand_services_node);
     executor.add_node(bhand_publisher_node);
@@ -184,21 +187,25 @@ int main(int argc, char **argv) {
   ::barrett::installExceptionHandler();
   auto node = rclcpp::Node::make_shared("wam_node");
   bool found_hand = pm.foundHand();
+  bool found_fts = pm.foundForceTorqueSensor();
   //Check if WAM present
   if (customWaitForWAM(pm, node)) {
     if (found_hand) {
       RCLCPP_INFO(node->get_logger(), "Found Barrett Hand");
     }
+    if (found_fts) {
+      RCLCPP_INFO(node->get_logger(), "Found FTS");
+    }
     pm.wakeAllPucks();
     if (pm.foundWam3()) {
       RCLCPP_INFO(node->get_logger(), "Found 3DOF WAM");
-      return wam_main<3>(pm, pm.getWam3(true, NULL), true, found_hand);
+      return wam_main<3>(pm, pm.getWam3(true, NULL), true, found_hand, found_fts);
     } else if (pm.foundWam4()) {
       RCLCPP_INFO(node->get_logger(), "Found 4DOF WAM");
-      return wam_main<4>(pm, pm.getWam4(true, NULL), true, found_hand);
+      return wam_main<4>(pm, pm.getWam4(true, NULL), true, found_hand, found_fts);
     } else if (pm.foundWam7()) {
       RCLCPP_INFO(node->get_logger(), "Found 7DOF WAM");
-      return wam_main<7>(pm, pm.getWam7(true, NULL), true, found_hand);
+      return wam_main<7>(pm, pm.getWam7(true, NULL), true, found_hand, found_fts);
     } else {
       RCLCPP_FATAL(node->get_logger(), "No WAM was found. Perhaps you have found a bug in ProductManager::waitForWam().");
     }
@@ -206,7 +213,7 @@ int main(int argc, char **argv) {
     // no wam found, only hand
     RCLCPP_INFO(node->get_logger(), "Found BarrettHand");
     rclcpp::spin_some(node);
-    return wam_main<3>(pm, NULL, false, true);
+    return wam_main<3>(pm, NULL, false, true, found_fts);
   } else {
     // no hand or wam found
       RCLCPP_ERROR(node->get_logger(),
