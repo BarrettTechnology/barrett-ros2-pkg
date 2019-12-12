@@ -20,6 +20,9 @@ source install/setup.bash
 cd ../wam_node
 colcon build
 
+cd ../wam_demos
+colcon build
+
 cd ../wam_sim
 colcon build
 cd ..

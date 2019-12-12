@@ -170,9 +170,11 @@ void WamSubscribers<DOF>::rtJointPositionCb(
   if (!rt_joint_position_status_) {
     rt_joint_position_status_ = true;
     jp_track_.setValue(wam_.getJointPositions());
-    joint_rate_limiter_.setLimit(jp_rate_limits_);
-    systems::forceConnect(jp_track_.output, joint_rate_limiter_.input);
-    wam_.trackReferenceSignal(joint_rate_limiter_.output);
+    wam_.trackReferenceSignal(jp_track_.output);
+    //Used for logging
+/*     logging = true;
+    std::thread thread(&WamSubscribers::startLogging,this);
+    thread.detach(); */
   } else if (rt_joint_position_status_) {
     for (int i = 0; i < (int)DOF; i++) {
       jp_cmd_[i] = msg->joint_states[i];
@@ -184,7 +186,6 @@ void WamSubscribers<DOF>::rtJointPositionCb(
       }
     }
     jp_track_.setValue(jp_cmd_);
-    joint_rate_limiter_.setLimit(jp_rate_limits_);
   }
   rt_joint_position_msg_time_ =  rclcpp::Clock().now();
 }

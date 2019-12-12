@@ -127,7 +127,6 @@ int wam_main(ProductManager &pm, systems::Wam<DOF> *wam,
     auto subscriber_node = std::make_shared<WamSubscribers<DOF>>(*wam, pm);
     auto bhand_services_node = std::make_shared<BhandServices>(*pm.getHand());
     rclcpp::executors::MultiThreadedExecutor executor;
-    executor.add_node(publish_node);
     executor.add_node(service_node);
     executor.add_node(subscriber_node);
     executor.add_node(bhand_services_node);

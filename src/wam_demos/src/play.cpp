@@ -56,6 +56,7 @@ void playJointPositions(std::string bag_name, ros::Publisher rt_joint_position_p
   bool first_check = true;
   bool second_check = true;
   std::vector<double> prev_msg;
+  ros::Rate loop_rate(500);
   for (rosbag::MessageInstance const message_instance : rosbag::View(wam_bag)) {
     ros::Time current_time = ros::Time::now();
     current_msg_time = message_instance.getTime();
@@ -76,14 +77,15 @@ void playJointPositions(std::string bag_name, ros::Publisher rt_joint_position_p
     wam_msgs::RTJointPositions::ConstPtr rt_bag_msg =
         message_instance.instantiate<wam_msgs::RTJointPositions>();
     if (rt_bag_msg != nullptr) {
-      while ((current_time - prevTime).toSec() <
+/*       while ((current_time - prevTime).toSec() <
              (current_msg_time - prev_msg_time).toSec()) {  // wait until (current_msg_time - prev_msg_time) has passed
         current_time = ros::Time::now();
-      }
+      } */
       prev_msg_time = current_msg_time;
       prevTime = current_time;
       rt_joint_position_publisher.publish(rt_bag_msg);
       prev_msg = rt_bag_msg->joint_states;
+      loop_rate.sleep();
     }
   }
   wam_bag.close();
