@@ -1,3 +1,4 @@
+
 # barrett-ros2-pkg
 > ROS2 package for the Barrett WAM and related products
 
@@ -10,20 +11,9 @@
 	- [Pre-Requisites](#pre-requisites)
 	- [Installation](#installation)
 	- [Running WAM Simulation](#running-wam-simulation)
-	    - [Standalone BarrettHand Simulation](#standalone-barretthand-simulation)
-		- [WAM Simlation with 4DOF Link](#wam-simulation-with-4dof-link)
-		- [WAM Simulation with 4DOF Link, Camera and IR Sensor](#wam-simulation-with-4dof-link-camera-and-ir-sensor)
-		- [WAM Simulation with 4DOF Link, Stereo Camera and IR Sensor](#wam-simulation-with-4dof-link-stereo-camera-and-ir-sensor)
-		- [WAM Simlation with 4DOF Link and Force/Torque Sensor](#wam-simulation-with-4dof-link-and-forcetorque-sensor)
-		- [WAM Simlation with 4DOF Link and BarrettHand](#wam-simulation-with-4dof-link-and-barrett-hand)
-		- [WAM Simlation with 4DOF Link, BarrettHand and Force/Torque Sensor](#wam-simulation-with-4dof-link-barrett-hand-and-forcetorque-sensor)
-		- [WAM Simlation with 7DOF Link](#wam-simulation-with-7dof-link)
-		- [WAM Simulation with 7DOF Link, Camera and IR Sensor](#wam-simulation-with-7dof-link-camera-and-ir-sensor)
-		- [WAM Simulation with 7DOF Link, Stereo Camera and IR Sensor](#wam-simulation-with-7dof-link-stereo-camera-and-ir-sensor)
-		- [WAM Simlation with 7DOF Link and Force/Torque Sensor](#wam-simulation-with-7dof-link-and-forcetorque-sensor)
-		- [WAM Simlation with 7DOF Link and BarrettHand](#wam-simulation-with-7dof-link-and-barrett-hand)
-		- [WAM Simlation with 7DOF Link, BarrettHand and Force/Torque Sensor](#wam-simulation-with-7dof-link-barrett-hand-and-forcetorque-sensor)
+	- [Running standalone BarrettHand Simulation](#running-standalone-barretthand-simulation)
 	- [Running WAM Node](#running-wam-node)
+	- [Running Perception Palm](#running-perception-palm)
 	- [Running WAM Demos](#running-wam-demos)
 		- [Teach and Play](#teach-and-play)
 	- [Subscribed Topics](#subscribed-topics)
@@ -47,6 +37,16 @@ This repository includes the following components:
 Perform an install of ROS 2 Dashing Diademata [via Debian](https://index.ros.org//doc/ros2/Installation/Dashing/Linux-Install-Debians/) (recommended) or [source](https://index.ros.org/doc/ros2/Installation/Dashing/Linux-Development-Setup/). You will need the `robot_state_publisher` package to run the wam simulator:
 ```sh
 sudo apt-get install ros-dashing-robot-state-publisher
+```
+Install libudev and wstool:
+```sh
+sudo apt-get update
+sudo apt-get install libudev-dev
+sudo apt-get install python-wstool
+```
+Install the camera driver (needed for the `perception_palm` package):
+```sh
+sudo apt-get install ros-melodic-camera-umd
 ```
 You will also need the `ros1_bridge` package. In order to use custom `msg` and `srv` files with the ROS1 bridge, it needs to be built from source. Clone the git repository in a new workspace (it will be built after building the custom `msg` and `srv` files) and install it's dependencies.
 ```sh
@@ -82,7 +82,10 @@ git clone https://git.barrett.com/software/barrett-ros2-pkg.git
 Build the `barrett-ros2-pkg` and the `ros1_bridge ` packages:
 ```sh
 cd ~/barrett-ros2-pkg/
+sudo -s
+source /opt/ros/melodic/setup.bash
 ./buildROS1.sh
+exit
 source ~/barrett-ros2-pkg/sourceROS1.sh
 ./build.sh
 source ~/barrett-ros2-pkg/source.sh
@@ -104,115 +107,27 @@ Source ROS1 and build all the packages by sourcing the `sourceROS1.sh`:
 ```sh
 source ~/barrett-ros2-pkg/sourceROS1.sh
 ```
-### Standalone BarrettHand Simulation:
- Launch the simulation: `ros2 launch wam_sim barrett_hand_sim.launch.py`
-
-**Note: The simulation will not work with the BarrettHand attached. If you wish to run the simulation in conjunction with `wam_node`, run the empty simulation:**
+Launch the simulation: 
 ```sh
-source ~/barrett-ros2-pkg/source.sh
-ros2 launch bhand_empty_sim.launch.py
-```
-### WAM Simulation with 4DOF Link: 
-Launch the simulation: `ros2 launch wam_sim wam_4DOF_sim.launch.py`
-
-**Note: The simulation will not work with the WAM Arm attached. If you wish to run the simulation in conjunction with `wam_node`, run the empty simulation:**
-```sh
-source ~/barrett-ros2-pkg/source.sh
-ros2 launch wam_sim wam_empty_4DOF_sim.launch.py
-```
-### WAM Simulation with 4DOF Link, Camera and IR Sensor:
-Launch the simulation: `ros2 launch wam_sim wam_4DOF_camera_sim.launch.py`
-
-**Note: The simulation will not work with the WAM Arm attached. If you wish to run the simulation in conjunction with `wam_node`, run the empty simulation:**
-```sh
-source ~/barrett-ros2-pkg/source.sh
-ros2 launch wam_sim wam_empty_4DOF_sim.launch.py
-```
-### WAM Simulation with 4DOF Link, Stereo Camera and IR Sensor:
-Launch the simulation: `ros2 launch wam_sim wam_4DOF_stereo_camera_sim.launch.py`
-
-**Note: The simulation will not work with the WAM Arm attached. If you wish to run the simulation in conjunction with `wam_node`, run the empty simulation:**
-```sh
-source ~/barrett-ros2-pkg/source.sh
-ros2 launch wam_sim wam_empty_4DOF_sim.launch.py
+ros2 launch wam_sim wam_sim.launch.py dof:=<4/7> bhand:=<true/false> fts:=<true/false> mono_camera:=<true/false> stereo_camera:=<true/false>
 ```
 
-### WAM Simulation with 4DOF Link and Force/Torque Sensor: 
-Launch the simulation: `ros2 launch wam_sim wam_4DOF_fts_sim.launch.py`
+## Running Standalone BarrettHand Simulation
+**Note: The simulation requires a new terminal with ROS2 sourced first, and then ROS1. This is a requirement to run the ```ros1_bridge```.**
 
-**Note: The simulation will not work with the WAM Arm attached. If you wish to run the simulation in conjunction with `wam_node`, run the empty simulation:**
+Source ROS2 and all the packages by running the source script:
 ```sh
 source ~/barrett-ros2-pkg/source.sh
-ros2 launch wam_sim wam_empty_4DOF_fts_sim.launch.py
 ```
-### WAM Simulation with 4DOF Link and Barrett Hand: 
-Launch the simulation: `ros2 launch wam_sim wam_4DOF_hand_sim.launch.py`
-
-**Note: The simulation will not work with the WAM Arm attached. If you wish to run the simulation in conjunction with `wam_node`, run the empty simulation:**
+Source ROS1 and build all the packages by sourcing the `sourceROS1.sh`:
 ```sh
-source ~/barrett-ros2-pkg/source.sh
-ros2 launch wam_sim wam_empty_4DOF_hand_sim.launch.py
+source ~/barrett-ros2-pkg/sourceROS1.sh
 ```
-
-### WAM Simulation with 4DOF Link, Barrett Hand and Force/Torque Sensor: 
-Launch the simulation: `ros2 launch wam_sim wam_4DOF_hand_fts_sim.launch.py`
-
-**Note: The simulation will not work with the WAM Arm attached. If you wish to run the simulation in conjunction with `wam_node`, run the empty simulation:**
+Launch the simulation: 
 ```sh
-source ~/barrett-ros2-pkg/source.sh
-ros2 launch wam_sim wam_empty_4DOF_hand_fts_sim.launch.py
-```
-### WAM Simulation with 7DOF Link: 
-Launch the simulation: `ros2 launch wam_sim wam_7DOF_sim.launch.py`
-
-**Note: The simulation will not work with the WAM Arm attached. If you wish to run the simulation in conjunction with `wam_node`, run the empty simulation:**
-```sh
-source ~/barrett-ros2-pkg/source.sh
-ros2 launch wam_sim wam_empty_7DOF_sim.launch.py
+ros2 launch wam_sim wam_sim.launch.py bhand:=<true> fts:=<true/false>
 ```
 
-### WAM Simulation with 7DOF Link, Camera and IR Sensor:
-Launch the simulation: `ros2 launch wam_sim wam_7DOF_camera_sim.launch.py`
-
-**Note: The simulation will not work with the WAM Arm attached. If you wish to run the simulation in conjunction with `wam_node`, run the empty simulation:**
-```sh
-source ~/barrett-ros2-pkg/source.sh
-ros2 launch wam_sim wam_empty_7DOF_sim.launch.py
-```
-
-### WAM Simulation with 7DOF Link, Stereo Camera and IR Sensor:
-Launch the simulation: `ros2 launch wam_sim wam_7DOF_stereo_camera_sim.launch.py`
-
-**Note: The simulation will not work with the WAM Arm attached. If you wish to run the simulation in conjunction with `wam_node`, run the empty simulation:**
-```sh
-source ~/barrett-ros2-pkg/source.sh
-ros2 launch wam_sim wam_empty_7DOF_sim.launch.py
-```
-
-### WAM Simulation with 7DOF Link and Force/Torque Sensor: 
-Launch the simulation: `ros2 launch wam_sim wam_7DOF_fts_sim.launch.py`
-
-**Note: The simulation will not work with the WAM Arm attached. If you wish to run the simulation in conjunction with `wam_node`, run the empty simulation:**
-```sh
-source ~/barrett-ros2-pkg/source.sh
-ros2 launch wam_sim wam_empty_7DOF_fts_sim.launch.py
-```
-### WAM Simulation with 7DOF Link and Barrett Hand: 
-Launch the simulation: `ros2 launch wam_sim wam_7DOF_hand_sim.launch.py`
-
-**Note: The simulation will not work with the WAM Arm attached. If you wish to run the simulation in conjunction with `wam_node`, run the empty simulation:**
-```sh
-source ~/barrett-ros2-pkg/source.sh
-ros2 launch wam_sim wam_empty_7DOF_hand_sim.launch.py
-```
-### WAM Simulation with 7DOF Link, Barrett Hand and Force/Torque Sensor: 
-Launch the simulation: `ros2 launch wam_sim wam_7DOF_hand_fts_sim.launch.py`
-
-**Note: The simulation will not work with the WAM Arm attached. If you wish to run the simulation in conjunction with `wam_node`, run the empty simulation:**
-```sh
-source ~/barrett-ros2-pkg/source.sh
-ros2 launch wam_sim wam_empty_7DOF_hand_fts_sim.launch.py
-```
 ## Running WAM Node
 **Note: The WAM Node requires a new terminal with ROS2 sourced first, and then ROS1. This is a requirement to run the ```ros1_bridge```.**
 Source ROS1 and ROS2 in a new terminal and launch ```wam_node``` **with the WAM Arm or BarrettHand connected via the CAN bus**:
@@ -221,6 +136,172 @@ source ~/barrett-ros2-pkg/source.sh
 source ~/barrett-ros2-pkg/sourceROS1.sh
 ros2 launch wam_node wam_node.launch.py
 ```
+
+## Running Perception Palm
+
+### Set up cameras:
+1. **Connect the Perception Palm to the PC** before completing the following steps.
+
+2. Edit the launch file to confirm camera setup parameters.
+```
+gedit ~/barrett-ros2-pkg/src/perception_palm/launch/perception_palm.launch
+```
+Ensure that the launch file targets the correct devices. By default, the two cameras are `/dev/video0` and `/dev/video1`. However, if you have other cameras on your system, this may be different. List the video devices with
+    ```
+    ls /dev/video*
+    ```
+    to see if you have extra video devices. To determine which devices are correct, you can use a program such as `guvcview`:
+    ```
+     sudo apt install guvcview
+    guvcview -d /dev/video0
+    ```
+Check if running the command above with `dev/video0` and/or `dev/video1` shows output from the camera. If you need to change the default device(s), edit the lines in the launch file that look like this:
+    ```
+    <param name="device" type="string" value="/dev/video0" />
+    ```
+    
+
+3. Load the correct camera module. For one camera
+```
+sudo rmmod uvcvideo
+sudo modprobe uvcvideo
+```
+    or two cameras
+```
+sudo rmmod uvcvideo
+sudo modprobe uvcvideo quirks=128
+```
+
+*Notes*
+
+Two cameras can be used simultaneously at a maximum resolution of 320 x 240 and a single camera can be used at a maximum resolution of 1600 x 1200. For information on maximum camera resolutions, refer to the spec sheet.
+
+The camera with the red filter is physically installed with 180 degrees shift. So, in this configuration the camera with red filter is rotated by 180 degrees. Make sure that the appropriate camera (left/right) is shifted while configuring based on the corresponding device ennumerations (/dev/video0 or /dev/video1). The necessary changes can be made in the launch/perception_palm.launch file.
+
+### Calibration
+
+**IR Range finder**
+
+**The IR range finder needs to be calibrated for the first time before using it.** It will work without calibration but it might not be accurate. Follow the instructions below to calibrate it. This step can be skipped if you do not want to use the IR or if the IR range finder is already calibrated.
+```
+cd ~/barrett-ros-pkg/src/perception_palm/include/MCP2210-Library
+make
+sudo ./dist/Debug/GNU-Linux-x86/ir_calibrate
+```
+Follow the onscreen instructions.
+
+**Cameras**
+
+Please refer to the ROS [Stereo](http://wiki.ros.org/camera_calibration/Tutorials/StereoCalibration)/[Monocular](http://wiki.ros.org/camera_calibration/Tutorials/MonocularCalibration) calibration package. This step is completely optional. The cameras would work even if this step is skipped.
+
+### Running the demo
+
+1. Configure the cameras (every time you plug in the Perception Palm or reboot the computer). For one camera
+```
+sudo rmmod uvcvideo
+sudo modprobe uvcvideo
+```
+    or two cameras
+```
+sudo rmmod uvcvideo
+sudo modprobe uvcvideo quirks=128
+```
+
+2. Become the root user to access the drivers and run the demo. For one camera:
+```
+sudo -s
+source ~/barrett-ros2-pkg/source.sh
+source ~/barrett-ros2-pkg/sourceROS1.sh
+ros2 launch wam_node perception_palm_mono.launch.py
+```
+    or two cameras
+```
+sudo -s
+source ~/barrett-ros2-pkg/source.sh
+source ~/barrett-ros2-pkg/sourceROS1.sh
+ros2 launch wam_node perception_palm_stereo.launch.py```
+
+4. To quit, press Ctrl-C. Then type `exit` to return to a regular terminal.
+
+*Troubleshooting*
+
+If the camera node fails to start in step 2, make sure the configuration you chose in step 1 matches the configuration in the launch file. See the "Set up cameras" section for details.
+
+
+### Accessing the sensors
+
+While the demo is running you can access the sensors from a separate terminal.
+*Note: If you encounter a segmentation fault when launching rviz, make sure you're using the correct configuration file, then wait a moment and try again.*
+
+#### LED
+
+The LED can be turned off and on by calling the service barrett/palm/set_led_on.<br />
+```	
+rosservice call barrett/palm/set_led_on ['True']
+rosservice call barrett/palm/set_led_on ['False']
+```
+
+#### Laser
+
+The Laser can be turned off and on by calling the service barrett/palm/set_laser_on.<br />
+```	
+rosservice call barrett/palm/set_laser_on ['True']
+rosservice call barrett/palm/set_laser_on ['False']
+```
+
+#### IR Range finder
+
+The IR range finder publishes the range information as a sensor_msgs/Range message, at 1Hz to the topic barrett/palm/ir/range<br />
+```
+rostopic echo barrett/palm/ir/range
+```
+
+#### Camera
+
+By default, the two camera feeds are published at the rate of 30 fps with a resolution of 320x240 px. They are published to the topics, barrett/palm/left/image_raw and barrett/palm/right/image_Raw.<br />
+While using the monocular camera mode, the images are published at the rate of 30 fps with a resolution of 1600 x 1200 to the topic barrett/palm/image_raw.<br />
+
+### Networking
+
+This is required if you use run the ROS nodes across multiple computers. The below instructions are to setup the perception palm on the XWAM and to control it from a remote host.
+
+In the host computer, open a new terminal and ssh into the XWAM
+```
+ssh summit@*xwam's ip address*
+```
+Enter the XWAM's password and open the hosts file
+```
+sudo vi /etc/hosts
+```
+Add the IP address of the remote host machine to the list and name it
+```
+*remote host's ip address* *remote host's name*
+```
+Save and exit it. Set the XWAM to be the ROS MASTER
+```
+export ROS_MASTER_URI=http://*XWAM's ip address*:11311
+```
+Open a new terminal and edit the host file in the host machine as above
+```
+sudo vi /etc/hosts
+```
+In the host machine, name the IP address of the xwam
+```
+*xwam's ip address* summit
+```
+Save and exit it. Update the ROS_MASTER as the XWAM in the host machine
+```
+export ROS_MASTER_URI=http://*XWAM's ip address*:11311
+```
+
+P.S: The ROS_MASTER_URI variable would be active as long as the terminal is open. If the terminal is closed and restarted, the ROS_MASTER_URI needs to be updated.
+For more information on ROS network configuration refer to [ROS documentation](http://wiki.ros.org/ROS/NetworkSetup).
+
+### Troubleshooting
+
+Trying to restart the perception_palm package multiple times might fail with an error "Error setting SPI Parameters".
+This can be solved by unplugging and plugging back the USB to the port.
+
 ## Running WAM Demos
 ##### Teach and Play
 Run either ```wam_node``` or ```wam_sim``` as described above.
@@ -285,7 +366,9 @@ Current joint positions of the WAM
 
 ### Wam Services:
 To check all the available services, run either ```wam_node``` or ```wam_sim``` as described above, and run ```ros2 service list```
+* **`/wam/moveToRandomPosition`** **Type**: *std_srvs/Empty*
 
+Only available for `wam_sim`. Moves WAM to a random position
 * **`/wam/moveToJointPosition`** **Type**: *wam_srvs/JointMove*
 
 Service to command a single goal joint position to the WAM. Returns `true` on success and `false` on failure.
