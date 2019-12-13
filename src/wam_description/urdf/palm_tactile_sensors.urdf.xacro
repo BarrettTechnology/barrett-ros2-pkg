@@ -8,7 +8,7 @@
 				</gravity>
 				<collision name="pressure_pad_1">
 					<pose>
-						-0.020 0.015 1.32 0 0 0
+						0.015 -0.020 1.32 0 0 0
 					</pose>
 					<geometry>
 						<box>
@@ -20,7 +20,7 @@
 				</collision>
 				<collision name="pressure_pad_2">
 					<pose>
-						-0.010 0.015 1.32 0 0 0
+						0.015 -0.010 1.32 0 0 0
 					</pose>
 					<geometry>
 						<box>
@@ -32,7 +32,7 @@
 				</collision>
 				<collision name="pressure_pad_3">
 					<pose>
-						0 0.015 1.32 0 0 0
+						0.015 0 1.32 0 0 0
 					</pose>
 					<geometry>
 						<box>
@@ -44,7 +44,7 @@
 				</collision>
 				<collision name="pressure_pad_4">
 					<pose>
-						0.010 0.015 1.32 0 0 0
+						0.015 0.010 1.32 0 0 0
 					</pose>
 					<geometry>
 						<box>
@@ -56,7 +56,7 @@
 				</collision>
 				<collision name="pressure_pad_5">
 					<pose>
-						0.020 0.015 1.32 0 0 0
+						0.015 0.020 1.32 0 0 0
 					</pose>
 					<geometry>
 						<box>
@@ -68,7 +68,7 @@
 				</collision>
 				<collision name="pressure_pad_6">
 					<pose>
-						-0.030 0.005 1.32 0 0 0
+						0.005 -0.030 1.32 0 0 0
 					</pose>
 					<geometry>
 						<box>
@@ -80,7 +80,7 @@
 				</collision>
 				<collision name="pressure_pad_7">
 					<pose>
-						-0.020 0.005 1.32 0 0 0
+						0.005 -0.020 1.32 0 0 0
 					</pose>
 					<geometry>
 						<box>
@@ -92,7 +92,7 @@
 				</collision>
 				<collision name="pressure_pad_8">
 					<pose>
-						-0.010 0.005 1.32 0 0 0
+						0.005 -0.010 1.32 0 0 0
 					</pose>
 					<geometry>
 						<box>
@@ -104,7 +104,7 @@
 				</collision>
 				<collision name="pressure_pad_9">
 					<pose>
-						0 0.005 1.32 0 0 0
+						0.005 0 1.32 0 0 0
 					</pose>
 					<geometry>
 						<box>
@@ -116,7 +116,7 @@
 				</collision>
 				<collision name="pressure_pad_10">
 					<pose>
-						0.010 0.005 1.32 0 0 0
+						0.005 0.010 1.32 0 0 0
 					</pose>
 					<geometry>
 						<box>
@@ -128,7 +128,7 @@
 				</collision>
 				<collision name="pressure_pad_11">
 					<pose>
-						0.020 0.005 1.32 0 0 0
+						0.005 0.020 1.32 0 0 0
 					</pose>
 					<geometry>
 						<box>
@@ -140,7 +140,7 @@
 				</collision>
 				<collision name="pressure_pad_12">
 					<pose>
-						0.030 0.005 1.32 0 0 0
+						0.005 0.030 1.32 0 0 0
 					</pose>
 					<geometry>
 						<box>
@@ -152,7 +152,7 @@
 				</collision>
 				<collision name="pressure_pad_13">
 					<pose>
-						-0.030 -0.005 1.32 0 0 0
+						-0.005 -0.030 1.32 0 0 0
 					</pose>
 					<geometry>
 						<box>
@@ -164,7 +164,7 @@
 				</collision>
 				<collision name="pressure_pad_14">
 					<pose>
-						-0.020 -0.005 1.32 0 0 0
+						-0.005 -0.020 1.32 0 0 0
 					</pose>
 					<geometry>
 						<box>
@@ -176,7 +176,7 @@
 				</collision>
 				<collision name="pressure_pad_15">
 					<pose>
-						-0.010 -0.005 1.32 0 0 0
+						-0.005 -0.010 1.32 0 0 0
 					</pose>
 					<geometry>
 						<box>
@@ -188,7 +188,7 @@
 				</collision>
 				<collision name="pressure_pad_16">
 					<pose>
-						0 -0.005 1.32 0 0 0
+						-0.005 0 1.32 0 0 0
 					</pose>
 					<geometry>
 						<box>
@@ -200,7 +200,7 @@
 				</collision>
 				<collision name="pressure_pad_17">
 					<pose>
-						0.010 -0.005 1.32 0 0 0
+						-0.005 0.010 1.32 0 0 0
 					</pose>
 					<geometry>
 						<box>
@@ -212,7 +212,7 @@
 				</collision>
 				<collision name="pressure_pad_18">
 					<pose>
-						0.020 -0.005 1.32 0 0 0
+						-0.005 0.020 1.32 0 0 0
 					</pose>
 					<geometry>
 						<box>
@@ -224,7 +224,7 @@
 				</collision>
 				<collision name="pressure_pad_19">
 					<pose>
-						0.030 -0.005 1.32 0 0 0
+						-0.005 0.030 1.32 0 0 0
 					</pose>
 					<geometry>
 						<box>
@@ -236,7 +236,7 @@
 				</collision>
 				<collision name="pressure_pad_20">
 					<pose>
-						-0.020 -0.015 1.32 0 0 0
+						-0.015 -0.020 1.32 0 0 0
 					</pose>
 					<geometry>
 						<box>
@@ -248,7 +248,7 @@
 				</collision>
 				<collision name="pressure_pad_21">
 					<pose>
-						-0.010 -0.015 1.32 0 0 0
+						-0.015 -0.010 1.32 0 0 0
 					</pose>
 					<geometry>
 						<box>
@@ -260,7 +260,7 @@
 				</collision>
 				<collision name="pressure_pad_22">
 					<pose>
-						0.0 -0.015 1.32 0 0 0
+						-0.015 0.0 1.32 0 0 0
 					</pose>
 					<geometry>
 						<box>
@@ -272,7 +272,7 @@
 				</collision>
 				<collision name="pressure_pad_23">
 					<pose>
-						0.010 -0.015 1.32 0 0 0
+						-0.015 0.010 1.32 0 0 0
 					</pose>
 					<geometry>
 						<box>
@@ -284,7 +284,7 @@
 				</collision>
 				<collision name="pressure_pad_24">
 					<pose>
-						0.020 -0.015 1.32 0 0 0
+						-0.015 0.020 1.32 0 0 0
 					</pose>
 					<geometry>
 						<box>
@@ -296,7 +296,7 @@
 				</collision>
 				<visual name="pressure_pad_1">
 					<pose>
-						-0.020 0.015 1.32 0 0 0
+						0.015 -0.020 1.32 0 0 0
 					</pose>
 					<geometry>
 						<box>
@@ -308,7 +308,7 @@
 				</visual>
 				<visual name="pressure_pad_2">
 					<pose>
-						-0.010 0.015 1.32 0 0 0
+						0.015 -0.010 1.32 0 0 0
 					</pose>
 					<geometry>
 						<box>
@@ -320,7 +320,7 @@
 				</visual>
 				<visual name="pressure_pad_3">
 					<pose>
-						0 0.015 1.32 0 0 0
+						0.015 0 1.32 0 0 0
 					</pose>
 					<geometry>
 						<box>
@@ -332,7 +332,7 @@
 				</visual>
 				<visual name="pressure_pad_4">
 					<pose>
-						0.010 0.015 1.32 0 0 0
+						0.015 0.010 1.32 0 0 0
 					</pose>
 					<geometry>
 						<box>
@@ -344,7 +344,7 @@
 				</visual>
 				<visual name="pressure_pad_5">
 					<pose>
-						0.020 0.015 1.32 0 0 0
+						0.015 0.020 0 1.32 0 0 0
 					</pose>
 					<geometry>
 						<box>
@@ -356,7 +356,7 @@
 				</visual>
 				<visual name="pressure_pad_6">
 					<pose>
-						-0.030 0.005 1.32 0 0 0
+						0.005 -0.030 1.32 0 0 0
 					</pose>
 					<geometry>
 						<box>
@@ -368,7 +368,7 @@
 				</visual>
 				<visual name="pressure_pad_7">
 					<pose>
-						-0.020 0.005 1.32 0 0 0
+						0.005 -0.020 1.32 0 0 0
 					</pose>
 					<geometry>
 						<box>
@@ -380,7 +380,7 @@
 				</visual>
 				<visual name="pressure_pad_8">
 					<pose>
-						-0.010 0.005 1.32 0 0 0
+						 0.005 -0.010 1.32 0 0 0
 					</pose>
 					<geometry>
 						<box>
@@ -392,7 +392,7 @@
 				</visual>
 				<visual name="pressure_pad_9">
 					<pose>
-						0.0 0.005 1.32 0 0 0
+						0.005 0.0 1.32 0 0 0
 					</pose>
 					<geometry>
 						<box>
@@ -404,7 +404,7 @@
 				</visual>
 				<visual name="pressure_pad_10">
 					<pose>
-						0.010 0.005 1.32 0 0 0
+						0.005 0.010 1.32 0 0 0
 					</pose>
 					<geometry>
 						<box>
@@ -416,7 +416,7 @@
 				</visual>
 				<visual name="pressure_pad_11">
 					<pose>
-						0.020 0.005 1.32 0 0 0
+						0.005 0.020 1.32 0 0 0
 					</pose>
 					<geometry>
 						<box>
@@ -428,7 +428,7 @@
 				</visual>
 				<visual name="pressure_pad_12">
 					<pose>
-						0.030 0.005 1.32 0 0 0
+						0.005 0.030 1.32 0 0 0
 					</pose>
 					<geometry>
 						<box>
@@ -440,7 +440,7 @@
 				</visual>
 				<visual name="pressure_pad_13">
 					<pose>
-						-0.030 -0.005 1.32 0 0 0
+						-0.005 -0.030 1.32 0 0 0
 					</pose>
 					<geometry>
 						<box>
@@ -452,7 +452,7 @@
 				</visual>
 				<visual name="pressure_pad_14">
 					<pose>
-						-0.020 -0.005 1.32 0 0 0
+						-0.005 -0.020 1.32 0 0 0
 					</pose>
 					<geometry>
 						<box>
@@ -464,7 +464,7 @@
 				</visual>
 				<visual name="pressure_pad_15">
 					<pose>
-						-0.010 -0.005 1.32 0 0 0
+						-0.005 -0.010 1.32 0 0 0
 					</pose>
 					<geometry>
 						<box>
@@ -476,7 +476,7 @@
 				</visual>
 				<visual name="pressure_pad_16">
 					<pose>
-						0.0 -0.005 1.32 0 0 0
+						-0.005 0.0 1.32 0 0 0
 					</pose>
 					<geometry>
 						<box>
@@ -488,7 +488,7 @@
 				</visual>
 				<visual name="pressure_pad_17">
 					<pose>
-						0.010 -0.005 1.32 0 0 0
+						-0.005 0.010 1.32 0 0 0
 					</pose>
 					<geometry>
 						<box>
@@ -500,7 +500,7 @@
 				</visual>
 				<visual name="pressure_pad_18">
 					<pose>
-						0.020 -0.005 1.32 0 0 0
+						-0.005 0.020 1.32 0 0 0
 					</pose>
 					<geometry>
 						<box>
@@ -512,7 +512,7 @@
 				</visual>
 				<visual name="pressure_pad_19">
 					<pose>
-						0.030 -0.005 1.32 0 0 0
+						 -0.005 0.030 1.32 0 0 0
 					</pose>
 					<geometry>
 						<box>
@@ -524,7 +524,7 @@
 				</visual>
 				<visual name="pressure_pad_20">
 					<pose>
-						-0.020 -0.015 1.32 0 0 0
+						-0.015 -0.020 1.32 0 0 0
 					</pose>
 					<geometry>
 						<box>
@@ -536,7 +536,7 @@
 				</visual>
 				<visual name="pressure_pad_21">
 					<pose>
-						-0.010 -0.015 1.32 0 0 0
+						-0.015 -0.010 1.32 0 0 0
 					</pose>
 					<geometry>
 						<box>
@@ -548,7 +548,7 @@
 				</visual>
 				<visual name="pressure_pad_22">
 					<pose>
-						0.0 -0.015 1.32 0 0 0
+						-0.015 0.0 1.32 0 0 0
 					</pose>
 					<geometry>
 						<box>
@@ -560,7 +560,7 @@
 				</visual>
 				<visual name="pressure_pad_23">
 					<pose>
-						0.010 -0.015 1.32 0 0 0
+						-0.015 0.010 1.32 0 0 0
 					</pose>
 					<geometry>
 						<box>
@@ -572,7 +572,7 @@
 				</visual>
 				<visual name="pressure_pad_24">
 					<pose>
-						0.020 -0.015 1.32 0 0 0
+						-0.015 0.020 1.32 0 0 0
 					</pose>
 					<geometry>
 						<box>
@@ -671,7 +671,7 @@
 					base
 				</child>
 				<pose>
-					0 0 0 0 -1.57 0
+					0 0 0 0 0 0
 				</pose>
 			</joint>
 		</gazebo>
