@@ -10,19 +10,7 @@
 	- [Pre-Requisites](#pre-requisites)
 	- [Installation](#installation)
 	- [Running WAM Simulation](#running-wam-simulation)
-	    - [Standalone BarrettHand Simulation](#standalone-barretthand-simulation)
-		- [WAM Simlation with 4DOF Link](#wam-simulation-with-4dof-link)
-		- [WAM Simulation with 4DOF Link, Camera and IR Sensor](#wam-simulation-with-4dof-link-camera-and-ir-sensor)
-		- [WAM Simulation with 4DOF Link, Stereo Camera and IR Sensor](#wam-simulation-with-4dof-link-stereo-camera-and-ir-sensor)
-		- [WAM Simlation with 4DOF Link and Force/Torque Sensor](#wam-simulation-with-4dof-link-and-forcetorque-sensor)
-		- [WAM Simlation with 4DOF Link and BarrettHand](#wam-simulation-with-4dof-link-and-barrett-hand)
-		- [WAM Simlation with 4DOF Link, BarrettHand and Force/Torque Sensor](#wam-simulation-with-4dof-link-barrett-hand-and-forcetorque-sensor)
-		- [WAM Simlation with 7DOF Link](#wam-simulation-with-7dof-link)
-		- [WAM Simulation with 7DOF Link, Camera and IR Sensor](#wam-simulation-with-7dof-link-camera-and-ir-sensor)
-		- [WAM Simulation with 7DOF Link, Stereo Camera and IR Sensor](#wam-simulation-with-7dof-link-stereo-camera-and-ir-sensor)
-		- [WAM Simlation with 7DOF Link and Force/Torque Sensor](#wam-simulation-with-7dof-link-and-forcetorque-sensor)
-		- [WAM Simlation with 7DOF Link and BarrettHand](#wam-simulation-with-7dof-link-and-barrett-hand)
-		- [WAM Simlation with 7DOF Link, BarrettHand and Force/Torque Sensor](#wam-simulation-with-7dof-link-barrett-hand-and-forcetorque-sensor)
+	- [Running standalone BarrettHand Simulation](#running-standalone-barretthand-simulation)
 	- [Running WAM Node](#running-wam-node)
 	- [Running WAM Demos](#running-wam-demos)
 		- [Teach and Play](#teach-and-play)
@@ -104,115 +92,27 @@ Source ROS1 and build all the packages by sourcing the `sourceROS1.sh`:
 ```sh
 source ~/barrett-ros2-pkg/sourceROS1.sh
 ```
-### Standalone BarrettHand Simulation:
- Launch the simulation: `ros2 launch wam_sim barrett_hand_sim.launch.py`
-
-**Note: The simulation will not work with the BarrettHand attached. If you wish to run the simulation in conjunction with `wam_node`, run the empty simulation:**
+Launch the simulation: 
 ```sh
-source ~/barrett-ros2-pkg/source.sh
-ros2 launch bhand_empty_sim.launch.py
-```
-### WAM Simulation with 4DOF Link: 
-Launch the simulation: `ros2 launch wam_sim wam_4DOF_sim.launch.py`
-
-**Note: The simulation will not work with the WAM Arm attached. If you wish to run the simulation in conjunction with `wam_node`, run the empty simulation:**
-```sh
-source ~/barrett-ros2-pkg/source.sh
-ros2 launch wam_sim wam_empty_4DOF_sim.launch.py
-```
-### WAM Simulation with 4DOF Link, Camera and IR Sensor:
-Launch the simulation: `ros2 launch wam_sim wam_4DOF_camera_sim.launch.py`
-
-**Note: The simulation will not work with the WAM Arm attached. If you wish to run the simulation in conjunction with `wam_node`, run the empty simulation:**
-```sh
-source ~/barrett-ros2-pkg/source.sh
-ros2 launch wam_sim wam_empty_4DOF_sim.launch.py
-```
-### WAM Simulation with 4DOF Link, Stereo Camera and IR Sensor:
-Launch the simulation: `ros2 launch wam_sim wam_4DOF_stereo_camera_sim.launch.py`
-
-**Note: The simulation will not work with the WAM Arm attached. If you wish to run the simulation in conjunction with `wam_node`, run the empty simulation:**
-```sh
-source ~/barrett-ros2-pkg/source.sh
-ros2 launch wam_sim wam_empty_4DOF_sim.launch.py
+ros2 launch wam_sim wam_sim.launch.py dof:=<4/7> bhand:=<true/false> fts:=<true/false> mono_camera:=<true/false> stereo_camera:=<true/false>
 ```
 
-### WAM Simulation with 4DOF Link and Force/Torque Sensor: 
-Launch the simulation: `ros2 launch wam_sim wam_4DOF_fts_sim.launch.py`
+## Running Standalone BarrettHand Simulation
+**Note: The simulation requires a new terminal with ROS2 sourced first, and then ROS1. This is a requirement to run the ```ros1_bridge```.**
 
-**Note: The simulation will not work with the WAM Arm attached. If you wish to run the simulation in conjunction with `wam_node`, run the empty simulation:**
+Source ROS2 and all the packages by running the source script:
 ```sh
 source ~/barrett-ros2-pkg/source.sh
-ros2 launch wam_sim wam_empty_4DOF_fts_sim.launch.py
 ```
-### WAM Simulation with 4DOF Link and Barrett Hand: 
-Launch the simulation: `ros2 launch wam_sim wam_4DOF_hand_sim.launch.py`
-
-**Note: The simulation will not work with the WAM Arm attached. If you wish to run the simulation in conjunction with `wam_node`, run the empty simulation:**
+Source ROS1 and build all the packages by sourcing the `sourceROS1.sh`:
 ```sh
-source ~/barrett-ros2-pkg/source.sh
-ros2 launch wam_sim wam_empty_4DOF_hand_sim.launch.py
+source ~/barrett-ros2-pkg/sourceROS1.sh
 ```
-
-### WAM Simulation with 4DOF Link, Barrett Hand and Force/Torque Sensor: 
-Launch the simulation: `ros2 launch wam_sim wam_4DOF_hand_fts_sim.launch.py`
-
-**Note: The simulation will not work with the WAM Arm attached. If you wish to run the simulation in conjunction with `wam_node`, run the empty simulation:**
+Launch the simulation: 
 ```sh
-source ~/barrett-ros2-pkg/source.sh
-ros2 launch wam_sim wam_empty_4DOF_hand_fts_sim.launch.py
-```
-### WAM Simulation with 7DOF Link: 
-Launch the simulation: `ros2 launch wam_sim wam_7DOF_sim.launch.py`
-
-**Note: The simulation will not work with the WAM Arm attached. If you wish to run the simulation in conjunction with `wam_node`, run the empty simulation:**
-```sh
-source ~/barrett-ros2-pkg/source.sh
-ros2 launch wam_sim wam_empty_7DOF_sim.launch.py
+ros2 launch wam_sim wam_sim.launch.py bhand:=<true> fts:=<true/false>
 ```
 
-### WAM Simulation with 7DOF Link, Camera and IR Sensor:
-Launch the simulation: `ros2 launch wam_sim wam_7DOF_camera_sim.launch.py`
-
-**Note: The simulation will not work with the WAM Arm attached. If you wish to run the simulation in conjunction with `wam_node`, run the empty simulation:**
-```sh
-source ~/barrett-ros2-pkg/source.sh
-ros2 launch wam_sim wam_empty_7DOF_sim.launch.py
-```
-
-### WAM Simulation with 7DOF Link, Stereo Camera and IR Sensor:
-Launch the simulation: `ros2 launch wam_sim wam_7DOF_stereo_camera_sim.launch.py`
-
-**Note: The simulation will not work with the WAM Arm attached. If you wish to run the simulation in conjunction with `wam_node`, run the empty simulation:**
-```sh
-source ~/barrett-ros2-pkg/source.sh
-ros2 launch wam_sim wam_empty_7DOF_sim.launch.py
-```
-
-### WAM Simulation with 7DOF Link and Force/Torque Sensor: 
-Launch the simulation: `ros2 launch wam_sim wam_7DOF_fts_sim.launch.py`
-
-**Note: The simulation will not work with the WAM Arm attached. If you wish to run the simulation in conjunction with `wam_node`, run the empty simulation:**
-```sh
-source ~/barrett-ros2-pkg/source.sh
-ros2 launch wam_sim wam_empty_7DOF_fts_sim.launch.py
-```
-### WAM Simulation with 7DOF Link and Barrett Hand: 
-Launch the simulation: `ros2 launch wam_sim wam_7DOF_hand_sim.launch.py`
-
-**Note: The simulation will not work with the WAM Arm attached. If you wish to run the simulation in conjunction with `wam_node`, run the empty simulation:**
-```sh
-source ~/barrett-ros2-pkg/source.sh
-ros2 launch wam_sim wam_empty_7DOF_hand_sim.launch.py
-```
-### WAM Simulation with 7DOF Link, Barrett Hand and Force/Torque Sensor: 
-Launch the simulation: `ros2 launch wam_sim wam_7DOF_hand_fts_sim.launch.py`
-
-**Note: The simulation will not work with the WAM Arm attached. If you wish to run the simulation in conjunction with `wam_node`, run the empty simulation:**
-```sh
-source ~/barrett-ros2-pkg/source.sh
-ros2 launch wam_sim wam_empty_7DOF_hand_fts_sim.launch.py
-```
 ## Running WAM Node
 **Note: The WAM Node requires a new terminal with ROS2 sourced first, and then ROS1. This is a requirement to run the ```ros1_bridge```.**
 Source ROS1 and ROS2 in a new terminal and launch ```wam_node``` **with the WAM Arm or BarrettHand connected via the CAN bus**:
