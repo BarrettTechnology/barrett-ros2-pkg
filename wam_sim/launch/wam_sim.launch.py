@@ -92,6 +92,12 @@ def generate_launch_description():
     elif (dof == "7") and (fts) and (bhand) and (not mono_camera) and (stereo_camera):
         #7dof sim with bhand and stereo camera and FTS
         p1 = subprocess.Popen(['roslaunch' , 'wam_sim_node', 'wam_sim_node.launch', '7dof_fts_bhand:=1', 'stereo_camera:=1']) #launch sim node for ROS1
+    elif (dof == "0") and (not fts) and (bhand) and (not mono_camera) and (not stereo_camera):
+        #standalone bhand sim 
+        p1 = subprocess.Popen(['roslaunch' , 'wam_sim_node', 'wam_sim_node.launch', 'bhand:=1']) #launch sim node for ROS1
+    elif (dof == "0") and (fts) and (bhand) and (not mono_camera) and (not stereo_camera):
+        #standalone bhand sim with fts
+        p1 = subprocess.Popen(['roslaunch' , 'wam_sim_node', 'wam_sim_node.launch', 'bhand_fts:=1']) #launch sim node for ROS1
     else:
         launch_bridge = False
         print("Invalid configuration Specified.\nUsage: ros2 launch wam_sim wam_sim.launch.py dof:=<4 or 7> fts:=<true/false> bhand:=<true/false> mono_camera:=<true/false> stereo_camera:=<true/false>")
