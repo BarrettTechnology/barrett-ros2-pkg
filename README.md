@@ -185,7 +185,9 @@ Current joint positions of the WAM
 
 ### Wam Services:
 To check all the available services, run either ```wam_node``` or ```wam_sim``` as described above, and run ```ros2 service list```
+* **`/wam/moveToRandomPosition`** **Type**: *std_srvs/Empty*
 
+Only available for `wam_sim`. Moves WAM to a random position
 * **`/wam/moveToJointPosition`** **Type**: *wam_srvs/JointMove*
 
 Service to command a single goal joint position to the WAM. Returns `true` on success and `false` on failure.
