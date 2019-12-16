@@ -528,19 +528,29 @@ To check all the available services, run either ```wam_node``` or ```wam_sim``` 
 ### BarrettHand Services:
 * **`/bhand/idle`** **Type**: [*std_srvs/Trigger*](http://docs.ros.org/melodic/api/std_srvs/html/srv/Trigger.html)
 
-    Service to command the BarrettHand to idle. This terminates the position controller (if active).
+    Service to command the BarrettHand to idle. This terminates the position controller (if active).<br/>
+    **Service call for ROS2:** `ros2 service call /bhand/idle std_srvs/srv/Trigger `<br/>
+    **Service call for ROS1:** `rosservice call /bhand/idle`
 * **`/bhand/closeGrasp`** **Type**: [*std_srvs/Trigger*](http://docs.ros.org/melodic/api/std_srvs/html/srv/Trigger.html)
 
-    Service to close the BarrettHand grasp.
+    Service to close the BarrettHand grasp.<br/>
+    **Service call for ROS2:** `ros2 service call /bhand/closeGrasp std_srvs/srv/Trigger `<br/>
+    **Service call for ROS1:** `rosservice call /bhand/closeGrasp`
 * **`/bhand/openGrasp`** **Type**: [*std_srvs/Trigger*](http://docs.ros.org/melodic/api/std_srvs/html/srv/Trigger.html)
 
-    Service to open the BarrettHand grasp.
+    Service to open the BarrettHand grasp.<br/>
+    **Service call for ROS2:** `ros2 service call /bhand/openGrasp std_srvs/srv/Trigger `<br/>
+    **Service call for ROS1:** `rosservice call /bhand/openGrasp`
 * **`/bhand/openSpread`** **Type**: [*std_srvs/Trigger*](http://docs.ros.org/melodic/api/std_srvs/html/srv/Trigger.html)
 
-    Service to open the BarrettHand Spread.
+    Service to open the BarrettHand Spread.<br/>
+    **Service call for ROS2:** `ros2 service call /bhand/openSpread std_srvs/srv/Trigger `<br/>
+    **Service call for ROS1:** `rosservice call /bhand/openSpread`
 * **`/bhand/closeSpread`** **Type**: [*std_srvs/Trigger*](http://docs.ros.org/melodic/api/std_srvs/html/srv/Trigger.html)
 
-    Service to close the  BarrettHand Spread.
+    Service to close the  BarrettHand Spread.<br/>
+    **Service call for ROS2:** `ros2 service call /bhand/closeSpread std_srvs/srv/Trigger `<br/>
+    **Service call for ROS1:** `rosservice call /bhand/closeSpread`
 
 * **`/bhand/moveToFingerPositions`** **Type**: [*bhand_srvs/FingerPosition*](bhand_srvs/srv/FingerPosition.srv)
 
