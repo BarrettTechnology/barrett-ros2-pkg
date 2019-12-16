@@ -1,3 +1,4 @@
+
 # barrett-ros2-pkg
 > ROS2 package for the Barrett WAM and related products
 
@@ -397,25 +398,25 @@ Service to command a single goal end-effector cartesian pose to the WAM. Returns
 * **`/wam/moveToJointTrajectory`** **Type**: *wam_srvs/JointTrajectoryMove*
 
 Service to command a single goal joint trajectory to the WAM. Returns `true` on success and `false` on failure.
-* **`/wam/moveHome`** **Type**: *wam_srvs/MoveToHome*
+* **`/wam/moveHome`** **Type**:  [*std_srvs/Trigger*](http://docs.ros.org/melodic/api/std_srvs/html/srv/Trigger.html)
 
 Service to command the WAM to it's home position. Returns `true` on success and `false` on failure.
-* **`/wam/idle`** **Type**: *wam_srvs/Idle*
+* **`/wam/idle`** **Type**: [*std_srvs/Trigger*](http://docs.ros.org/melodic/api/std_srvs/html/srv/Trigger.html)
 
 Service to command the WAM to idle. This terminates the position controller (if active).
-* **`/wam/holdCartPosition`** **Type**: *wam_srvs/HoldCartPosition*
+* **`/wam/holdCartPosition`** **Type**: [*std_srvs/SetBool*](http://docs.ros.org/melodic/api/std_srvs/html/srv/SetBool.html)
 
 Service to command the WAM to hold it's current end-effector cartesian position. The request field can be set to `false` to deactivate an existing hold, or `true` to activate one.
-* **`/wam/holdJointPosition`** **Type**: *wam_srvs/HoldJointPosition*
+* **`/wam/holdJointPosition`** **Type**: [*std_srvs/SetBool*](http://docs.ros.org/melodic/api/std_srvs/html/srv/SetBool.html)
 
 Service to command the WAM to hold it's current joint position. The request field can be set to `false` to deactivate an existing hold, or `true` to activate one.
-* **`/wam/holdCartOrientation`** **Type**: *wam_srvs/HoldCartOrientation*
+* **`/wam/holdCartOrientation`** **Type**: [*std_srvs/SetBool*](http://docs.ros.org/melodic/api/std_srvs/html/srv/SetBool.html)
 
 Service to command the WAM to hold it's current end-effector cartesian orientation. The request field can be set to `false` to deactivate an existing hold, or `true` to activate one.
-* **`/wam/holdCartPose`** **Type**: *wam_srvs/HoldCartPose*
+* **`/wam/holdCartPose`** **Type**: [*std_srvs/SetBool*](http://docs.ros.org/melodic/api/std_srvs/html/srv/SetBool.html)
 
 Service to command the WAM to hold it's current end-effector cartesian pose. The request field can be set to `false` to deactivate an existing hold, or `true` to activate one.
-* **`/wam/gravityCompensate`** **Type**: *wam_srvs/GravityCompensate*
+* **`/wam/gravityCompensate`** **Type**: [*std_srvs/SetBool*](http://docs.ros.org/melodic/api/std_srvs/html/srv/SetBool.html)
 
 Service to command the WAM to activate or deactivate gravity compensation.
 * **`/wam/setVelocityLimit`** **Type**: *wam_srvs/VelocityLimit*
@@ -423,16 +424,16 @@ Service to command the WAM to activate or deactivate gravity compensation.
 Service to set a joint velocity limit for the WAM. Default value: 1rad/s.
 
 ### BarrettHand Services:
-* **`/bhand/closeGrasp`** **Type**: *bhand_srvs/CloseGrasp*
+* **`/bhand/closeGrasp`** **Type**: [*std_srvs/Trigger*](http://docs.ros.org/melodic/api/std_srvs/html/srv/Trigger.html)
 
 Service to close the BarrettHand grasp.
-* **`/bhand/openGrasp`** **Type**: *bhand_srvs/OpenGrasp*
+* **`/bhand/openGrasp`** **Type**: [*std_srvs/Trigger*](http://docs.ros.org/melodic/api/std_srvs/html/srv/Trigger.html)
 
 Service to open the BarrettHand grasp.
-* **`/bhand/openSpread`** **Type**: *bhand_srvs/OpenSpread*
+* **`/bhand/openSpread`** **Type**: [*std_srvs/Trigger*](http://docs.ros.org/melodic/api/std_srvs/html/srv/Trigger.html)
 
 Service to open the BarrettHand Spread.
-* **`/bhand/closeSpread`** **Type**: *bhand_srvs/CloseSpread*
+* **`/bhand/closeSpread`** **Type**: [*std_srvs/Trigger*](http://docs.ros.org/melodic/api/std_srvs/html/srv/Trigger.html)
 
 Service to close the  BarrettHand Spread.
 
