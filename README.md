@@ -1,4 +1,3 @@
-
 # barrett-ros2-pkg
 > ROS2 package for the Barrett WAM and related products
 
