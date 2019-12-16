@@ -34,7 +34,7 @@ class BhandPublishers : public rclcpp::Node {
       bhand_joint_position_pub_ =
         this->create_publisher<sensor_msgs::msg::JointState>("/joint_states",
                                                              100);
-      fts_pub_ = this->create_publisher<geometry_msgs::msg::Wrench>("/bhand/FtsStates", 100);
+      fts_pub_ = this->create_publisher<geometry_msgs::msg::Wrench>("/bhand/FTS/States", 100);
       bhand_joint_position_pub_timer_ = this->create_wall_timer(
         2ms, std::bind(&BhandPublishers::publishJointPositions, this));
     }
