@@ -18,7 +18,7 @@ int bhand_main(int argc, char** argv) {
   // Create gazebo node
   gazebo::transport::NodePtr node(new gazebo::transport::Node());
   node->Init();
-	Gazebo_Publishers gazebo_publishers(n.advertise<bhand_msgs::TactileStates>("/bhand/TactileStates", 100));
+	Gazebo_Publishers gazebo_publishers(n.advertise<bhand_msgs::TactileStateArray>("/bhand/TactileStates", 100));
   gazebo::transport::SubscriberPtr sub =
       node->Subscribe("~/bhand/palm/tactile", &Gazebo_Publishers::tactileSensorCb, &gazebo_publishers);
   moveit::planning_interface::MoveGroupInterface bhand_interface(
