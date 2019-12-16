@@ -33,7 +33,7 @@ class WamPublishers : public rclcpp::Node {
         "/wam/toolVelocity", 100);
     if (found_fts_) {
       fts_ = pm.getForceTorqueSensor();
-      fts_pub_ = this->create_publisher<geometry_msgs::msg::Wrench>("/wam/FtsStates", 100);
+      fts_pub_ = this->create_publisher<geometry_msgs::msg::Wrench>("/wam/FTS/States", 100);
     }
     if (found_hand_) {  // if hand is present, publish hand joint states
       hand_ = pm.getHand();
