@@ -11,9 +11,6 @@ class BhandPublishers : public rclcpp::Node {
     if (found_fts_ && !found_wam_) {
       fts_ = pm.getForceTorqueSensor();
     }
-    bhand_joint_position_pub_ =
-        this->create_publisher<sensor_msgs::msg::JointState>("/joint_states",
-                                                             100);
     found_tactile_sensors_ = hand_.hasTactSensors();
     found_ft_torque_ = hand_.hasFingertipTorqueSensors();
     if (found_tactile_sensors_) {
@@ -34,7 +31,10 @@ class BhandPublishers : public rclcpp::Node {
      * function every 2ms*/
     if (!found_wam) {
       //WAM Publishers handles bhand joint states and FTS publishing. Only publish these if no WAM
-      fts_pub_ = this->create_publisher<geometry_msgs::msg::Wrench>("/bhand/FtsStates", 100);
+      bhand_joint_position_pub_ =
+        this->create_publisher<sensor_msgs::msg::JointState>("/joint_states",
+                                                             100);
+      fts_pub_ = this->create_publisher<geometry_msgs::msg::Wrench>("/bhand/FTS/States", 100);
       bhand_joint_position_pub_timer_ = this->create_wall_timer(
         2ms, std::bind(&BhandPublishers::publishJointPositions, this));
     }
