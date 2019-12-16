@@ -29,7 +29,13 @@ rm -r build
 rm -r install
 rm -r log
 
+cd ../wam_demos
+rm -r build
+rm -r install
+rm -r log
+
 cd ..
 rm -r build
 rm -r devel
 rm -r install
+rm -r log
