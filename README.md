@@ -605,27 +605,34 @@ Service to command the BarrettHand Spread to move at a desired velocity. The spr
     │   ├── CMakeLists.txt
     │   └── package.xml
     ├── wam_node                                    #ROS2 wam node. Controls WAM hardware.
-    │   ├── launch                                  #Contains launch files for wam node and perception palm.
-    │   │   ├── perception_palm_mono.launch.py      #Launches ros1_bridge and ROS1 perception palm package as a 
-                                                    python subprocess for mono perception palm configuration.
-    │   │   ├── perception_palm_stereo.launch.py    #Launches ros1_bridge and ROS1 perception palm package as a 
-                                                    python subprocess for stereo perception palm configuration.
+    │   ├── launch                                  #Contains launch files for wam node and 
+                                                    perception palm.
+    │   │   ├── perception_palm_mono.launch.py      #Launches ros1_bridge and ROS1 
+                                                    perception palm package as a python 
+                                                    subprocess for mono camera configuration.
+    │   │   ├── perception_palm_stereo.launch.py    #Launches ros1_bridge and ROS1
+                                                    Perception palm package as a python
+                                                    subprocess for stereo configuration.
     │   │   └── wam_node.launch.py                  #Launches wam_node and ros1_bridge
     │   ├── src
-    │   │   ├── bhand_publishers.h                  #Contains ROS2 Publisher node for Bhand joint states and sensor data.
-    │   │   ├── bhand_services.h                    #Contains ROS2 Service servers for Bhand services
-    │   │   ├── custom_systems.h                    #Defines custom Libbarrett systems required for wam_node
-    │   │   ├── wam_node.cpp                        #Launches any configuration for publishers, subscribers and service 
-                                                    servers depending on what configuration of WAM or 
-                                                    standalone BarrettHand is connected.
-    │   │   ├── wam_publishers.h                    #Publishes wam joint states and sensor data.
-    │   │   ├── wam_services.h                      #Contains service servers for WAM.
-    │   │   └── wam_subscribers.h                   #Contains subscribers for real-time control.
+    │   │   ├── bhand_publishers.h              #Contains ROS2 Publisher node for 
+                                                Bhand joint states and sensor data.
+    │   │   ├── bhand_services.h                #Contains ROS2 Service servers 
+                                                for Bhand services
+    │   │   ├── custom_systems.h                #Defines custom Libbarrett 
+                                                systems required for wam_node
+    │   │   ├── wam_node.cpp                    #Launches any configuration for 
+                                                publishers, subscribers and service 
+                                                servers depending on configuration 
+                                                of WAM or standalone BarrettHand.
+    │   │   ├── wam_publishers.h                #Publishes wam joint states and sensor data.
+    │   │   ├── wam_services.h                  #Contains service servers for WAM.
+    │   │   └── wam_subscribers.h               #Contains subscribers for real-time control.
     │   ├── CMakeLists.txt
     │   └── package.xml
-    ├── wam_sim                                     #ROS2 Package that launches ROS1 WAM simuilation. 
-                                                    Also contains empty simulation launch files that does not launch
-                                                    sim_node, used for RVIZ simulation with WAM hardware connected.
+    ├── wam_sim                             #ROS2 Package that launches ROS1 WAM simulation. 
+                                            Also contains empty simulation launch files, 
+                                            used for RVIZ simulation with WAM hardware connected.
     │   ├── config
     │   │   ├── bhand_config.rviz
     │   │   └── wam_config.rviz
