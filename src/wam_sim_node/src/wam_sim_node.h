@@ -737,6 +737,7 @@ bool Wam_Node<DOF>::setVelocityLimitCb(wam_srvs::VelocityLimit::Request& request
   kMaxVelocityScalingFactor = (request.velocity_limit)/kMaxVelocity;
   wam_interface_.setMaxVelocityScalingFactor(kMaxVelocityScalingFactor);
   spinner.stop();
+  return true;
 }
 
 /* Returns Tool Velocity.
