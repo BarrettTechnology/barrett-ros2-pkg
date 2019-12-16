@@ -486,8 +486,8 @@ Service to command the BarrettHand Spread to move at a desired velocity. The spr
     │   │   ├── CMakeLists.txt
     │   │   └── package.xml
     │   ├── perception_palm                         #Existing ROS1 perception palm package 
-                                                    (ported from barrett-ros-pkg) modified to use standard 
-                                                    ROS messages and services files.
+                                                    (ported from barrett-ros-pkg) modified to use 
+                                                    standard ROS messages and services files.
     │   │   ├── include
     │   │   │   ├── MCP2210-Library
     │   │   │   └── palm_mcp.h
@@ -499,16 +499,17 @@ Service to command the BarrettHand Spread to move at a desired velocity. The spr
     │   │   │   └── palm_mcp.cpp
     │   │   ├── CMakeLists.txt
     │   │   └── package.xml
-    │   ├── wam_demos                               #ROS1 WAM demos package. Uses ROSBAGS to record and play back 
-                                                    trajectories in wam_sim or wam_node. Uses ros1_bridge to 
-                                                    communicate with wam_node, which introduces delay.
+    │   ├── wam_demos                           #ROS1 WAM demos package. Uses ROSBAGS to record and
+                                                play back  trajectories in wam_sim or wam_node. 
+                                                Uses ros1_bridge to communicate with wam_node, 
+                                                which introduces delay.
     │   │   ├── src
     │   │   │   ├── play.cpp
     │   │   │   ├── teach.cpp
     │   │   │   └── teach.h
     │   │   ├── CMakeLists.txt
     │   │   └── package.xml
-    │   ├── wam_description                          #ROS1 package with WAM and Bhand mesh and URDF files.
+    │   ├── wam_description             #ROS1 package with WAM and Bhand mesh and URDF files.
     │   │   ├── meshes
     │   │   ├── urdf
     │   │   │   ├── 4dof_link.urdf.xacro             #URDF for WAM 4DOF outer link.
@@ -518,19 +519,21 @@ Service to command the BarrettHand Spread to move at a desired velocity. The spr
     │   │   │   ├── mono_camera.urdf.xacro           #Perception Palm mono camera URDF.
     │   │   │   ├── palm_tactile_sensors.urdf.xacro  #BarrettHand palm tactile sensor URDF.
     │   │   │   ├── stereo_camera.urdf.xacro         #Perception Palm stereo camera URDF.
-    │   │   │   ├── transmission.urdf.xacro          #URDF with WAM and BarrettHand transmissions required for ROS 
-                                                      control with Gazebo.
+    │   │   │   ├── transmission.urdf.xacro          #URDF with WAM and BarrettHand transmissions 
+                                                     required for ROS control with Gazebo.
     │   │   │   ├── wam_base.urdf.xacro              #WAM URDF without outer link.
-    │   │   │   ├── wam.urdf.xacro                   #Main URDF file that interfaces all other URDF files. Loads 
-                                                      WAM/BarrettHand config based on arguments passed to it.
+    │   │   │   ├── wam.urdf.xacro                   #Main URDF file that interfaces all other 
+                                                     URDF files. Loads WAM/BarrettHand config 
+                                                     based on arguments passed to it.
     │   │   │   └── wrist_link.urdf.xacro            #URDF with 7DOF WAM outer link
     │   │   ├── CMakeLists.txt
     │   │   └── package.xml
-    │   ├── wam_moveit_config                       #Moveit configuration package for WAM. Contains launch files for
-                                                    gazebo, RIVZ, moveit and all necessary controllers for 
+    │   ├── wam_moveit_config                       #Moveit configuration package for WAM. 
+                                                    Contains launch files for gazebo, RIVZ, 
+                                                    moveit and all necessary controllers for 
                                                     WAM/BarrettHand control.
-    │   │   ├── config                              #Contains moveit configuration files for all WAM/Barrett Hand
-                                                    configurations.
+    │   │   ├── config                              #Contains moveit configuration files for all 
+                                                    WAM/Barrett Hand configurations.
     │   │   ├── launch                              #Moveit launch files
     │   │   │   ├── gazebo.launch
     │   │   │   ├── move_group.launch
@@ -539,8 +542,8 @@ Service to command the BarrettHand Spread to move at a desired velocity. The spr
     │   │   │   ├── ros_controllers.launch
     │   │   │   ├── trajectory_execution.launch.xml
     │   │   │   ├── wam4dof_moveit_controller_manager.launch.xml
-    │   │   │   └── wam_moveit.launch               #Main moveit launch file. Launches all other launch files, RVIZ
-                                                    and gazebo.
+    │   │   │   └── wam_moveit.launch               #Main moveit launch file. Launches all 
+                                                    other launch files, RVIZ and gazebo.
     │   │   ├── CMakeLists.txt
     │   │   └── package.xml
     │   ├── wam_msgs                                #ROS1 package with WAM messages
@@ -557,17 +560,17 @@ Service to command the BarrettHand Spread to move at a desired velocity. The spr
     │   │   └── package.xml
     │   ├── wam_sim_node                            #ROS1 package that controls simulation.
     │   │   ├── launch
-    │   │   │   └── wam_sim_node.launch             #Launches simulation node for different wam configurations based
-                                                    on passed arguments
+    │   │   │   └── wam_sim_node.launch             #Launches simulation node for different wam 
+                                                    configurations based on passed arguments
     │   │   ├── src 
     │   │   │   ├── bhand_sim_node.cpp              #Bhand node for standalone hand simulation   
-    │   │   │   ├── bhand_sim_node.h                #Contains Publishers and Service and Subscriber callbacks for 
-                                                    Bhand simulation.
-    │   │   │   ├── gazebo_publisher.h              #Converts gazebo messages to ROS messages requried for 
-                                                    tactile sensor simulation
-    │   │   │   ├── wam_sim_node.cpp                #WAM simulation node. Controls simulation for WAM.
-    │   │   │   └── wam_sim_node.h                  #Contains Publishers and Service and Subscriber callbacks
-                                                    for WAM simulation.
+    │   │   │   ├── bhand_sim_node.h                #Contains Publishers and Service and 
+                                                    Subscriber callbacks for Bhand simulation.
+    │   │   │   ├── gazebo_publisher.h              #Converts gazebo messages to ROS messages
+                                                    requried for tactile sensor simulation
+    │   │   │   ├── wam_sim_node.cpp                #WAM simulation node.
+    │   │   │   └── wam_sim_node.h                  #Contains Publishers and Service 
+                                                    and Subscriber callbacksfor WAM simulation.
     │   │   ├── CMakeLists.txt
     │   │   └── package.xml
     │   ├── wam_srvs                                #ROS1 package with WAM services.
@@ -580,9 +583,9 @@ Service to command the BarrettHand Spread to move at a desired velocity. The spr
     │   │   ├── CMakeLists.txt
     │   │   └── package.xml
     │   └── CMakeLists.txt
-    ├── wam_demos                                   #WIP (ISSUE #10) wam demos package. Records and plays back 
-                                                    trajectories saved to csv files. Uses bridging for communication
-                                                    with wam_sim. Improves performance over ROS1 wam_demos.
+    ├── wam_demos                       #WIP (ISSUE #10) wam demos package. Records and plays back 
+                                        trajectories saved to csv files. Uses bridging for communication
+                                        with wam_sim. Improves performance over ROS1 wam_demos.
     │   ├── src
     │   │   ├── play.cpp
     │   │   ├── teach.cpp
