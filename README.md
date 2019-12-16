@@ -328,135 +328,238 @@ To check all the available Topics, run either ```wam_node``` or ```wam_sim``` as
 
 * **`/wam/RTJointPositionCMD`** **Type**: [*wam_msgs/RTJointPositions*](wam_msgs/msg/RTJointPositions.msg)
 
-Topic to command continuous joint positions to the WAM. 
+    Topic to command continuous joint positions to the WAM. 
 * **`/wam/RTLinearandAngularVelocityCMD`** **Type**: [*wam_msgs/RTLinearandAngularVelocity*](wam_msgs/msg/RTLinearandAngularVelocity.msg)
 
-Topic to command continuous linear and angular velocities to the end-effector of the WAM. 
+    Topic to command continuous linear and angular velocities to the end-effector of the WAM. 
 * **`/wam/RTAngularVelocityCMD`** **Type**: [*wam_msgs/RTAngularVelocity*](wam_msgs/msg/RTAngularVelocity.msg)
 
-Topic to command continuous angular velocities to the end-effector of the WAM.
+    Topic to command continuous angular velocities to the end-effector of the WAM.
 * **`/wam/RTLinearVelocityCMD`** **Type**: [*wam_msgs/RTLinearVelocity*](wam_msgs/msg/RTLinearVelocity.msg)
 
-Topic to command continuous linear velocities to the end-effector of the WAM.
+    Topic to command continuous linear velocities to the end-effector of the WAM.
 * **`/wam/RTCartPositionCMD`** **Type**: [*wam_msgs/RTCartPosition*](wam_msgs/msg/RTCartPosition.msg)
 
-Topic to command continuous end-effector cartesian positions to the WAM. 
+    Topic to command continuous end-effector cartesian positions to the WAM. 
 * **`/wam/RTCartPoseCMD`** **Type**: [*wam_msgs/RTCartPose*](wam_msgs/msg/RTCartPose.msg)
 
- Topic to command continuous end-effector cartesian poses to the WAM.
+    Topic to command continuous end-effector cartesian poses to the WAM.
 * **`/wam/RTCartOrientationCMD`** **Type**: [*wam_msgs/RTCartOrientation*](wam_msgs/msg/RTCartOrientation.msg)
 
  Topic to command continuous end-effector cartesian orientations to the WAM.
 * **`/wam/RTJointVelocityCMD`** **Type**: [*wam_msgs/RTJointVelocities*](wam_msgs/msg/RTJointVelocities.msg)
 
-Topic to command continuous joint velocities to the WAM.
+    Topic to command continuous joint velocities to the WAM.
 
 ## Published Topics:
 To check all the available Topics, run either ```wam_node``` or ```wam_sim``` as described above, and run ```ros2 topic list```
 
 * **`/wam/ToolPose`** **Type**: [*geometry_msgs/PoseStamped*](http://docs.ros.org/melodic/api/geometry_msgs/html/msg/PoseStamped.html)
 
-Current end-effector pose of the WAM 
+    Current end-effector pose of the WAM 
 * **`/joint_states`** **Type**: [*sensor_msgs/JointState*](http://docs.ros.org/melodic/api/sensor_msgs/html/msg/JointState.html)
 
-Current joint positions of the WAM and/or BarrettHand
+    Current joint positions of the WAM and/or BarrettHand
 * **`/wam/jointVelocity`** **Type**: [*sensor_msgs/JointState*](http://docs.ros.org/melodic/api/sensor_msgs/html/msg/JointState.html)
 
-Current joint velocity of the WAM 
+    Current joint velocity of the WAM 
 * **`/wam/toolVelocity`** **Type**: [*geometry_msgs/Twist*](https://docs.ros.org/api/geometry_msgs/html/msg/Twist.html)
 
-Current tool velocity of the WAM.
+    Current tool velocity of the WAM.
 * **`/wam/FTS/States`** **Type**: [*geometry_msgs/Wrench*](https://docs.ros.org/api/geometry_msgs/html/msg/Wrench.html)
 
-Data from the Force/Torque sensor
+    Data from the Force/Torque sensor
 * **`/bhand/TactileStates`** **Type**: [*bhand_msgs/TactileStateArray*](bhand_msgs/msg/TactileStateArray.msg)
 
-Data from BarrettHand Tactile Sensors.
+    Data from BarrettHand Tactile Sensors.
 * **`/bhand/FingertipTorques`** **Type**: [*bhand_msgs/FingerTipTorques*](bhand_msgs/msg/FingerTipTorques.msg)
 
-Data from BarrettHand FingerTip Torque sensors.
+    Data from BarrettHand FingerTip Torque sensors.
 ## Services
 
 ### Wam Services:
 To check all the available services, run either ```wam_node``` or ```wam_sim``` as described above, and run ```ros2 service list```
 * **`/wam/moveToRandomPosition`** **Type**: [*std_srvs/Empty*](http://docs.ros.org/melodic/api/std_srvs/html/srv/Empty.html)
 
-Only available for `wam_sim`. Moves WAM to a random position
+    Only available for `wam_sim`. Moves WAM to a random position.<br/>
+    
+    **Service call for ROS2:** `ros2 service call /wam/moveToRandomPosition std_srvs/srv/Empty`<br/>
+    **Service call for ROS1:** `rosservice call /wam/moveToRandomPosition "{}" `
 * **`/wam/moveToJointPosition`** **Type**: [*wam_srvs/JointMove*](wam_srvs/srv/JointMove.srv)
 
-Service to command a single goal joint position to the WAM. Returns `true` on success and `false` on failure.
+    Service to command a single goal joint position to the WAM. Returns `true` on success and `false` on failure.<br/>
+    **Service call for ROS2:**<br/>
+    ```sh
+    ros2 service call /wam/moveToJointPosition wam_srvs/srv/JointMove "joint_state:
+      header:
+          stamp: 
+            sec: 0 
+            nanosec: 0
+          frame_id: ''
+      name: ['']
+      position: [0, 0, 0, 0, 0, 0, 0]
+      velocity: [0]
+      effort: [0]" 
+    ```
+        
+    **Service call for ROS1:**<br/>
+    ```sh
+    rosservice call /wam/moveToJointPosition "joint_state:
+        header:
+            seq: 0
+            stamp: {secs: 0, nsecs: 0}
+            frame_id: ''
+        name: ['']
+        position: [0, 0, 0, 0, 0, 0, 0]
+        velocity: [0]
+        effort: [0]" 
+    ```
 * **`/wam/moveToCartOrientation`** **Type**: [*wam_srvs/CartOrientationMove*](wam_srvs/srv/CartOrientationMove.srv)
 
- Service to command a single goal end-effector cartesian orientation to the WAM. Returns `true` on success and `false` on failure.
+    Service to command a single goal end-effector cartesian orientation to the WAM. Returns `true` on success and `false` on failure.<br/>
+    **Service call for ROS2:**<br/>
+    ```sh
+    ros2 service call /wam/moveToCartOrientation wam_srvs/srv/CartOrientationMove "orientation:
+  	    x: 0.0
+  	    y: 0.0
+  	    z: 0.0
+  	    w: 0.0" 
+
+    ```
+        
+    **Service call for ROS1:**<br/>
+    ```sh
+    rosservice call /wam/moveToCartOrientation "orientation:
+  	    x: 0.0
+  	    y: 0.0
+  	    z: 0.0
+  	    w: 0.0" 
+
+    ```
 * **`/wam/moveToCartPosition`** **Type**: [*wam_srvs/CartPositionMove*](wam_srvs/srv/CartPositionMove.srv)
 
-Service to command a single goal end-effector cartesian position to the WAM. Returns `true` on success and `false` on failure.
+    Service to command a single goal end-effector cartesian position to the WAM. Returns `true` on success and `false` on failure.<br/>
+    **Service call for ROS2:**<br/>
+    ```sh
+    ros2 service call /wam/moveToCartPosition wam_srvs/srv/CartPositionMove "position:
+  	  x: 0.0
+  	  y: 0.0
+  	  z: 0.0" 
+    ```
+        
+    **Service call for ROS1:**<br/>
+    ```sh
+    rosservice call /wam/moveToCartPosition "position:
+      x: 0.0
+      y: 0.0
+      z: 0.0" 
+    ```
 * **`/wam/moveToCartPose`** **Type**: [*wam_srvs/CartPoseMove*](wam_srvs/srv/CartPoseMove.srv)
 
-Service to command a single goal end-effector cartesian pose to the WAM. Returns `true` on success and `false` on failure.
-* **`/wam/moveToJointTrajectory`** **Type**: [*wam_srvs/JointTrajectoryMove*](wam_srvs/JointTrajectoryMove.srv)
-
-Service to command a single goal joint trajectory to the WAM. Returns `true` on success and `false` on failure.
+    Service to command a single goal end-effector cartesian pose to the WAM. Returns `true` on success and `false` on failure.<br/>
+    **Service call for ROS2:**<br/>
+    ```sh
+    ros2 service call /wam/moveToCartPose wam_srvs/srv/CartPoseMove "pose:
+	    position:
+    	  x: 0.0
+    	  y: 0.0
+    	  z: 0.0
+  	    orientation:
+    	  x: 0.0
+    	  y: 0.0
+    	  z: 0.0
+    	  w: 0.0" 
+    ```
+        
+    **Service call for ROS1:**<br/>
+    ```sh
+    rosservice call /wam/moveToCartPose "pose:
+  	    position:
+    	  x: 0.0
+    	  y: 0.0
+    	  z: 0.0
+  	    orientation:
+    	  x: 0.0
+    	  y: 0.0
+    	  z: 0.0
+    	  w: 0.0" 
+    ```
 * **`/wam/moveHome`** **Type**:  [*std_srvs/Trigger*](http://docs.ros.org/melodic/api/std_srvs/html/srv/Trigger.html)
 
-Service to command the WAM to it's home position. Returns `true` on success and `false` on failure.
+    Service to command the WAM to it's home position. Returns `true` on success and `false` on failure.<br/>
+    **Service call for ROS2:** `ros2 service call /wam/moveHome std_srvs/srv/Trigger `<br/>
+    **Service call for ROS1:** `rosservice call /wam/moveHome`
 * **`/wam/idle`** **Type**: [*std_srvs/Trigger*](http://docs.ros.org/melodic/api/std_srvs/html/srv/Trigger.html)
 
-Service to command the WAM to idle. This terminates the position controller (if active).
+    Service to command the WAM to idle. This terminates the position controller (if active).<br/>
+    **Service call for ROS2:** `ros2 service call /wam/idle std_srvs/srv/Trigger `<br/>
+    **Service call for ROS1:** `rosservice call /wam/idle`
 * **`/wam/holdCartPosition`** **Type**: [*std_srvs/SetBool*](http://docs.ros.org/melodic/api/std_srvs/html/srv/SetBool.html)
 
-Service to command the WAM to hold it's current end-effector cartesian position. The request field can be set to `false` to deactivate an existing hold, or `true` to activate one.
+    Service to command the WAM to hold it's current end-effector cartesian position. The request field can be set to `false` to deactivate an existing hold, or `true` to activate one.<br/>
+    **Service call for ROS2:** `ros2 service call /wam/holdCartPosition std_srvs/srv/SetBool "data: true" `<br/>
+    **Service call for ROS1:** `rosservice call /wam/holdCartPosition "data: true"`
 * **`/wam/holdJointPosition`** **Type**: [*std_srvs/SetBool*](http://docs.ros.org/melodic/api/std_srvs/html/srv/SetBool.html)
 
-Service to command the WAM to hold it's current joint position. The request field can be set to `false` to deactivate an existing hold, or `true` to activate one.
+    Service to command the WAM to hold it's current joint position. The request field can be set to `false` to deactivate an existing hold, or `true` to activate one.<br/>
+    **Service call for ROS2:** `ros2 service call /wam/holdJointPosition std_srvs/srv/SetBool "data: true" `<br/>
+    **Service call for ROS1:** `rosservice call /wam/holdJointPosition "data: true"`
 * **`/wam/holdCartOrientation`** **Type**: [*std_srvs/SetBool*](http://docs.ros.org/melodic/api/std_srvs/html/srv/SetBool.html)
 
-Service to command the WAM to hold it's current end-effector cartesian orientation. The request field can be set to `false` to deactivate an existing hold, or `true` to activate one.
+    Service to command the WAM to hold it's current end-effector cartesian orientation. The request field can be set to `false` to deactivate an existing hold, or `true` to activate one.<br/>
+    **Service call for ROS2:** `ros2 service call /wam/holdCartOrientation std_srvs/srv/SetBool "data: true" `<br/>
+    **Service call for ROS1:** `rosservice call /wam/holdCartOrientation "data: true"`
 * **`/wam/holdCartPose`** **Type**: [*std_srvs/SetBool*](http://docs.ros.org/melodic/api/std_srvs/html/srv/SetBool.html)
 
-Service to command the WAM to hold it's current end-effector cartesian pose. The request field can be set to `false` to deactivate an existing hold, or `true` to activate one.
+    Service to command the WAM to hold it's current end-effector cartesian pose. The request field can be set to `false` to deactivate an existing hold, or `true` to activate one.<br/>
+    **Service call for ROS2:** `ros2 service call /wam/holdCartPose std_srvs/srv/SetBool "data: true" `<br/>
+    **Service call for ROS1:** `rosservice call /wam/holdCartPose "data: true"`
 * **`/wam/gravityCompensate`** **Type**: [*std_srvs/SetBool*](http://docs.ros.org/melodic/api/std_srvs/html/srv/SetBool.html)
 
-Service to command the WAM to activate or deactivate gravity compensation.
+    Service to command the WAM to activate or deactivate gravity compensation.<br/>
+    **Service call for ROS2:** `ros2 service call /wam/gravityCompensate std_srvs/srv/SetBool "data: true" `<br/>
+    **Service call for ROS1:** `rosservice call /wam/gravityCompensate "data: true"`
 * **`/wam/setVelocityLimit`** **Type**: [*wam_srvs/VelocityLimit*](wam_srvs/srv/VelocityLimit.srv)
 
-Service to set a joint velocity limit for the WAM. Default value: 1rad/s.
+    Service to set a joint velocity limit for the WAM. Default value: 1rad/s.<br/>
+    **Service call for ROS2:** `ros2 service call /wam/setVelocityLimit wam_srvs/srv/VelocityLimit "velocity_limit: 1" `<br/>
+    **Service call for ROS1:** `rosservice call /wam/setVelocityLimit "velocity_limit: 1"`
 
 ### BarrettHand Services:
 * **`/bhand/idle`** **Type**: [*std_srvs/Trigger*](http://docs.ros.org/melodic/api/std_srvs/html/srv/Trigger.html)
 
-Service to command the BarrettHand to idle. This terminates the position controller (if active).
+    Service to command the BarrettHand to idle. This terminates the position controller (if active).
 * **`/bhand/closeGrasp`** **Type**: [*std_srvs/Trigger*](http://docs.ros.org/melodic/api/std_srvs/html/srv/Trigger.html)
 
-Service to close the BarrettHand grasp.
+    Service to close the BarrettHand grasp.
 * **`/bhand/openGrasp`** **Type**: [*std_srvs/Trigger*](http://docs.ros.org/melodic/api/std_srvs/html/srv/Trigger.html)
 
-Service to open the BarrettHand grasp.
+    Service to open the BarrettHand grasp.
 * **`/bhand/openSpread`** **Type**: [*std_srvs/Trigger*](http://docs.ros.org/melodic/api/std_srvs/html/srv/Trigger.html)
 
-Service to open the BarrettHand Spread.
+    Service to open the BarrettHand Spread.
 * **`/bhand/closeSpread`** **Type**: [*std_srvs/Trigger*](http://docs.ros.org/melodic/api/std_srvs/html/srv/Trigger.html)
 
-Service to close the  BarrettHand Spread.
+    Service to close the  BarrettHand Spread.
 
 * **`/bhand/moveToFingerPositions`** **Type**: [*bhand_srvs/FingerPosition*](bhand_srvs/srv/FingerPosition.srv)
 
-Service to move the BarrettHand fingers to commanded position.
+    Service to move the BarrettHand fingers to commanded position.
 * **`/bhand/moveToGraspPosition`** **Type**: [*bhand_srvs/GraspPosition*](bhand_srvs/srv/GraspPosition.srv)
 
-Service to move the BarrettHand grasp to desired position
+    Service to move the BarrettHand grasp to desired position
 * **`/bhand/moveToSpreadPosition`** **Type**: [*bhand_srvs/SpreadPosition*](bhand_srvs/srv/SpreadPosition.srv)
 
-Service to move the BarrettHand spread to desired position
+    Service to move the BarrettHand spread to desired position
 * **`/bhand/moveToFingerVelocities`** **Type**: [*bhand_srvs/FingerVelocity*](bhand_srvs/srv/FingerVelocity.srv)
 
-Service to command the BarrettHand Fingers to move at a desired velocity. The fingers move until they reach their joint limits, or until **`bhand/idle`** is called. 
+    Service to command the BarrettHand Fingers to move at a desired velocity. The fingers move until they reach their joint limits, or until **`bhand/idle`** is called. 
 * **`/bhand/moveToGraspVelocity`** **Type**: [*bhand_srvs/GraspVelocity*](bhand_srvs/srv/FingerVelocity.srv)
 
-Service to command the BarrettHand Grasp to move at a desired velocity. The grasp moves until they reach their joint limits, or until **`bhand/idle`** is called. 
+    Service to command the BarrettHand Grasp to move at a desired velocity. The grasp moves until they reach their joint limits, or until **`bhand/idle`** is called. 
 * **`/bhand/moveToSpreadVelocity`** **Type**: [*bhand_srvs/SpreadVelocity*](bhand_srvs/srv/SpreadVelocity.srv)
 
-Service to command the BarrettHand Spread to move at a desired velocity. The spread moves until they reach their joint limits, or until **`bhand/idle`** is called.
+    Service to command the BarrettHand Spread to move at a desired velocity. The spread moves until they reach their joint limits, or until **`bhand/idle`** is called.
 
 ## Directory Structure
 
