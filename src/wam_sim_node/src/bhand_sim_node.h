@@ -435,6 +435,7 @@ bool Bhand_Node<DOF>::graspVelocityCb(
                                   goal_velocity);
   jointVelocityThread.detach();
   ROS_INFO("Moving BarrettHand Grasp Velocity: %.3f rad/s", request.velocity);
+  return true;
 }
 
 template <size_t DOF>
@@ -549,6 +550,7 @@ bool Bhand_Node<DOF>::spreadVelocityCb(
                                   goal_velocity);
   jointVelocityThread.detach();
   ROS_INFO("Moving BarrettHand Spread Velocity: %.3f rad/s", request.velocity);
+  return true;
 }
 
 template <size_t DOF>
