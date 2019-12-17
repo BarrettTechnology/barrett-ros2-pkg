@@ -396,13 +396,54 @@ To check all the available Topics, run either ```wam_node``` or ```wam_sim``` as
 ### Wam Services:
 To check all the available services, run either ```wam_node``` or ```wam_sim``` as described above, and run ```ros2 service list```
 
+* **`/wam/idle`** **Type**: [*std_srvs/Trigger*](http://docs.ros.org/melodic/api/std_srvs/html/srv/Trigger.html)
 
-* **`/wam/moveToRandomPosition`** **Type**: [*std_srvs/Empty*](http://docs.ros.org/melodic/api/std_srvs/html/srv/Empty.html)
-
-    Only available for `wam_sim`. Moves WAM to a random position.<br/>
+    Service to command the WAM to idle. This terminates the position controller (if active).<br/>
+    **Service call for ROS2:** `ros2 service call /wam/idle std_srvs/srv/Trigger `<br/>
+    **Service call for ROS1:** `rosservice call /wam/idle`
     
-    **Service call for ROS2:** `ros2 service call /wam/moveToRandomPosition std_srvs/srv/Empty`<br/>
-    **Service call for ROS1:** `rosservice call /wam/moveToRandomPosition "{}" `
+* **`/wam/moveHome`** **Type**:  [*std_srvs/Trigger*](http://docs.ros.org/melodic/api/std_srvs/html/srv/Trigger.html)
+
+    Service to command the WAM to it's home position. Returns `true` on success and `false` on failure.<br/>
+    **Service call for ROS2:** `ros2 service call /wam/moveHome std_srvs/srv/Trigger `<br/>
+    **Service call for ROS1:** `rosservice call /wam/moveHome`
+
+* **`/wam/holdCartPosition`** **Type**: [*std_srvs/SetBool*](http://docs.ros.org/melodic/api/std_srvs/html/srv/SetBool.html)
+
+    Service to command the WAM to hold it's current end-effector cartesian position. The request field can be set to `false` to deactivate an existing hold, or `true` to activate one.<br/>
+    **Service call for ROS2:** `ros2 service call /wam/holdCartPosition std_srvs/srv/SetBool "data: true" `<br/>
+    **Service call for ROS1:** `rosservice call /wam/holdCartPosition "data: true"`
+* **`/wam/holdJointPosition`** **Type**: [*std_srvs/SetBool*](http://docs.ros.org/melodic/api/std_srvs/html/srv/SetBool.html)
+
+    Service to command the WAM to hold it's current joint position. The request field can be set to `false` to deactivate an existing hold, or `true` to activate one.<br/>
+    **Service call for ROS2:** `ros2 service call /wam/holdJointPosition std_srvs/srv/SetBool "data: true" `<br/>
+    **Service call for ROS1:** `rosservice call /wam/holdJointPosition "data: true"`
+* **`/wam/holdCartOrientation`** **Type**: [*std_srvs/SetBool*](http://docs.ros.org/melodic/api/std_srvs/html/srv/SetBool.html)
+
+    Service to command the WAM to hold it's current end-effector cartesian orientation. The request field can be set to `false` to deactivate an existing hold, or `true` to activate one.<br/>
+    **Service call for ROS2:** `ros2 service call /wam/holdCartOrientation std_srvs/srv/SetBool "data: true" `<br/>
+    **Service call for ROS1:** `rosservice call /wam/holdCartOrientation "data: true"`
+* **`/wam/holdCartPose`** **Type**: [*std_srvs/SetBool*](http://docs.ros.org/melodic/api/std_srvs/html/srv/SetBool.html)
+
+    Service to command the WAM to hold it's current end-effector cartesian pose. The request field can be set to `false` to deactivate an existing hold, or `true` to activate one.<br/>
+    **Service call for ROS2:** `ros2 service call /wam/holdCartPose std_srvs/srv/SetBool "data: true" `<br/>
+    **Service call for ROS1:** `rosservice call /wam/holdCartPose "data: true"`
+* **`/wam/gravityCompensate`** **Type**: [*std_srvs/SetBool*](http://docs.ros.org/melodic/api/std_srvs/html/srv/SetBool.html)
+
+    Service to command the WAM to activate or deactivate gravity compensation.<br/>
+    **Service call for ROS2:** `ros2 service call /wam/gravityCompensate std_srvs/srv/SetBool "data: true" `<br/>
+    **Service call for ROS1:** `rosservice call /wam/gravityCompensate "data: true"`
+* **`/wam/setVelocityLimit`** **Type**: [*wam_srvs/VelocityLimit*](wam_srvs/srv/VelocityLimit.srv)
+
+    Service to set a joint velocity limit for the WAM. Default value: 1rad/s.<br/>
+    **Service call for ROS2:** `ros2 service call /wam/setVelocityLimit wam_srvs/srv/VelocityLimit "velocity_limit: 1" `<br/>
+    **Service call for ROS1:** `rosservice call /wam/setVelocityLimit "velocity_limit: 1"`
+* **`/wam/moveToRandomJointPosition`** **Type**: [*std_srvs/Empty*](http://docs.ros.org/melodic/api/std_srvs/html/srv/Empty.html)
+
+    Only available for `wam_sim`. Moves WAM to a random joint position.<br/>
+    
+    **Service call for ROS2:** `ros2 service call /wam/moveToRandomJointPosition std_srvs/srv/Empty`<br/>
+    **Service call for ROS1:** `rosservice call /wam/moveToRandomJointPosition "{}" `
 * **`/wam/moveToJointPosition`** **Type**: [*wam_srvs/JointMove*](wam_srvs/srv/JointMove.srv)
 
     Service to command a single goal joint position to the WAM. Returns `true` on success and `false` on failure.<br/>
@@ -502,42 +543,6 @@ To check all the available services, run either ```wam_node``` or ```wam_sim``` 
     	  z: 0.0
     	  w: 0.0" 
     ```
-* **`/wam/moveHome`** **Type**:  [*std_srvs/Trigger*](http://docs.ros.org/melodic/api/std_srvs/html/srv/Trigger.html)
-
-    Service to command the WAM to it's home position. Returns `true` on success and `false` on failure.<br/>
-    **Service call for ROS2:** `ros2 service call /wam/moveHome std_srvs/srv/Trigger `<br/>
-    **Service call for ROS1:** `rosservice call /wam/moveHome`
-
-* **`/wam/holdCartPosition`** **Type**: [*std_srvs/SetBool*](http://docs.ros.org/melodic/api/std_srvs/html/srv/SetBool.html)
-
-    Service to command the WAM to hold it's current end-effector cartesian position. The request field can be set to `false` to deactivate an existing hold, or `true` to activate one.<br/>
-    **Service call for ROS2:** `ros2 service call /wam/holdCartPosition std_srvs/srv/SetBool "data: true" `<br/>
-    **Service call for ROS1:** `rosservice call /wam/holdCartPosition "data: true"`
-* **`/wam/holdJointPosition`** **Type**: [*std_srvs/SetBool*](http://docs.ros.org/melodic/api/std_srvs/html/srv/SetBool.html)
-
-    Service to command the WAM to hold it's current joint position. The request field can be set to `false` to deactivate an existing hold, or `true` to activate one.<br/>
-    **Service call for ROS2:** `ros2 service call /wam/holdJointPosition std_srvs/srv/SetBool "data: true" `<br/>
-    **Service call for ROS1:** `rosservice call /wam/holdJointPosition "data: true"`
-* **`/wam/holdCartOrientation`** **Type**: [*std_srvs/SetBool*](http://docs.ros.org/melodic/api/std_srvs/html/srv/SetBool.html)
-
-    Service to command the WAM to hold it's current end-effector cartesian orientation. The request field can be set to `false` to deactivate an existing hold, or `true` to activate one.<br/>
-    **Service call for ROS2:** `ros2 service call /wam/holdCartOrientation std_srvs/srv/SetBool "data: true" `<br/>
-    **Service call for ROS1:** `rosservice call /wam/holdCartOrientation "data: true"`
-* **`/wam/holdCartPose`** **Type**: [*std_srvs/SetBool*](http://docs.ros.org/melodic/api/std_srvs/html/srv/SetBool.html)
-
-    Service to command the WAM to hold it's current end-effector cartesian pose. The request field can be set to `false` to deactivate an existing hold, or `true` to activate one.<br/>
-    **Service call for ROS2:** `ros2 service call /wam/holdCartPose std_srvs/srv/SetBool "data: true" `<br/>
-    **Service call for ROS1:** `rosservice call /wam/holdCartPose "data: true"`
-* **`/wam/gravityCompensate`** **Type**: [*std_srvs/SetBool*](http://docs.ros.org/melodic/api/std_srvs/html/srv/SetBool.html)
-
-    Service to command the WAM to activate or deactivate gravity compensation.<br/>
-    **Service call for ROS2:** `ros2 service call /wam/gravityCompensate std_srvs/srv/SetBool "data: true" `<br/>
-    **Service call for ROS1:** `rosservice call /wam/gravityCompensate "data: true"`
-* **`/wam/setVelocityLimit`** **Type**: [*wam_srvs/VelocityLimit*](wam_srvs/srv/VelocityLimit.srv)
-
-    Service to set a joint velocity limit for the WAM. Default value: 1rad/s.<br/>
-    **Service call for ROS2:** `ros2 service call /wam/setVelocityLimit wam_srvs/srv/VelocityLimit "velocity_limit: 1" `<br/>
-    **Service call for ROS1:** `rosservice call /wam/setVelocityLimit "velocity_limit: 1"`
 
 ### BarrettHand Services:
 * **`/bhand/idle`** **Type**: [*std_srvs/Trigger*](http://docs.ros.org/melodic/api/std_srvs/html/srv/Trigger.html)
