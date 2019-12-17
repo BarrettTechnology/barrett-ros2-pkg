@@ -113,6 +113,11 @@ Launch the simulation:
 ```sh
 ros2 launch wam_sim wam_sim.launch.py dof:=<4/7> bhand:=<true/false> fts:=<true/false> mono_camera:=<true/false> stereo_camera:=<true/false>
 ```
+**Note: The simulation will not work with `wam_node` running. If you wish to run `wam_node` and visualize it in simulation, run the empty simulation:**
+```sh
+source ~/barrett-ros2-pkg/source.sh
+ros2 launch wam_sim wam_empty_sim.launch.py dof:=<4/7> bhand:=<true/false> fts:=<true/false>
+```
 
 ## Running Standalone BarrettHand Simulation
 **Note: The simulation requires a new terminal with ROS2 sourced first, and then ROS1. This is a requirement to run the ```ros1_bridge```.**
@@ -132,7 +137,7 @@ ros2 launch wam_sim wam_sim.launch.py bhand:=<true> fts:=<true/false>
 **Note: The simulation will not work with `wam_node` running. If you wish to run `wam_node` and visualize it in simulation, run the empty simulation:**
 ```sh
 source ~/barrett-ros2-pkg/source.sh
-ros2 launch wam_sim wam_empty_sim.launch.py dof:=<4/7> bhand:=<true/false> fts:=<true/false>
+ros2 launch wam_sim wam_empty_sim.launch.py bhand:=<true/false> fts:=<true/false>
 ```
 
 ## Running WAM Node
