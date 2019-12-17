@@ -54,8 +54,9 @@ def generate_launch_description():
         config = os.path.join(get_package_share_directory('wam_sim'),'config','wam_config.rviz')
     elif (dof == "7") and (not fts) and (bhand):
         #7dof sim with Bhand, no FTS or camera
+        print("Reach here")
         urdf = os.path.join(get_package_share_directory('wam_sim'),'launch','wam7dof', 'wam7dof_hand.urdf')
-        config = os.path.join(get_package_share_directory('wam_sim'),'config','wam_config.rviz')
+        config = os.path.join(get_package_share_directory('wam_sim'),'launch','wam_config.rviz')
     elif (dof == "4") and (fts) and (bhand):
         #4dof sim with FTS and Bhand, no camera
         urdf = os.path.join(get_package_share_directory('wam_sim'),'launch','wam7dof', 'wam7dof_hand_fts.urdf')
@@ -64,7 +65,7 @@ def generate_launch_description():
         #7dof sim with FTS and Bhand, no camera
         urdf = os.path.join(get_package_share_directory('wam_sim'),'launch','wam7dof', 'wam7dof_hand_fts.urdf')
         config = os.path.join(get_package_share_directory('wam_sim'),'config','wam_config.rviz')
-    elif (dof == "7") and (fts) and (bhand):
+    elif (dof == "0") and (bhand):
         #7dof sim with FTS and Bhand, no camera
         urdf = os.path.join(get_package_share_directory('wam_sim'), 'launch','wam7dof', 'barrett_hand.urdf')
         config = os.path.join(get_package_share_directory('wam_sim'),'config','bhand_config.rviz')
@@ -72,5 +73,5 @@ def generate_launch_description():
         launch_rviz = False
         print("Invalid configuration Specified.\nUsage: ros2 launch wam_sim wam_sim.launch.py dof:=<4 or 7> fts:=<true/false> bhand:=<true/false> mono_camera:=<true/false> stereo_camera:=<true/false>")
     if (launch_rviz):
-        return LaunchDescription([Node(package="robot_state_publisher", node_executable="robot_state_publisher", output="screen", arguments=[urdf]), Node(package="rviz2", node_executable="rviz2", output="screen", arguments=[config]),])
+        return LaunchDescription([Node(package="robot_state_publisher", node_executable="robot_state_publisher", output="screen", arguments=[urdf]), Node(package="rviz2", node_executable="rviz2", output="screen", arguments=["-d " + config]),])
 
