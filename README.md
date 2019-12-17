@@ -1,4 +1,3 @@
-
 # barrett-ros2-pkg
 > ROS2 package for the Barrett WAM and related products
 
@@ -21,6 +20,7 @@
 	- [Services](#services)
 		- [WAM Services](#wam-services)
 		- [BarrettHand Services](#barretthand-services)
+		- [Perception Palm Services](#perception-palm-services)
     - [Directory Structure](#directory-structure)
 	- [Contributing](#contributing)
 	- [Resources](#resources)
@@ -32,6 +32,8 @@
 This repository includes the following components:
 - wam_sim - a WAM simulation
 - TBD
+
+**Note:** The WAM, Force/Torque Sensor and BarrettHand Hardware are controlled natively using ROS2, but a ROS2-ROS1 bridge allows control with ROS1. The WAM simulation and Perception Palm hardware are natively controlled using ROS1, but a ROS1-ROS2 bridge allows control with ROS2.  
 
 ## Pre-Requisites
 Perform an install of ROS 2 Dashing Diademata [via Debian](https://index.ros.org//doc/ros2/Installation/Dashing/Linux-Install-Debians/) (recommended) or [source](https://index.ros.org/doc/ros2/Installation/Dashing/Linux-Development-Setup/). You will need the `robot_state_publisher` package to run the wam simulator:
@@ -111,6 +113,11 @@ Launch the simulation:
 ```sh
 ros2 launch wam_sim wam_sim.launch.py dof:=<4/7> bhand:=<true/false> fts:=<true/false> mono_camera:=<true/false> stereo_camera:=<true/false>
 ```
+**Note: The simulation will not work with `wam_node` running. If you wish to run `wam_node` and visualize it in simulation, run the empty simulation:**
+```sh
+source ~/barrett-ros2-pkg/source.sh
+ros2 launch wam_sim wam_empty_sim.launch.py dof:=<4/7> bhand:=<true/false> fts:=<true/false>
+```
 
 ## Running Standalone BarrettHand Simulation
 **Note: The simulation requires a new terminal with ROS2 sourced first, and then ROS1. This is a requirement to run the ```ros1_bridge```.**
@@ -126,6 +133,11 @@ source ~/barrett-ros2-pkg/sourceROS1.sh
 Launch the simulation: 
 ```sh
 ros2 launch wam_sim wam_sim.launch.py bhand:=<true> fts:=<true/false>
+```
+**Note: The simulation will not work with `wam_node` running. If you wish to run `wam_node` and visualize it in simulation, run the empty simulation:**
+```sh
+source ~/barrett-ros2-pkg/source.sh
+ros2 launch wam_sim wam_empty_sim.launch.py bhand:=<true/false> fts:=<true/false>
 ```
 
 ## Running WAM Node
@@ -219,7 +231,8 @@ ros2 launch wam_node perception_palm_mono.launch.py
 sudo -s
 source ~/barrett-ros2-pkg/source.sh
 source ~/barrett-ros2-pkg/sourceROS1.sh
-ros2 launch wam_node perception_palm_stereo.launch.py```
+ros2 launch wam_node perception_palm_stereo.launch.py
+```
 
 4. To quit, press Ctrl-C. Then type `exit` to return to a regular terminal.
 
@@ -322,181 +335,568 @@ The rosbags are saved in the ```wam_rosbags``` folder.
 **To play**, source ROS1 and the ```wam_demos``` package and run the ```play``` executable:
 ```sh
 source ~/barrett-ros2-pkg/sourceROS1.sh
-rosrun wam_demos <bag-name>
+rosrun wam_demos play <bag-name>
 ```
 ## Subscribed Topics:
 To check all the available Topics, run either ```wam_node``` or ```wam_sim``` as described above, and run ```ros2 topic list```
 
-* **`/wam/RTJointPositionCMD`** **Type**: *wam_msgs/RTJointPositions*
+* **`/wam/RTJointPositionCMD`** **Type**: [*wam_msgs/RTJointPositions*](wam_msgs/msg/RTJointPositions.msg)
 
-Topic to command continuous joint positions to the WAM. 
-* **`/wam/RTLinearandAngularVelocityCMD`** **Type**: *wam_msgs/RTLinearandAngularVelocity*
+    Topic to command continuous joint positions to the WAM. 
+* **`/wam/RTLinearandAngularVelocityCMD`** **Type**: [*wam_msgs/RTLinearandAngularVelocity*](wam_msgs/msg/RTLinearandAngularVelocity.msg)
 
-Topic to command continuous linear and angular velocities to the end-effector of the WAM. 
-* **`/wam/RTAngularVelocityCMD`** **Type**: *wam_msgs/RTAngularVelocity*
+    Topic to command continuous linear and angular velocities to the end-effector of the WAM. 
+* **`/wam/RTAngularVelocityCMD`** **Type**: [*wam_msgs/RTAngularVelocity*](wam_msgs/msg/RTAngularVelocity.msg)
 
-Topic to command continuous angular velocities to the end-effector of the WAM.
-* **`/wam/RTLinearVelocityCMD`** **Type**: *wam_msgs/RTLinearVelocity*
+    Topic to command continuous angular velocities to the end-effector of the WAM.
+* **`/wam/RTLinearVelocityCMD`** **Type**: [*wam_msgs/RTLinearVelocity*](wam_msgs/msg/RTLinearVelocity.msg)
 
-Topic to command continuous linear velocities to the end-effector of the WAM.
-* **`/wam/RTCartPositionCMD`** **Type**: *wam_msgs/RTCartPosition*
+    Topic to command continuous linear velocities to the end-effector of the WAM.
+* **`/wam/RTCartPositionCMD`** **Type**: [*wam_msgs/RTCartPosition*](wam_msgs/msg/RTCartPosition.msg)
 
-Topic to command continuous end-effector cartesian positions to the WAM. 
-* **`/wam/RTCartPoseCMD`** **Type**: *wam_msgs/RTCartPose*
+    Topic to command continuous end-effector cartesian positions to the WAM. 
+* **`/wam/RTCartPoseCMD`** **Type**: [*wam_msgs/RTCartPose*](wam_msgs/msg/RTCartPose.msg)
 
- Topic to command continuous end-effector cartesian poses to the WAM.
-* **`/wam/RTCartOrientationCMD`** **Type**: *wam_msgs/RTCartOrientation*
+    Topic to command continuous end-effector cartesian poses to the WAM.
+* **`/wam/RTCartOrientationCMD`** **Type**: [*wam_msgs/RTCartOrientation*](wam_msgs/msg/RTCartOrientation.msg)
 
  Topic to command continuous end-effector cartesian orientations to the WAM.
-* **`/wam/RTJointVelocityCMD`** **Type**: *wam_msgs/RTJointVelocities*
+* **`/wam/RTJointVelocityCMD`** **Type**: [*wam_msgs/RTJointVelocities*](wam_msgs/msg/RTJointVelocities.msg)
 
-Topic to command continuous joint velocities to the WAM.
+    Topic to command continuous joint velocities to the WAM.
 
 ## Published Topics:
 To check all the available Topics, run either ```wam_node``` or ```wam_sim``` as described above, and run ```ros2 topic list```
 
 * **`/wam/ToolPose`** **Type**: [*geometry_msgs/PoseStamped*](http://docs.ros.org/melodic/api/geometry_msgs/html/msg/PoseStamped.html)
 
-Current end-effector pose of the WAM 
+    Current end-effector pose of the WAM 
 * **`/joint_states`** **Type**: [*sensor_msgs/JointState*](http://docs.ros.org/melodic/api/sensor_msgs/html/msg/JointState.html)
 
-Current joint positions of the WAM
+    Current joint positions of the WAM and/or BarrettHand
+* **`/wam/jointVelocity`** **Type**: [*sensor_msgs/JointState*](http://docs.ros.org/melodic/api/sensor_msgs/html/msg/JointState.html)
 
+    Current joint velocity of the WAM 
+* **`/wam/toolVelocity`** **Type**: [*geometry_msgs/Twist*](https://docs.ros.org/api/geometry_msgs/html/msg/Twist.html)
+
+    Current tool velocity of the WAM.
+* **`/wam/FTS/States`** **Type**: [*geometry_msgs/Wrench*](https://docs.ros.org/api/geometry_msgs/html/msg/Wrench.html)
+
+    Data from the Force/Torque sensor
+* **`/bhand/TactileStates`** **Type**: [*bhand_msgs/TactileStateArray*](bhand_msgs/msg/TactileStateArray.msg)
+
+    Data from BarrettHand Tactile Sensors.
+* **`/bhand/FingertipTorques`** **Type**: [*bhand_msgs/FingerTipTorques*](bhand_msgs/msg/FingerTipTorques.msg)
+
+    Data from BarrettHand FingerTip Torque sensors.
+* **`/barrett/palm/ir/range`** **Type**: [*sensor_msgs/Range*](http://docs.ros.org/melodic/api/sensor_msgs/html/msg/Range.html)
+
+    Data from the perception palm IR sensors. Range value goes goes from 0.025m and 0.5m.
+* **`/barrett/left/image_raw`** **Type**: [*sensor_msgs/Image*](http://docs.ros.org/melodic/api/sensor_msgs/html/msg/Image.html)
+
+    **Only available with stereo configuration of pereption palm:** Image data from the perception palm left camera. This image is flipped 180 degrees and has a red filter on it. Resolution of the image is 320 x 240 at 30FPS.
+* **`/barrett/right/image_raw`** **Type**: [*sensor_msgs/Image*](http://docs.ros.org/melodic/api/sensor_msgs/html/msg/Range.html)
+
+    **Only available with stereo configuration of pereption palm:** Image data from the perception palm right camera. Resolution of the image is 320 x 240 at 30FPS.
+* **`/barrett/image_raw`** **Type**: [*sensor_msgs/Image*](http://docs.ros.org/melodic/api/sensor_msgs/html/msg/Range.html)
+
+    **Only available with mono configuration of pereption palm:** Image data from the perception palm camera. Resolution of the image is 1600 x 1200 at 30FPS.
 ## Services
 
 ### Wam Services:
 To check all the available services, run either ```wam_node``` or ```wam_sim``` as described above, and run ```ros2 service list```
-* **`/wam/moveToRandomPosition`** **Type**: *std_srvs/Empty*
 
-Only available for `wam_sim`. Moves WAM to a random position
-* **`/wam/moveToJointPosition`** **Type**: *wam_srvs/JointMove*
+* **`/wam/idle`** **Type**: [*std_srvs/Trigger*](http://docs.ros.org/melodic/api/std_srvs/html/srv/Trigger.html)
 
-Service to command a single goal joint position to the WAM. Returns `true` on success and `false` on failure.
-* **`/wam/moveToCartOrientation`** **Type**: *wam_srvs/CartOrientationMove*
+    Service to command the WAM to idle. This terminates the position controller (if active).<br/>
+    **Service call for ROS2:** `ros2 service call /wam/idle std_srvs/srv/Trigger `<br/>
+    **Service call for ROS1:** `rosservice call /wam/idle`
+    
+* **`/wam/moveHome`** **Type**:  [*std_srvs/Trigger*](http://docs.ros.org/melodic/api/std_srvs/html/srv/Trigger.html)
 
- Service to command a single goal end-effector cartesian orientation to the WAM. Returns `true` on success and `false` on failure.
-* **`/wam/moveToCartPosition`** **Type**: *wam_srvs/CartPositionMove*
+    Service to command the WAM to it's home position. Returns `true` on success and `false` on failure.<br/>
+    **Service call for ROS2:** `ros2 service call /wam/moveHome std_srvs/srv/Trigger `<br/>
+    **Service call for ROS1:** `rosservice call /wam/moveHome`
 
-Service to command a single goal end-effector cartesian position to the WAM. Returns `true` on success and `false` on failure.
-* **`/wam/moveToCartPose`** **Type**: *wam_srvs/CartPoseMove*
+* **`/wam/holdCartPosition`** **Type**: [*std_srvs/SetBool*](http://docs.ros.org/melodic/api/std_srvs/html/srv/SetBool.html)
 
-Service to command a single goal end-effector cartesian pose to the WAM. Returns `true` on success and `false` on failure.
-* **`/wam/moveToJointTrajectory`** **Type**: *wam_srvs/JointTrajectoryMove*
+    Service to command the WAM to hold it's current end-effector cartesian position. The request field can be set to `false` to deactivate an existing hold, or `true` to activate one.<br/>
+    **Service call for ROS2:** `ros2 service call /wam/holdCartPosition std_srvs/srv/SetBool "data: true" `<br/>
+    **Service call for ROS1:** `rosservice call /wam/holdCartPosition "data: true"`
+* **`/wam/holdJointPosition`** **Type**: [*std_srvs/SetBool*](http://docs.ros.org/melodic/api/std_srvs/html/srv/SetBool.html)
 
-Service to command a single goal joint trajectory to the WAM. Returns `true` on success and `false` on failure.
-* **`/wam/moveHome`** **Type**: *wam_srvs/MoveToHome*
+    Service to command the WAM to hold it's current joint position. The request field can be set to `false` to deactivate an existing hold, or `true` to activate one.<br/>
+    **Service call for ROS2:** `ros2 service call /wam/holdJointPosition std_srvs/srv/SetBool "data: true" `<br/>
+    **Service call for ROS1:** `rosservice call /wam/holdJointPosition "data: true"`
+* **`/wam/holdCartOrientation`** **Type**: [*std_srvs/SetBool*](http://docs.ros.org/melodic/api/std_srvs/html/srv/SetBool.html)
 
-Service to command the WAM to it's home position. Returns `true` on success and `false` on failure.
-* **`/wam/idle`** **Type**: *wam_srvs/Idle*
+    Service to command the WAM to hold it's current end-effector cartesian orientation. The request field can be set to `false` to deactivate an existing hold, or `true` to activate one.<br/>
+    **Service call for ROS2:** `ros2 service call /wam/holdCartOrientation std_srvs/srv/SetBool "data: true" `<br/>
+    **Service call for ROS1:** `rosservice call /wam/holdCartOrientation "data: true"`
+* **`/wam/holdCartPose`** **Type**: [*std_srvs/SetBool*](http://docs.ros.org/melodic/api/std_srvs/html/srv/SetBool.html)
 
-Service to command the WAM to idle. This terminates the position controller (if active).
-* **`/wam/holdCartPosition`** **Type**: *wam_srvs/HoldCartPosition*
+    Service to command the WAM to hold it's current end-effector cartesian pose. The request field can be set to `false` to deactivate an existing hold, or `true` to activate one.<br/>
+    **Service call for ROS2:** `ros2 service call /wam/holdCartPose std_srvs/srv/SetBool "data: true" `<br/>
+    **Service call for ROS1:** `rosservice call /wam/holdCartPose "data: true"`
+* **`/wam/gravityCompensate`** **Type**: [*std_srvs/SetBool*](http://docs.ros.org/melodic/api/std_srvs/html/srv/SetBool.html)
 
-Service to command the WAM to hold it's current end-effector cartesian position. The request field can be set to `false` to deactivate an existing hold, or `true` to activate one.
-* **`/wam/holdJointPosition`** **Type**: *wam_srvs/HoldJointPosition*
+    Service to command the WAM to activate or deactivate gravity compensation.<br/>
+    **Service call for ROS2:** `ros2 service call /wam/gravityCompensate std_srvs/srv/SetBool "data: true" `<br/>
+    **Service call for ROS1:** `rosservice call /wam/gravityCompensate "data: true"`
+* **`/wam/setVelocityLimit`** **Type**: [*wam_srvs/VelocityLimit*](wam_srvs/srv/VelocityLimit.srv)
 
-Service to command the WAM to hold it's current joint position. The request field can be set to `false` to deactivate an existing hold, or `true` to activate one.
-* **`/wam/holdCartOrientation`** **Type**: *wam_srvs/HoldCartOrientation*
+    Service to set a joint velocity limit for the WAM. Default value: 1rad/s.<br/>
+    **Service call for ROS2:** `ros2 service call /wam/setVelocityLimit wam_srvs/srv/VelocityLimit "velocity_limit: 1" `<br/>
+    **Service call for ROS1:** `rosservice call /wam/setVelocityLimit "velocity_limit: 1"`
+* **`/wam/moveToRandomJointPosition`** **Type**: [*std_srvs/Empty*](http://docs.ros.org/melodic/api/std_srvs/html/srv/Empty.html)
 
-Service to command the WAM to hold it's current end-effector cartesian orientation. The request field can be set to `false` to deactivate an existing hold, or `true` to activate one.
-* **`/wam/holdCartPose`** **Type**: *wam_srvs/HoldCartPose*
+    Only available for `wam_sim`. Moves WAM to a random joint position.<br/>
+    
+    **Service call for ROS2:** `ros2 service call /wam/moveToRandomJointPosition std_srvs/srv/Empty`<br/>
+    **Service call for ROS1:** `rosservice call /wam/moveToRandomJointPosition "{}" `
+* **`/wam/moveToJointPosition`** **Type**: [*wam_srvs/JointMove*](wam_srvs/srv/JointMove.srv)
 
-Service to command the WAM to hold it's current end-effector cartesian pose. The request field can be set to `false` to deactivate an existing hold, or `true` to activate one.
-* **`/wam/gravityCompensate`** **Type**: *wam_srvs/GravityCompensate*
+    Service to command a single goal joint position to the WAM. Returns `true` on success and `false` on failure.<br/>
+    **Service call for ROS2:**<br/>
+    ```sh
+    ros2 service call /wam/moveToJointPosition wam_srvs/srv/JointMove "joint_state:
+      header:
+          stamp: 
+            sec: 0 
+            nanosec: 0
+          frame_id: ''
+      name: ['']
+      position: [0, 0, 0, 0, 0, 0, 0]
+      velocity: [0]
+      effort: [0]" 
+    ```
+        
+    **Service call for ROS1:**<br/>
+    ```sh
+    rosservice call /wam/moveToJointPosition "joint_state:
+        header:
+            seq: 0
+            stamp: {secs: 0, nsecs: 0}
+            frame_id: ''
+        name: ['']
+        position: [0, 0, 0, 0, 0, 0, 0]
+        velocity: [0]
+        effort: [0]" 
+    ```
+* **`/wam/moveToCartOrientation`** **Type**: [*wam_srvs/CartOrientationMove*](wam_srvs/srv/CartOrientationMove.srv)
 
-Service to command the WAM to activate or deactivate gravity compensation.
-* **`/wam/setVelocityLimit`** **Type**: *wam_srvs/VelocityLimit*
+    Service to command a single goal end-effector cartesian orientation to the WAM. Returns `true` on success and `false` on failure.<br/>
+    **Service call for ROS2:**<br/>
+    ```sh
+    ros2 service call /wam/moveToCartOrientation wam_srvs/srv/CartOrientationMove "orientation:
+  	    x: 0.0
+  	    y: 0.0
+  	    z: 0.0
+  	    w: 0.0" 
 
-Service to set a joint velocity limit for the WAM. Default value: 1rad/s.
+    ```
+        
+    **Service call for ROS1:**<br/>
+    ```sh
+    rosservice call /wam/moveToCartOrientation "orientation:
+  	    x: 0.0
+  	    y: 0.0
+  	    z: 0.0
+  	    w: 0.0" 
+
+    ```
+* **`/wam/moveToCartPosition`** **Type**: [*wam_srvs/CartPositionMove*](wam_srvs/srv/CartPositionMove.srv)
+
+    Service to command a single goal end-effector cartesian position to the WAM. Returns `true` on success and `false` on failure.<br/>
+    **Service call for ROS2:**<br/>
+    ```sh
+    ros2 service call /wam/moveToCartPosition wam_srvs/srv/CartPositionMove "position:
+  	  x: 0.0
+  	  y: 0.0
+  	  z: 0.0" 
+    ```
+        
+    **Service call for ROS1:**<br/>
+    ```sh
+    rosservice call /wam/moveToCartPosition "position:
+      x: 0.0
+      y: 0.0
+      z: 0.0" 
+    ```
+* **`/wam/moveToCartPose`** **Type**: [*wam_srvs/CartPoseMove*](wam_srvs/srv/CartPoseMove.srv)
+
+    Service to command a single goal end-effector cartesian pose to the WAM. Returns `true` on success and `false` on failure.<br/>
+    **Service call for ROS2:**<br/>
+    ```sh
+    ros2 service call /wam/moveToCartPose wam_srvs/srv/CartPoseMove "pose:
+	    position:
+    	  x: 0.0
+    	  y: 0.0
+    	  z: 0.0
+  	    orientation:
+    	  x: 0.0
+    	  y: 0.0
+    	  z: 0.0
+    	  w: 0.0" 
+    ```
+        
+    **Service call for ROS1:**<br/>
+    ```sh
+    rosservice call /wam/moveToCartPose "pose:
+  	    position:
+    	  x: 0.0
+    	  y: 0.0
+    	  z: 0.0
+  	    orientation:
+    	  x: 0.0
+    	  y: 0.0
+    	  z: 0.0
+    	  w: 0.0" 
+    ```
 
 ### BarrettHand Services:
-* **`/bhand/closeGrasp`** **Type**: *bhand_srvs/CloseGrasp*
+* **`/bhand/idle`** **Type**: [*std_srvs/Trigger*](http://docs.ros.org/melodic/api/std_srvs/html/srv/Trigger.html)
 
-Service to close the BarrettHand grasp.
-* **`/bhand/openGrasp`** **Type**: *bhand_srvs/OpenGrasp*
+    Service to command the BarrettHand to idle. This terminates the position controller (if active).<br/>
+    **Service call for ROS2:** `ros2 service call /bhand/idle std_srvs/srv/Trigger `<br/>
+    **Service call for ROS1:** `rosservice call /bhand/idle`
+* **`/bhand/closeGrasp`** **Type**: [*std_srvs/Trigger*](http://docs.ros.org/melodic/api/std_srvs/html/srv/Trigger.html)
 
-Service to open the BarrettHand grasp.
-* **`/bhand/openSpread`** **Type**: *bhand_srvs/OpenSpread*
+    Service to close the BarrettHand grasp.<br/>
+    **Service call for ROS2:** `ros2 service call /bhand/closeGrasp std_srvs/srv/Trigger `<br/>
+    **Service call for ROS1:** `rosservice call /bhand/closeGrasp`
+* **`/bhand/openGrasp`** **Type**: [*std_srvs/Trigger*](http://docs.ros.org/melodic/api/std_srvs/html/srv/Trigger.html)
 
-Service to open the BarrettHand Spread.
-* **`/bhand/closeSpread`** **Type**: *bhand_srvs/CloseSpread*
+    Service to open the BarrettHand grasp.<br/>
+    **Service call for ROS2:** `ros2 service call /bhand/openGrasp std_srvs/srv/Trigger `<br/>
+    **Service call for ROS1:** `rosservice call /bhand/openGrasp`
+* **`/bhand/openSpread`** **Type**: [*std_srvs/Trigger*](http://docs.ros.org/melodic/api/std_srvs/html/srv/Trigger.html)
 
-Service to close the  BarrettHand Spread.
+    Service to open the BarrettHand Spread.<br/>
+    **Service call for ROS2:** `ros2 service call /bhand/openSpread std_srvs/srv/Trigger `<br/>
+    **Service call for ROS1:** `rosservice call /bhand/openSpread`
+* **`/bhand/closeSpread`** **Type**: [*std_srvs/Trigger*](http://docs.ros.org/melodic/api/std_srvs/html/srv/Trigger.html)
 
-* **`/bhand/moveToFingerPositions`** **Type**: *bhand_srvs/FingerPosition*
+    Service to close the  BarrettHand Spread.<br/>
+    **Service call for ROS2:** `ros2 service call /bhand/closeSpread std_srvs/srv/Trigger `<br/>
+    **Service call for ROS1:** `rosservice call /bhand/closeSpread`
 
-Service to move the BarrettHand fingers to commanded position.
-* **`/bhand/moveToGraspPosition`** **Type**: *bhand_srvs/GraspPosition*
+* **`/bhand/moveToFingerPositions`** **Type**: [*bhand_srvs/FingerPosition*](bhand_srvs/srv/FingerPosition.srv)
 
-Service to move the BarrettHand grasp to desired position
-* **`/bhand/moveToSpreadPosition`** **Type**: *bhand_srvs/SpreadPosition*
+    Service to move the BarrettHand fingers to commanded position.<br/>
+    **Service call for ROS2:**<br/>
+    ```sh
+    ros2 service call /bhand/moveToFingerPositions bhand_srvs/srv/FingerPosition "position:
+	- 0
+	- 0
+	- 0" 
+    ```
+        
+    **Service call for ROS1:**<br/>
+    ```sh
+    rosservice call /bhand/moveToFingerPositions "position:
+	- 0
+	- 0
+	- 0" 
+    ```
+* **`/bhand/moveToGraspPosition`** **Type**: [*bhand_srvs/GraspPosition*](bhand_srvs/srv/GraspPosition.srv)
 
-Service to move the BarrettHand spread to desired position
-* **`/bhand/moveToFingerVelocities`** **Type**: *bhand_srvs/FingerVelocity*
+    Service to move the BarrettHand grasp to desired position.<br/>
+    **Service call for ROS2:** `ros2 service call /bhand/moveToGraspPosition bhand_srvs/srv/GraspPosition "position: 0.0"`<br/>
+    **Service call for ROS1:** `rosservice call /bhand/moveToGraspPosition "position: 0.0"`
+* **`/bhand/moveToSpreadPosition`** **Type**: [*bhand_srvs/SpreadPosition*](bhand_srvs/srv/SpreadPosition.srv)
 
-Service to command the BarrettHand Fingers to move at a desired velocity. The fingers move until they reach their joint limits, or until **`bhand/idle`** is called. 
-* **`/bhand/moveToGraspVelocity`** **Type**: *bhand_srvs/GraspVelocity*
+    Service to move the BarrettHand spread to desired position.<br/>
+    **Service call for ROS2:** `ros2 service call /bhand/moveToSpreadPosition bhand_srvs/srv/SpreadPosition "position: 0.0"`<br/>
+    **Service call for ROS1:** `rosservice call /bhand/moveToSpreadPosition "position: 0.0"`
+* **`/bhand/moveToFingerVelocities`** **Type**: [*bhand_srvs/FingerVelocity*](bhand_srvs/srv/FingerVelocity.srv)
 
-Service to command the BarrettHand Grasp to move at a desired velocity. The grasp moves until they reach their joint limits, or until **`bhand/idle`** is called. 
-* **`/bhand/moveToSpreadVelocity`** **Type**: *bhand_srvs/SpreadVelocity*
+    Service to command the BarrettHand Fingers to move at a desired velocity. The fingers move until they reach their joint limits, or until **`bhand/idle`** is called.<br/>
+    **Service call for ROS2:**<br/>
+    ```sh
+    ros2 service call /bhand/moveToFingerVelocities bhand_srvs/srv/FingerVelocity "velocity:
+	- 0
+	- 0
+	- 0" 
+    ```
+        
+    **Service call for ROS1:**<br/>
+    ```sh
+    rosservice call /bhand/moveToFingerVelocities "velocity:
+	- 0
+	- 0
+	- 0" 
+    ``` 
+* **`/bhand/moveToGraspVelocity`** **Type**: [*bhand_srvs/GraspVelocity*](bhand_srvs/srv/GraspVelocity.srv)
 
-Service to command the BarrettHand Spread to move at a desired velocity. The spread moves until they reach their joint limits, or until **`bhand/idle`** is called.
+    Service to command the BarrettHand Grasp to move at a desired velocity. The grasp moves until they reach their joint limits, or until **`bhand/idle`** is called.<br/>
+    **Service call for ROS2:** `ros2 service call /bhand/moveToGraspVelocity bhand_srvs/srv/GraspVelocity "velocity: 0.0"`<br/>
+    **Service call for ROS1:** `rosservice call /bhand/moveToGraspVelocity "velocity: 1.0"`
+* **`/bhand/moveToSpreadVelocity`** **Type**: [*bhand_srvs/SpreadVelocity*](bhand_srvs/srv/SpreadVelocity.srv)
 
+    Service to command the BarrettHand Spread to move at a desired velocity. The spread moves until they reach their joint limits, or until **`bhand/idle`** is called.<br/>
+    **Service call for ROS2:** `ros2 service call /bhand/moveToSpreadVelocity bhand_srvs/srv/SpreadVelocity "velocity: 0.0"`<br/>
+    **Service call for ROS1:** `rosservice call /bhand/moveToSpreadVelocity "velocity: 1.0"`
+
+### Perception Palm Services:
+* **`/barrett/palm/set_laser_on`** **Type**: [*std_srvs/SetBool*](http://docs.ros.org/melodic/api/std_srvs/html/srv/SetBool.html)
+
+    Service to turn on/off Perception Palm laser projector.<br/>
+    **Service call for ROS2:** `ros2 service call /barrett/palm/set_laser_on std_srvs/srv/SetBool "data: true" `<br/>
+    **Service call for ROS1:** `rosservice call /barrett/palm/set_laser_on "data: true"`
+* **`/barrett/palm/set_led_on`** **Type**: [*std_srvs/SetBool*](http://docs.ros.org/melodic/api/std_srvs/html/srv/SetBool.html)
+
+    Service to turn on/off Perception Palm led.<br/>
+    **Service call for ROS2:** `ros2 service call /barrett/palm/set_led_on std_srvs/srv/SetBool "data: true" `<br/>
+    **Service call for ROS1:** `rosservice call /barrett/palm/set_led_on "data: true"`
+    
 ## Directory Structure
-```
-├── .gitlab 
-├── bhand_srvs                    # BarrettHand srv package for ROS2
-├── docs                          # Documentation files
-├── scripts                       # Scripts
-├── src                           # ROS1 Packages 
-│	├── bhand_moveit              # Moveit autogenerated configuration package with some changes made for BarrettHand
-│	├── bhand_srvs                # BarrettHand srv package for ROS1
-│	├── wam4dof                   # Description package for the WAM. Contains URDF's and mesh files
-│	│	├── config                # Configuration files for WAM joint names (not used)
-│	│	├── launch				  # Launch files for visualizing URDF (not used)
-│	│	├── meshes                # Contains mesh files for the WAM
-│	│	└── urdf			      # Contains URDF's for 4DOF WAM
-│ └── ...
-│	├── wam7dof                   # Description package for the WAM. Contains URDF's and mesh files
-│	│	├── config                # Configuration files for WAM joint names (not used)
-│	│	├── launch				  # Launch files for visualizing URDF (not used)
-│	│	├── meshes                # Contains mesh files for the WAM
-│	│	└── urdf			      # Contains URDF's for 7DOF WAM
-│ └── ...
-│	├── wam_demos                 # Wam Demos package, contains teach-and-play demo
-│	├── wam_moveit                # Moveit autogenerated configuration package with some changes made for 4DOF WAM
-│	├── wam_moveit_7w             # Moveit autogenerated configuration package with some changes made for 7DOF WAM
-│	├── wam_moveit_7w_fts         # Moveit autogenerated configuration package with some changes made for 7DOF WAM with Force/Torque Sensor
-│	├── wam_moveit_7w_hand        # Moveit autogenerated configuration package with some changes made for 7DOF WAM with BarrettHand
-│	├── wam_moveit_7w_hand_fts    # Moveit autogenerated configuration package with some changes made for 7DOF WAM with Force/Torque Sensor
-│	├── wam_moveit_fts            # Moveit autogenerated configuration package with some changes made for 4DOF WAM with Force/Torque Sensor
-│	├── wam_moveit_hand           # Moveit autogenerated configuration package with some changes made for 4DOF WAM with BarrettHand
-│	├── wam_moveit_hand_fts       # Moveit autogenerated configuration package with some changes made for 4DOF WAM with BarrettHand and Force/Torque Sensor
-│	├── wam_msgs                  # ROS1 WAM messages package for Real-Time control
-│	├── wam_sim_node              # ROS1 package to control wam_sim
-│	├── wam_srvs                  # ROS1 WAM service package
-│	└── CMakeLists.txt            # Autogenerated by catkin
-└── ...
-├── wam_msgs                      # WAM messages package for ROS2 
-├── wam_node                      # ROS2 WAM Node package, wrapper for Libbarrett 
-├── wam_sim                       # ROS2 WAM simulation package, interfaces with wam_sim_node 
-├── wam_srvs                      # WAM service packages for ROS2
-├── .gitignore
-├── .gitlab-ci.yml
-├── CHANGELOG.md
-├── CONTRIBUTING.md
-├── LICENSE
-├── README.md
-├── VERSION
-├── build.sh                      # Script to build ROS2 packages
-├── buildROS1.sh                  # Script to build ROS1 packages
-├── clean.sh                      # Script to clean cmake and catkin files 
-├── source.sh                     # Script to source ROS2 packages 
-└── sourceROS1.sh                 # Script to source ROS1 packages
-```
+
+	├── bhand_msgs                                  #ROS2 package with Bhand messages.
+    │   ├── msg
+    │   │   ├── FingerTipTorques.msg
+    │   │   ├── TactileStateArray.msg
+    │   │   └── TactileState.msg
+    │   ├── CMakeLists.txt
+    │   └── package.xml
+    ├── bhand_srvs                                  #ROS2 package with Bhand service files
+    │   ├── srv
+    │   │   ├── FingerPosition.srv
+    │   │   ├── FingerVelocity.srv
+    │   │   ├── GraspPosition.srv
+    │   │   ├── GraspVelocity.srv 
+    │   │   ├── SpreadPosition.srv
+    │   │   └── SpreadVelocity.srv
+    │   ├── CMakeLists.txt
+    │   └── package.xml
+    ├── docs
+    ├── scripts
+    │   ├── build
+    │   ├── debug
+    │   ├── run
+    │   ├── setup
+    │   └── test
+    ├── src                                         #Directory with ROS1 packages
+    │   ├── bhand_msgs                              #ROS1 package with Bhand message files
+    │   │   ├── msg
+    │   │   │   ├── FingerTipTorques.msg
+    │   │   │   ├── TactileStateArray.msg
+    │   │   │   └── TactileState.msg
+    │   │   ├── CMakeLists.txt
+    │   │   └── package.xml
+    │   ├── bhand_srvs	                            #ROS1 package with bhand Service files
+    │   │   ├── srv
+    │   │   │   ├── FingerPosition.srv
+    │   │   │   ├── FingerVelocity.srv
+    │   │   │   ├── GraspPosition.srv
+    │   │   │   ├── GraspVelocity.srv
+    │   │   │   ├── SpreadPosition.srv
+    │   │   │   └── SpreadVelocity.srv
+    │   │   ├── CMakeLists.txt
+    │   │   └── package.xml
+    │   ├── perception_palm                         #Existing ROS1 perception palm package 
+                                                    (ported from barrett-ros-pkg) modified to use 
+                                                    standard ROS messages and services files.
+    │   │   ├── include
+    │   │   │   ├── MCP2210-Library
+    │   │   │   └── palm_mcp.h
+    │   │   ├── launch
+    │   │   │   ├── palm_mono.rviz
+    │   │   │   ├── palm_stereo.rviz
+    │   │   │   └── perception_palm.launch
+    │   │   ├── src
+    │   │   │   └── palm_mcp.cpp
+    │   │   ├── CMakeLists.txt
+    │   │   └── package.xml
+    │   ├── wam_demos                           #ROS1 WAM demos package. Uses ROSBAGS to record and
+                                                play back  trajectories in wam_sim or wam_node. 
+                                                Uses ros1_bridge to communicate with wam_node, 
+                                                which introduces delay.
+    │   │   ├── src
+    │   │   │   ├── play.cpp
+    │   │   │   ├── teach.cpp
+    │   │   │   └── teach.h
+    │   │   ├── CMakeLists.txt
+    │   │   └── package.xml
+    │   ├── wam_description             #ROS1 package with WAM and Bhand mesh and URDF files.
+    │   │   ├── meshes
+    │   │   ├── urdf
+    │   │   │   ├── 4dof_link.urdf.xacro             #URDF for WAM 4DOF outer link.
+    │   │   │   ├── barrett_hand.urdf.xacro          #BarrettHand URDF.
+    │   │   │   ├── common.urdf.xacro                #URDF with common macros defined.
+    │   │   │   ├── fts.urdf.xacro                   #Force/Torque sensor URDF.
+    │   │   │   ├── mono_camera.urdf.xacro           #Perception Palm mono camera URDF.
+    │   │   │   ├── palm_tactile_sensors.urdf.xacro  #BarrettHand palm tactile sensor URDF.
+    │   │   │   ├── stereo_camera.urdf.xacro         #Perception Palm stereo camera URDF.
+    │   │   │   ├── transmission.urdf.xacro          #URDF with WAM and BarrettHand transmissions 
+                                                     required for ROS control with Gazebo.
+    │   │   │   ├── wam_base.urdf.xacro              #WAM URDF without outer link.
+    │   │   │   ├── wam.urdf.xacro                   #Main URDF file that interfaces all other 
+                                                     URDF files. Loads WAM/BarrettHand config 
+                                                     based on arguments passed to it.
+    │   │   │   └── wrist_link.urdf.xacro            #URDF with 7DOF WAM outer link
+    │   │   ├── CMakeLists.txt
+    │   │   └── package.xml
+    │   ├── wam_moveit_config                       #Moveit configuration package for WAM. 
+                                                    Contains launch files for gazebo, RIVZ, 
+                                                    moveit and all necessary controllers for 
+                                                    WAM/BarrettHand control.
+    │   │   ├── config                              #Contains moveit configuration files for all 
+                                                    WAM/Barrett Hand configurations.
+    │   │   ├── launch                              #Moveit launch files
+    │   │   │   ├── gazebo.launch
+    │   │   │   ├── move_group.launch
+    │   │   │   ├── ompl_planning_pipeline.launch.xml
+    │   │   │   ├── planning_context.launch
+    │   │   │   ├── ros_controllers.launch
+    │   │   │   ├── trajectory_execution.launch.xml
+    │   │   │   ├── wam4dof_moveit_controller_manager.launch.xml
+    │   │   │   └── wam_moveit.launch               #Main moveit launch file. Launches all 
+                                                    other launch files, RVIZ and gazebo.
+    │   │   ├── CMakeLists.txt
+    │   │   └── package.xml
+    │   ├── wam_msgs                                #ROS1 package with WAM messages
+    │   │   ├── msg
+    │   │   │   ├── RTAngularVelocity.msg
+    │   │   │   ├── RTCartOrientation.msg
+    │   │   │   ├── RTCartPose.msg
+    │   │   │   ├── RTCartPosition.msg
+    │   │   │   ├── RTJointPositions.msg
+    │   │   │   ├── RTJointVelocities.msg
+    │   │   │   ├── RTLinearandAngularVelocity.msg
+    │   │   │   └── RTLinearVelocity.msg
+    │   │   ├── CMakeLists.txt
+    │   │   └── package.xml
+    │   ├── wam_sim_node                            #ROS1 package that controls simulation.
+    │   │   ├── launch
+    │   │   │   └── wam_sim_node.launch             #Launches simulation node for different wam 
+                                                    configurations based on passed arguments
+    │   │   ├── src 
+    │   │   │   ├── bhand_sim_node.cpp              #Bhand node for standalone hand simulation   
+    │   │   │   ├── bhand_sim_node.h                #Contains Publishers and Service and 
+                                                    Subscriber callbacks for Bhand simulation.
+    │   │   │   ├── gazebo_publisher.h              #Converts gazebo messages to ROS messages
+                                                    requried for tactile sensor simulation
+    │   │   │   ├── wam_sim_node.cpp                #WAM simulation node.
+    │   │   │   └── wam_sim_node.h                  #Contains Publishers and Service 
+                                                    and Subscriber callbacksfor WAM simulation.
+    │   │   ├── CMakeLists.txt
+    │   │   └── package.xml
+    │   ├── wam_srvs                                #ROS1 package with WAM services.
+    │   │   ├── srv
+    │   │   │   ├── CartOrientationMove.srv
+    │   │   │   ├── CartPoseMove.srv
+    │   │   │   ├── CartPositionMove.srv
+    │   │   │   ├── JointMove.srv
+    │   │   │   └── VelocityLimit.srv
+    │   │   ├── CMakeLists.txt
+    │   │   └── package.xml
+    │   └── CMakeLists.txt
+    ├── wam_demos                       #WIP (ISSUE #10) wam demos package. Records and plays back 
+                                        trajectories saved to csv files. Uses bridging for communication
+                                        with wam_sim. Improves performance over ROS1 wam_demos.
+    │   ├── src
+    │   │   ├── play.cpp
+    │   │   ├── teach.cpp
+    │   │   └── teach.h
+    │   ├── CMakeLists.txt
+    │   └── package.xml 
+    ├── wam_msgs                                    #ROS2 package with WAM messages.
+    │   ├── msg
+    │   │   ├── RTAngularVelocity.msg
+    │   │   ├── RTCartOrientation.msg
+    │   │   ├── RTCartPose.msg
+    │   │   ├── RTCartPosition.msg
+    │   │   ├── RTJointPositions.msg
+    │   │   ├── RTJointVelocities.msg
+    │   │   ├── RTLinearandAngularVelocity.msg
+    │   │   └── RTLinearVelocity.msg
+    │   ├── CMakeLists.txt
+    │   └── package.xml
+    ├── wam_node                                    #ROS2 wam node. Controls WAM hardware.
+    │   ├── launch                                  #Contains launch files for wam node and 
+                                                    perception palm.
+    │   │   ├── perception_palm_mono.launch.py      #Launches ros1_bridge and ROS1 
+                                                    perception palm package as a python 
+                                                    subprocess for mono camera configuration.
+    │   │   ├── perception_palm_stereo.launch.py    #Launches ros1_bridge and ROS1
+                                                    Perception palm package as a python
+                                                    subprocess for stereo configuration.
+    │   │   └── wam_node.launch.py                  #Launches wam_node and ros1_bridge
+    │   ├── src
+    │   │   ├── bhand_publishers.h              #Contains ROS2 Publisher node for 
+                                                Bhand joint states and sensor data.
+    │   │   ├── bhand_services.h                #Contains ROS2 Service servers 
+                                                for Bhand services
+    │   │   ├── custom_systems.h                #Defines custom Libbarrett 
+                                                systems required for wam_node
+    │   │   ├── wam_node.cpp                    #Launches any configuration for 
+                                                publishers, subscribers and service 
+                                                servers depending on configuration 
+                                                of WAM or standalone BarrettHand.
+    │   │   ├── wam_publishers.h                #Publishes wam joint states and sensor data.
+    │   │   ├── wam_services.h                  #Contains service servers for WAM.
+    │   │   └── wam_subscribers.h               #Contains subscribers for real-time control.
+    │   ├── CMakeLists.txt
+    │   └── package.xml
+    ├── wam_sim                             #ROS2 Package that launches ROS1 WAM simulation. 
+                                            Also contains empty simulation launch files, 
+                                            used for RVIZ simulation with WAM hardware connected.
+    │   ├── config
+    │   │   ├── bhand_config.rviz
+    │   │   └── wam_config.rviz
+    │   ├── launch
+    │   │   ├── wam4dof
+    │   │   │   ├── meshes
+    │   │   │   ├── wam4dof_fts.urdf
+    │   │   │   ├── wam4dof_hand_fts.urdf
+    │   │   │   ├── wam4dof_hand.urdf
+    │   │   │   └── wam4dof.urdf
+    │   │   ├── wam7dof
+    │   │   │   ├── meshes
+    │   │   │   ├── barrett_hand.urdf
+    │   │   │   ├── wam7dof_fts_hand.urdf
+    │   │   │   ├── wam7dof_fts.urdf
+    │   │   │   ├── wam7dof_hand_fts.urdf
+    │   │   │   ├── wam7dof_hand.urdf
+    │   │   │   └── wam7dof.urdf
+    │   │   ├── bhand_empty_sim.launch.py
+    │   │   ├── wam_empty_4DOF_fts_sim.launch.py
+    │   │   ├── wam_empty_4DOF_hand_fts_sim.launch.py
+    │   │   ├── wam_empty_4DOF_hand_sim.launch.py
+    │   │   ├── wam_empty_4DOF_sim.launch.py
+    │   │   ├── wam_empty_7DOF_fts_sim.launch.py
+    │   │   ├── wam_empty_7DOF_hand_fts_sim.launch.py
+    │   │   ├── wam_empty_7DOF_hand_sim.launch.py
+    │   │   ├── wam_empty_7DOF_sim.launch.py
+    │   │   └── wam_sim.launch.py
+    │   ├── CMakeLists.txt
+    │   ├── package.xml
+    │   └── wam_config.rviz
+    ├── wam_srvs                                    #ROS2 package with WAM services
+    │   ├── srv
+    │   │   ├── CartOrientationMove.srv
+    │   │   ├── CartPoseMove.srv
+    │   │   ├── CartPositionMove.srv
+    │   │   ├── JointMove.srv
+    │   │   └── VelocityLimit.srv
+    │   ├── CMakeLists.txt
+    │   └── package.xml
+    ├── buildROS1.sh                                #Script to build all ROS1 packages
+    ├── build.sh                                    #Script to build all ROS2 packages
+    ├── CHANGELOG.md
+    ├── clean.sh
+    ├── CONTRIBUTING.md
+    ├── LICENSE
+    ├── README.md
+    ├── sourceROS1.sh                               #Script to source ROS1 workspace
+    ├── source.sh                                   #Script to source ROS2 packages
+    └── VERSION
+
 ## Contributing
 Please see [CONTRIBUTING.md](CONTRIBUTING.md)
 
 ## Resources
 
 [moveit](http://wiki.ros.org/moveit)
+
