@@ -54,7 +54,6 @@ def generate_launch_description():
         config = os.path.join(get_package_share_directory('wam_sim'),'config','wam_config.rviz')
     elif (dof == "7") and (not fts) and (bhand):
         #7dof sim with Bhand, no FTS or camera
-        print("Reach here")
         urdf = os.path.join(get_package_share_directory('wam_sim'),'launch','wam7dof', 'wam7dof_hand.urdf')
         config = os.path.join(get_package_share_directory('wam_sim'),'launch','wam_config.rviz')
     elif (dof == "4") and (fts) and (bhand):
