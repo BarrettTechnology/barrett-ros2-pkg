@@ -554,22 +554,62 @@ To check all the available services, run either ```wam_node``` or ```wam_sim``` 
 
 * **`/bhand/moveToFingerPositions`** **Type**: [*bhand_srvs/FingerPosition*](bhand_srvs/srv/FingerPosition.srv)
 
-    Service to move the BarrettHand fingers to commanded position.
+    Service to move the BarrettHand fingers to commanded position.<br/>
+    **Service call for ROS2:**<br/>
+    ```sh
+    ros2 service call /bhand/moveToFingerPositions bhand_srvs/srv/FingerPosition "position:
+	- 0
+	- 0
+	- 0" 
+    ```
+        
+    **Service call for ROS1:**<br/>
+    ```sh
+    rosservice call /bhand/moveToFingerPositions "position:
+	- 0
+	- 0
+	- 0" 
+    ```
 * **`/bhand/moveToGraspPosition`** **Type**: [*bhand_srvs/GraspPosition*](bhand_srvs/srv/GraspPosition.srv)
 
-    Service to move the BarrettHand grasp to desired position
+    Service to move the BarrettHand grasp to desired position.<br/>
+    **Service call for ROS2:** `ros2 service call /bhand/moveToGraspPosition bhand_srvs/srv/GraspPosition "position: 0.0"`<br/>
+    **Service call for ROS1:** `rosservice call /bhand/moveToGraspPosition "position: 0.0"`
 * **`/bhand/moveToSpreadPosition`** **Type**: [*bhand_srvs/SpreadPosition*](bhand_srvs/srv/SpreadPosition.srv)
 
-    Service to move the BarrettHand spread to desired position
+    Service to move the BarrettHand spread to desired position.<br/>
+    **Service call for ROS2:** `ros2 service call /bhand/moveToSpreadPosition bhand_srvs/srv/SpreadPosition "position: 0.0"`<br/>
+    **Service call for ROS1:** `rosservice call /bhand/moveToSpreadPosition "position: 0.0"`
 * **`/bhand/moveToFingerVelocities`** **Type**: [*bhand_srvs/FingerVelocity*](bhand_srvs/srv/FingerVelocity.srv)
 
-    Service to command the BarrettHand Fingers to move at a desired velocity. The fingers move until they reach their joint limits, or until **`bhand/idle`** is called. 
-* **`/bhand/moveToGraspVelocity`** **Type**: [*bhand_srvs/GraspVelocity*](bhand_srvs/srv/FingerVelocity.srv)
+    Service to command the BarrettHand Fingers to move at a desired velocity. The fingers move until they reach their joint limits, or until **`bhand/idle`** is called.<br/>
+    **Service call for ROS2:**<br/>
+    ```sh
+    ros2 service call /bhand/moveToFingerVelocities bhand_srvs/srv/FingerVelocitiy "velocity:
+	- 0
+	- 0
+	- 0" 
+    ```
+        
+    **Service call for ROS1:**<br/>
+    ```sh
+    rosservice call /bhand/moveToFingerVelocities "velocity:
+	- 0
+	- 0
+	- 0" 
+    ``` 
+* **`/bhand/moveToGraspVelocity`** **Type**: [*bhand_srvs/GraspVelocity*](bhand_srvs/srv/GraspVelocity.srv)
 
-    Service to command the BarrettHand Grasp to move at a desired velocity. The grasp moves until they reach their joint limits, or until **`bhand/idle`** is called. 
+    Service to command the BarrettHand Grasp to move at a desired velocity. The grasp moves until they reach their joint limits, or until **`bhand/idle`** is called.<br/>
+    **Service call for ROS2:** `ros2 service call /bhand/moveToGraspVelocity bhand_srvs/srv/GraspVelocity "velocity: 0.0"`<br/>
+    **Service call for ROS1:** `rosservice call /bhand/moveToGraspVelocity "velocity: 1.0" 
+"` 
 * **`/bhand/moveToSpreadVelocity`** **Type**: [*bhand_srvs/SpreadVelocity*](bhand_srvs/srv/SpreadVelocity.srv)
 
-    Service to command the BarrettHand Spread to move at a desired velocity. The spread moves until they reach their joint limits, or until **`bhand/idle`** is called.
+    Service to command the BarrettHand Spread to move at a desired velocity. The spread moves until they reach their joint limits, or until **`bhand/idle`** is called.<br/>
+    **Service call for ROS2:** `ros2 service call /bhand/moveToSpreadVelocity bhand_srvs/srv/SpreadVelocity "velocity: 0.0"`<br/>
+    **Service call for ROS1:** `rosservice call /bhand/moveToSpreadVelocity "velocity: 1.0" 
+"`
 
 ## Directory Structure
 
