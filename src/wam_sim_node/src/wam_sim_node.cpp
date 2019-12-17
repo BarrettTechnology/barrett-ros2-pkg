@@ -68,7 +68,7 @@ int wam_main(bool found_hand, bool found_fts) {
       "/wam/setVelocityLimit", &Wam_Node<DOF>::setVelocityLimitCb, &wam_node);
   // FOR TESTING ONLY. Moves WAM Simulation to a Random Position
   ros::ServiceServer rand_pos_move_srv = n.advertiseService(
-      "/wam/moveToRandomPosition", &Wam_Node<DOF>::randomMoveCb, &wam_node);
+      "/wam/moveToRandomJointPosition", &Wam_Node<DOF>::randomMoveCb, &wam_node);
   // Wam Subscribers for Real-Time control
   ros::Subscriber cur_joint_pos_sub = n.subscribe(
       "/joint_states", 100, &Wam_Node<DOF>::currentJointPositionCb, &wam_node);
