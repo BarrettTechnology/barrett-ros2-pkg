@@ -602,14 +602,12 @@ To check all the available services, run either ```wam_node``` or ```wam_sim``` 
 
     Service to command the BarrettHand Grasp to move at a desired velocity. The grasp moves until they reach their joint limits, or until **`bhand/idle`** is called.<br/>
     **Service call for ROS2:** `ros2 service call /bhand/moveToGraspVelocity bhand_srvs/srv/GraspVelocity "velocity: 0.0"`<br/>
-    **Service call for ROS1:** `rosservice call /bhand/moveToGraspVelocity "velocity: 1.0" 
-"` 
+    **Service call for ROS1:** `rosservice call /bhand/moveToGraspVelocity "velocity: 1.0"`
 * **`/bhand/moveToSpreadVelocity`** **Type**: [*bhand_srvs/SpreadVelocity*](bhand_srvs/srv/SpreadVelocity.srv)
 
     Service to command the BarrettHand Spread to move at a desired velocity. The spread moves until they reach their joint limits, or until **`bhand/idle`** is called.<br/>
     **Service call for ROS2:** `ros2 service call /bhand/moveToSpreadVelocity bhand_srvs/srv/SpreadVelocity "velocity: 0.0"`<br/>
-    **Service call for ROS1:** `rosservice call /bhand/moveToSpreadVelocity "velocity: 1.0" 
-"`
+    **Service call for ROS1:** `rosservice call /bhand/moveToSpreadVelocity "velocity: 1.0"`
 
 ## Directory Structure
 
