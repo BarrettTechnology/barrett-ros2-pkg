@@ -86,13 +86,13 @@
 			<parent link="FifthLink" />
 			<child link="SixthLink" />
 			<axis xyz="0 1 0" />
-			<dynamics damping="50.0" friction="10" />
+			<dynamics damping="50.0" friction="30" />
 			<limit lower="-1.6" upper="1.6" effort="40" velocity="10" />
 		</joint>
 		<link name="SeventhLink">
 			<inertial>
 				<origin xyz="-2.76116528402228E-16 0.00888734044750605 1.73472347597681E-18" rpy="0 0 0" />
-				<mass value="10.991011928366143" />
+				<mass value="0.0991011928366143" />
 				<inertia ixx="6.46940974881037E-05" ixy="-7.72224623395982E-21" ixz="-3.76158192263132E-36" iyy="0.000127725203661566" iyz="2.6027372930156E-21" izz="6.46940974881037E-05" />
 			</inertial>
 			<visual>
