@@ -9,6 +9,7 @@
 #include "bhand_sim_node.h"
 #include "gazebo_publisher.h"
 
+
 template <size_t DOF>
 int bhand_main(int argc, char** argv) {
   ros::init(argc, argv, "bhand_sim_node");
@@ -24,11 +25,11 @@ int bhand_main(int argc, char** argv) {
   moveit::planning_interface::MoveGroupInterface bhand_interface(
       "barrett_hand");
   bool standalone_bhand = true;
-  auto joint_position_publisher = n.advertise<sensor_msgs::JointState>("/joint_states", 100);
+  auto joint_trajectory_publisher = n.advertise<trajectory_msgs::JointTrajectory>("/bhand_joint_trajectory_controller/command", 100);
   if (atoi(argv[1]) != 0) {
     standalone_bhand = false;
   }
-  Bhand_Node<DOF> bhand_node(bhand_interface, joint_position_publisher, standalone_bhand);
+  Bhand_Node<DOF> bhand_node(bhand_interface, joint_trajectory_publisher, standalone_bhand);
   ros::ServiceServer close_grasp_srv = n.advertiseService(
       "/bhand/closeGrasp", &Bhand_Node<DOF>::closeGraspCb, &bhand_node);
   ros::ServiceServer finger_position_srv = n.advertiseService(

@@ -7,6 +7,7 @@
 #include "bhand_srvs/GraspPosition.h"
 #include "bhand_srvs/GraspVelocity.h"
 #include "std_srvs/Trigger.h"
+#include "trajectory_msgs/JointTrajectory.h"
 #include "bhand_srvs/SpreadPosition.h"
 #include "bhand_srvs/SpreadVelocity.h"
 #include "sensor_msgs/JointState.h"
@@ -80,16 +81,13 @@ class Bhand_Node {
   void currentJointPositionCb(const sensor_msgs::JointState::ConstPtr& msg);
 
   Bhand_Node(moveit::planning_interface::MoveGroupInterface& bhand_interface__,
-             ros::Publisher bhand_joint_position_publisher__, bool standalone_bhand);
+             ros::Publisher bhand_joint_trajectory_publisher__, bool standalone_bhand);
 
  protected:
   /**function to set value of a joint indexed by name in a
    * sensor_msgs::JointState message */
   void setValue(sensor_msgs::JointState& joint_state, std::string joint_name, double value);
-  /**function to add a constant to value of a joint indexed by name in a
-   * sensor_msgs::JointState message */
-  void addValue(sensor_msgs::JointState& joint_state, std::string joint_name,
-                double value);
+
   /**function to check if a joint indexed by its name is within its upper and
    * lower limit*/
   bool checkJointLimits(sensor_msgs::JointState& joint_state,
@@ -105,16 +103,17 @@ class Bhand_Node {
   // called.
   bool velocity_status_;
   void jointVelocityThreadCb(std::vector<double> goal_velocity);
+  trajectory_msgs::JointTrajectory setTrajectoryMsg(std::vector<double> goal_jp, std::vector<double> start_jp);
   sensor_msgs::JointState current_joint_position_;
   /**moveit planning interface for barrett hand*/
   moveit::planning_interface::MoveGroupInterface& bhand_interface_;
-  ros::Publisher bhand_joint_position_publisher_;
+  ros::Publisher bhand_joint_trajectory_publisher_;
 };
 
 template <size_t DOF>
 Bhand_Node<DOF>::Bhand_Node(
-    moveit::planning_interface::MoveGroupInterface& bhand_interface__, ros::Publisher bhand_joint_position_publisher__, bool standalone_bhand)
-    : bhand_interface_(bhand_interface__), bhand_joint_position_publisher_(bhand_joint_position_publisher__) {
+    moveit::planning_interface::MoveGroupInterface& bhand_interface__, ros::Publisher bhand_joint_trajectory_publisher__, bool standalone_bhand)
+    : bhand_interface_(bhand_interface__), bhand_joint_trajectory_publisher_(bhand_joint_trajectory_publisher__) {
   bhand_interface_.setPoseReferenceFrame("bhand_base");
   bhand_interface_.setMaxVelocityScalingFactor(kMaxVelocityScalingFactor);
   bhand_interface_.setGoalTolerance(kGoalTolerance);
@@ -158,15 +157,6 @@ void Bhand_Node<DOF>::setValue(sensor_msgs::JointState& joint_state, std::string
   joint_state.position[index] = value;
 }
 
-template <size_t DOF>
-void Bhand_Node<DOF>::addValue(sensor_msgs::JointState& joint_state,
-                               std::string joint_name, double value) {
-  int index = 0;
-  while (joint_state.name[index].compare(joint_name) != 0) {
-    index = index + 1;
-  }
-  joint_state.position[index] = joint_state.position[index] + value;
-}
 
 template <size_t DOF>
 bool Bhand_Node<DOF>::checkJointLimits(sensor_msgs::JointState& joint_state,
@@ -189,7 +179,7 @@ void Bhand_Node<DOF>::currentJointPositionCb(
   //Check if message has only WAM joint states
   if (msg->name.size() == DOF) {
     //Do nothing
-  } else if (msg->name[0].compare(kBhandJointNames[0]) == 0) { //check if message has only Bhand Joint states
+  } else if (msg->name[0].compare(kBhandJointNames[0]) == 0) { //check if message has Bhand Joint states first
     // only Bhand joint states being published
     for (int i = 0; i < kBhandJointNames.size(); i++) {
       current_joint_position_.position[i] = msg->position[i];
@@ -204,25 +194,51 @@ void Bhand_Node<DOF>::currentJointPositionCb(
 }
 
 template <size_t DOF>
+trajectory_msgs::JointTrajectory Bhand_Node<DOF>::setTrajectoryMsg(std::vector<double> goal_jp, std::vector<double> start_jp) {
+  trajectory_msgs::JointTrajectory joint_trajectory;
+  joint_trajectory.joint_names.resize(kBhandJointNames.size());
+  trajectory_msgs::JointTrajectoryPoint point1, point2;
+  point1.positions.resize(kBhandJointNames.size());
+  point2.positions.resize(kBhandJointNames.size());
+  for (int i = 0; i < (int)kBhandJointNames.size(); i++) {
+    joint_trajectory.joint_names[i] = kBhandJointNames[i];
+    point1.positions[i] = start_jp[i];
+    point2.positions[i] = goal_jp[i];
+  }
+  point1.time_from_start = ros::Duration(0);
+  point2.time_from_start = ros::Duration(0.02);
+  joint_trajectory.points.push_back(point1);
+  joint_trajectory.points.push_back(point2);
+  return joint_trajectory;
+}
+
+template <size_t DOF>
 void Bhand_Node<DOF>::jointVelocityThreadCb(std::vector<double> goal_velocity) {
-  //Check if limits reached, check if velocity status is true. If limits reached set status to false
+  // Check if limits reached, check if velocity status is true. If limits
+  // reached set status to false
   bool limit_reached = false;
-  //set loop_rate to publish messages at the correct rate
-  ros::Rate loop_rate(kPublishFrequency);
   sensor_msgs::JointState goal_jp;
-  std::vector<double> step_size = goal_velocity;
-  //divide goal_velocity with kPublishFrequency, to get the step size 
-  std::transform(step_size.begin(), step_size.end(), step_size.begin(),
-                 std::bind(std::divides<double>(), std::placeholders::_1, kPublishFrequency));
-  while (!limit_reached && velocity_status_) {
-    if (!velocity_status_) {
-    }
-    goal_jp = current_joint_position_;
-    //add step_size to goal_jp
+  velocity_status_ = true;
+  goal_jp.position.resize(kBhandJointNames.size());
+  goal_jp.name.resize(kBhandJointNames.size());
+  ros::Rate loop_rate(50);
+  while (velocity_status_) {
     for (int i = 0; i < kBhandJointNames.size(); i++) {
-      addValue(goal_jp, kBhandJointNames[i], step_size[i]);
+      double position = 0;
+      // Current Joint Position may not be in correct order. Find the correct
+      // joint position
+      for (int j = 0; j < kBhandJointNames.size(); j++) {
+        if (current_joint_position_.name[j].compare(kBhandJointNames[i]) == 0) {
+          position = current_joint_position_.position[j];
+        }
+      }
+      // Apply goal velocity for 0.02 seconds (50Hz). Keep doing so until limit reached
+      // or velocity_status_ set to false
+      goal_jp.position.at(i) = position + (goal_velocity.at(i) * 0.02);
+      goal_jp.name.at(i) = kBhandJointNames.at(i);
     }
-    //check if joint limits are reached
+    bhand_joint_trajectory_publisher_.publish(
+        setTrajectoryMsg(goal_jp.position, current_joint_position_.position));
     for (int i = 0; i < kBhandJointNames.size(); i++) {
       if (!checkJointLimits(goal_jp, kBhandJointNames[i],
                             kBhandUpperJointLimits[i] + kGoalTolerance,
@@ -230,10 +246,6 @@ void Bhand_Node<DOF>::jointVelocityThreadCb(std::vector<double> goal_velocity) {
         limit_reached = true;
       }
     }
-    //publish goal jp message
-    goal_jp.header.stamp = ros::Time::now();
-    bhand_joint_position_publisher_.publish(goal_jp);
-    //wait for sleep time
     loop_rate.sleep();
   }
 }
@@ -271,6 +283,7 @@ bool Bhand_Node<DOF>::closeGraspCb(std_srvs::Trigger::Request& request,
     response.success = false;
   }
   spinner.stop();
+  return true;
 }
 
 template <size_t DOF>
@@ -301,6 +314,7 @@ bool Bhand_Node<DOF>::closeSpreadCb(
     response.success = false;
   }
   spinner.stop();
+  return true;
 }
 
 template <size_t DOF>
@@ -334,6 +348,7 @@ bool Bhand_Node<DOF>::fingerPositionCb(
     response.response = false;
   }
   spinner.stop();
+  return true;
 }
 
 template <size_t DOF>
@@ -355,9 +370,11 @@ bool Bhand_Node<DOF>::fingerVelocityCb(
     std::thread jointVelocityThread(&Bhand_Node::jointVelocityThreadCb, this,
                                     goal_velocity);
     jointVelocityThread.detach();
+    response.response = true;
   } else {
     ROS_ERROR("Invalid Finger Velocity Commands sent");
   }
+  return true;
 }
 
 template <size_t DOF>
@@ -392,6 +409,7 @@ bool Bhand_Node<DOF>::graspPositionCb(
     response.response = false;
   }
   spinner.stop();
+  return true;
 }
 
 template <size_t DOF>
@@ -451,6 +469,7 @@ bool Bhand_Node<DOF>::openGraspCb(std_srvs::Trigger::Request& request,
     response.success = false;
   }
   spinner.stop();
+  return true;
 }
 
 template <size_t DOF>
@@ -480,6 +499,7 @@ bool Bhand_Node<DOF>::openSpreadCb(std_srvs::Trigger::Request& request,
     response.success = false;
   }
   spinner.stop();
+  return true;
 }
 
 template <size_t DOF>
@@ -510,6 +530,7 @@ bool Bhand_Node<DOF>::spreadPositionCb(
     response.response = false;
   }
   spinner.stop();
+  return true;
 }
 
 template <size_t DOF>
