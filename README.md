@@ -218,7 +218,8 @@ ros2 launch wam_node perception_palm_mono.launch.py
 sudo -s
 source ~/barrett-ros2-pkg/source.sh
 source ~/barrett-ros2-pkg/sourceROS1.sh
-ros2 launch wam_node perception_palm_stereo.launch.py```
+ros2 launch wam_node perception_palm_stereo.launch.py
+```
 
 4. To quit, press Ctrl-C. Then type `exit` to return to a regular terminal.
 
@@ -321,7 +322,7 @@ The rosbags are saved in the ```wam_rosbags``` folder.
 **To play**, source ROS1 and the ```wam_demos``` package and run the ```play``` executable:
 ```sh
 source ~/barrett-ros2-pkg/sourceROS1.sh
-rosrun wam_demos <bag-name>
+rosrun wam_demos play <bag-name>
 ```
 ## Subscribed Topics:
 To check all the available Topics, run either ```wam_node``` or ```wam_sim``` as described above, and run ```ros2 topic list```
