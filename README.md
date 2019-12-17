@@ -585,7 +585,7 @@ To check all the available services, run either ```wam_node``` or ```wam_sim``` 
     Service to command the BarrettHand Fingers to move at a desired velocity. The fingers move until they reach their joint limits, or until **`bhand/idle`** is called.<br/>
     **Service call for ROS2:**<br/>
     ```sh
-    ros2 service call /bhand/moveToFingerVelocities bhand_srvs/srv/FingerVelocitiy "velocity:
+    ros2 service call /bhand/moveToFingerVelocities bhand_srvs/srv/FingerVelocity "velocity:
 	- 0
 	- 0
 	- 0" 
