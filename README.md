@@ -20,6 +20,7 @@
 	- [Services](#services)
 		- [WAM Services](#wam-services)
 		- [BarrettHand Services](#barretthand-services)
+		- [Perception Palm Services](#perception-palm-services)
     - [Directory Structure](#directory-structure)
 	- [Contributing](#contributing)
 	- [Resources](#resources)
@@ -31,6 +32,8 @@
 This repository includes the following components:
 - wam_sim - a WAM simulation
 - TBD
+
+**Note:** The WAM, Force/Torque Sensor and BarrettHand Hardware are controlled natively using ROS2, but a ROS2-ROS1 bridge allows control with ROS1. The WAM simulation and Perception Palm hardware are natively controlled using ROS1, but a ROS1-ROS2 bridge allows control with ROS2.  
 
 ## Pre-Requisites
 Perform an install of ROS 2 Dashing Diademata [via Debian](https://index.ros.org//doc/ros2/Installation/Dashing/Linux-Install-Debians/) (recommended) or [source](https://index.ros.org/doc/ros2/Installation/Dashing/Linux-Development-Setup/). You will need the `robot_state_publisher` package to run the wam simulator:
@@ -376,10 +379,24 @@ To check all the available Topics, run either ```wam_node``` or ```wam_sim``` as
 * **`/bhand/FingertipTorques`** **Type**: [*bhand_msgs/FingerTipTorques*](bhand_msgs/msg/FingerTipTorques.msg)
 
     Data from BarrettHand FingerTip Torque sensors.
+* **`/barrett/palm/ir/range`** **Type**: [*sensor_msgs/Range*](http://docs.ros.org/melodic/api/sensor_msgs/html/msg/Range.html)
+
+    Data from the perception palm IR sensors. Range value goes goes from 0.025m and 0.5m.
+* **`/barrett/left/image_raw`** **Type**: [*sensor_msgs/Image*](http://docs.ros.org/melodic/api/sensor_msgs/html/msg/Image.html)
+
+    **Only available with stereo configuration of pereption palm:** Image data from the perception palm left camera. This image is flipped 180 degrees and has a red filter on it. Resolution of the image is 320 x 240 at 30FPS.
+* **`/barrett/right/image_raw`** **Type**: [*sensor_msgs/Image*](http://docs.ros.org/melodic/api/sensor_msgs/html/msg/Range.html)
+
+    **Only available with stereo configuration of pereption palm:** Image data from the perception palm right camera. Resolution of the image is 320 x 240 at 30FPS.
+* **`/barrett/image_raw`** **Type**: [*sensor_msgs/Image*](http://docs.ros.org/melodic/api/sensor_msgs/html/msg/Range.html)
+
+    **Only available with mono configuration of pereption palm:** Image data from the perception palm camera. Resolution of the image is 1600 x 1200 at 30FPS.
 ## Services
 
 ### Wam Services:
 To check all the available services, run either ```wam_node``` or ```wam_sim``` as described above, and run ```ros2 service list```
+
+
 * **`/wam/moveToRandomPosition`** **Type**: [*std_srvs/Empty*](http://docs.ros.org/melodic/api/std_srvs/html/srv/Empty.html)
 
     Only available for `wam_sim`. Moves WAM to a random position.<br/>
@@ -490,11 +507,7 @@ To check all the available services, run either ```wam_node``` or ```wam_sim``` 
     Service to command the WAM to it's home position. Returns `true` on success and `false` on failure.<br/>
     **Service call for ROS2:** `ros2 service call /wam/moveHome std_srvs/srv/Trigger `<br/>
     **Service call for ROS1:** `rosservice call /wam/moveHome`
-* **`/wam/idle`** **Type**: [*std_srvs/Trigger*](http://docs.ros.org/melodic/api/std_srvs/html/srv/Trigger.html)
 
-    Service to command the WAM to idle. This terminates the position controller (if active).<br/>
-    **Service call for ROS2:** `ros2 service call /wam/idle std_srvs/srv/Trigger `<br/>
-    **Service call for ROS1:** `rosservice call /wam/idle`
 * **`/wam/holdCartPosition`** **Type**: [*std_srvs/SetBool*](http://docs.ros.org/melodic/api/std_srvs/html/srv/SetBool.html)
 
     Service to command the WAM to hold it's current end-effector cartesian position. The request field can be set to `false` to deactivate an existing hold, or `true` to activate one.<br/>
@@ -610,6 +623,18 @@ To check all the available services, run either ```wam_node``` or ```wam_sim``` 
     **Service call for ROS2:** `ros2 service call /bhand/moveToSpreadVelocity bhand_srvs/srv/SpreadVelocity "velocity: 0.0"`<br/>
     **Service call for ROS1:** `rosservice call /bhand/moveToSpreadVelocity "velocity: 1.0"`
 
+### Perception Palm Services:
+* **`/barrett/palm/set_laser_on`** **Type**: [*std_srvs/SetBool*](http://docs.ros.org/melodic/api/std_srvs/html/srv/SetBool.html)
+
+    Service to turn on/off Perception Palm laser projector.<br/>
+    **Service call for ROS2:** `ros2 service call /barrett/palm/set_laser_on std_srvs/srv/SetBool "data: true" `<br/>
+    **Service call for ROS1:** `rosservice call /barrett/palm/set_laser_on "data: true"`
+* **`/barrett/palm/set_led_on`** **Type**: [*std_srvs/SetBool*](http://docs.ros.org/melodic/api/std_srvs/html/srv/SetBool.html)
+
+    Service to turn on/off Perception Palm led.<br/>
+    **Service call for ROS2:** `ros2 service call /barrett/palm/set_led_on std_srvs/srv/SetBool "data: true" `<br/>
+    **Service call for ROS1:** `rosservice call /barrett/palm/set_led_on "data: true"`
+    
 ## Directory Structure
 
 	├── bhand_msgs                                  #ROS2 package with Bhand messages.
