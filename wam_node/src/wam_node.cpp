@@ -195,14 +195,16 @@ int main(int argc, char **argv) {
   ProductManager pm;
   ::barrett::installExceptionHandler();
   auto node = rclcpp::Node::make_shared("wam_node");
-  bool found_hand = pm.foundHand();
-  bool found_fts = pm.foundForceTorqueSensor();
+  bool found_hand = false;
+  bool found_fts = false;
   //Check if WAM present
   if (customWaitForWAM(pm, node)) {
-    if (found_hand) {
+    if (pm.foundHand()) {
+      found_hand = true;
       RCLCPP_INFO(node->get_logger(), "Found Barrett Hand");
     }
-    if (found_fts) {
+    if (pm.foundForceTorqueSensor()) {
+      found_fts = true;
       RCLCPP_INFO(node->get_logger(), "Found FTS");
     }
     pm.wakeAllPucks();
