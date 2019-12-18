@@ -94,7 +94,6 @@ Build the `barrett-ros2-pkg` and the `ros1_bridge ` packages:
 ```sh
 cd ~/barrett-ros2-pkg/
 sudo -s
-source /opt/ros/melodic/setup.bash
 ./buildROS1.sh
 exit
 source ~/barrett-ros2-pkg/sourceROS1.sh
