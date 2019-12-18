@@ -803,9 +803,10 @@ To check all the available services, run either ```wam_node``` or ```wam_sim``` 
     │   │   ├── CMakeLists.txt
     │   │   └── package.xml
     │   └── CMakeLists.txt
-    ├── wam_demos                       #WIP (ISSUE #10) wam demos package. Records and plays back 
-                                        trajectories saved to csv files. Uses bridging for communication
-                                        with wam_sim. Improves performance over ROS1 wam_demos.
+    ├── wam_demos                       #WIP (ISSUE #10) ROS2 wam demos package. Records and plays back 
+                                        trajectories saved to csv files, since ROS2 ROSBAGS are not yet fully complete.
+                                        Uses bridging for communication with wam_sim. Improves performance over 
+                                        ROS1 wam_demos.
     │   ├── src
     │   │   ├── play.cpp
     │   │   ├── teach.cpp
@@ -871,15 +872,7 @@ To check all the available services, run either ```wam_node``` or ```wam_sim``` 
     │   │   │   ├── wam7dof_hand_fts.urdf
     │   │   │   ├── wam7dof_hand.urdf
     │   │   │   └── wam7dof.urdf
-    │   │   ├── bhand_empty_sim.launch.py
-    │   │   ├── wam_empty_4DOF_fts_sim.launch.py
-    │   │   ├── wam_empty_4DOF_hand_fts_sim.launch.py
-    │   │   ├── wam_empty_4DOF_hand_sim.launch.py
-    │   │   ├── wam_empty_4DOF_sim.launch.py
-    │   │   ├── wam_empty_7DOF_fts_sim.launch.py
-    │   │   ├── wam_empty_7DOF_hand_fts_sim.launch.py
-    │   │   ├── wam_empty_7DOF_hand_sim.launch.py
-    │   │   ├── wam_empty_7DOF_sim.launch.py
+    │   │   ├── wam_empty_sim.launch.py
     │   │   └── wam_sim.launch.py
     │   ├── CMakeLists.txt
     │   ├── package.xml
