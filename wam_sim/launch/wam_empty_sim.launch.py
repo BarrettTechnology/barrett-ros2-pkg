@@ -70,7 +70,7 @@ def generate_launch_description():
         config = os.path.join(get_package_share_directory('wam_sim'),'config','bhand_config.rviz')
     else:
         launch_rviz = False
-        print("Invalid configuration Specified.\nUsage: ros2 launch wam_sim wam_sim.launch.py dof:=<4 or 7> fts:=<true/false> bhand:=<true/false> mono_camera:=<true/false> stereo_camera:=<true/false>")
+        print("Invalid configuration Specified.\nUsage: ros2 launch wam_sim wam_empty_sim.launch.py dof:=<4 or 7> fts:=<true/false> bhand:=<true/false>")
     if (launch_rviz):
         return LaunchDescription([Node(package="robot_state_publisher", node_executable="robot_state_publisher", output="screen", arguments=[urdf]), Node(package="rviz2", node_executable="rviz2", output="screen", arguments=["-d " + config]),])
 
