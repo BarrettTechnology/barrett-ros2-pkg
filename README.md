@@ -118,6 +118,7 @@ ros2 launch wam_sim wam_sim.launch.py dof:=<4/7> bhand:=<true/false> fts:=<true/
 source ~/barrett-ros2-pkg/source.sh
 ros2 launch wam_sim wam_empty_sim.launch.py dof:=<4/7> bhand:=<true/false> fts:=<true/false>
 ```
+Once the empty simulation launches, in the RVIZ window select File->Open Config and navigate to ~/barrett-ros2-pkg/wam_sim/config/, and choose wam_config.rviz.
 
 ## Running Standalone BarrettHand Simulation
 **Note: The simulation requires a new terminal with ROS2 sourced first, and then ROS1. This is a requirement to run the ```ros1_bridge```.**
@@ -139,6 +140,7 @@ ros2 launch wam_sim wam_sim.launch.py bhand:=<true> fts:=<true/false>
 source ~/barrett-ros2-pkg/source.sh
 ros2 launch wam_sim wam_empty_sim.launch.py bhand:=<true/false> fts:=<true/false>
 ```
+Once the empty simulation launches, in the RVIZ window select File->Open Config and navigate to ~/barrett-ros2-pkg/wam_sim/config/, and choose bhand_config.rviz.
 
 ## Running WAM Node
 **Note: The WAM Node requires a new terminal with ROS2 sourced first, and then ROS1. This is a requirement to run the ```ros1_bridge```.**
