@@ -1,8 +1,8 @@
 #ifndef SRC_WAM_DEMOS_SRC_TEACH_
 #define SRC_WAM_DEMOS_SRC_TEACH_
-
-const double kRateLimits = 1;
-
+//Set ratelimits very high. Negates the effects of systems::RateLimiter
+const double kRateLimits = 500;
+using namespace std::chrono; 
 class Teach {
  private:
   rosbag::Bag wam_bag_;
@@ -26,7 +26,7 @@ class Teach {
   void wamJointPositionCb(const sensor_msgs::JointState::ConstPtr& msg);
   void wamJointVelocityCb(const sensor_msgs::JointState::ConstPtr& msg);
   void wamToolPoseCb(const geometry_msgs::PoseStamped::ConstPtr& msg); 
-  void wamToolVelocityCb(const geometry_msgs::Twist::ConstPtr& msg);
+  void wamToolVelocityCb(const geometry_msgs::TwistStamped::ConstPtr& msg);
   void startTeaching();
   void stopTeaching();
   Teach(std::string bag_name,
@@ -44,11 +44,27 @@ void Teach::wamJointPositionCb(
     const sensor_msgs::JointState::ConstPtr& msg) {
   current_joint_position_ = *msg;
   if (joint_position_teach_) {
-    rt_joint_position_cmd_.joint_states.resize(msg->position.size());
-    rt_joint_position_cmd_.rate_limits.resize(msg->position.size());
-    for (int i = 0; i < msg->position.size(); i++) {
-      rt_joint_position_cmd_.joint_states.at(i) = msg->position.at(i);
-      rt_joint_position_cmd_.rate_limits.at(i) = kRateLimits;
+    int size = 0;
+    int start = 0;
+    if (msg->position.size() == 4 || msg->position.size() == 7) {
+      size = msg->position.size();
+      start = 0;
+    } else {
+      //Avoid bhand joint states
+      size = msg->position.size() - 8;
+      if (msg->name[0].compare("q1") == 0) {
+        //Fields from 0 to "size" are WAM joint states
+        start = 0;
+      } else {
+        //Fields from 8 to "size + 8" are WAM joint states
+        start = 8;
+      }
+    }
+    rt_joint_position_cmd_.joint_states.resize(size);
+    rt_joint_position_cmd_.rate_limits.resize(size);
+    for (int i = start; i < (start+size); i++) {
+      rt_joint_position_cmd_.joint_states.at(i-start) = msg->position.at(i);
+      rt_joint_position_cmd_.rate_limits.at(i-start) = kRateLimits;
     }
     wam_bag_.write("/wam/RTJointPositionCMD", ros::Time::now(), rt_joint_position_cmd_);
   }
@@ -82,21 +98,21 @@ void Teach::wamToolPoseCb(
 }
 
 //callback function for /wam/toolVelocity topic. If tool_velocity_teach_ is set, write the tool velocity to wam_bag_
-void Teach::wamToolVelocityCb(const geometry_msgs::Twist::ConstPtr& msg) {
+void Teach::wamToolVelocityCb(const geometry_msgs::TwistStamped::ConstPtr& msg) {
   if (tool_velocity_teach_) {
     wam_tool_velocity_cmd_.linear_velocity_magnitude =
-        sqrt((msg->linear.x * msg->linear.x) + (msg->linear.y * msg->linear.y) +
-             (msg->linear.z * msg->linear.z));
-    wam_tool_velocity_cmd_.angular_velocity_magnitude = sqrt((msg->angular.x * msg->angular.x) +
-                                             (msg->angular.y * msg->angular.y) +
-                                             (msg->angular.z * msg->angular.z));
+        sqrt((msg->twist.linear.x * msg->twist.linear.x) + (msg->twist.linear.y * msg->twist.linear.y) +
+             (msg->twist.linear.z * msg->twist.linear.z));
+    wam_tool_velocity_cmd_.angular_velocity_magnitude = sqrt((msg->twist.angular.x * msg->twist.angular.x) +
+                                             (msg->twist.angular.y * msg->twist.angular.y) +
+                                             (msg->twist.angular.z * msg->twist.angular.z));
     if (wam_tool_velocity_cmd_.angular_velocity_magnitude != 0) {
       wam_tool_velocity_cmd_.angular_velocity_direction[0] =
-          (msg->angular.x) / wam_tool_velocity_cmd_.angular_velocity_magnitude;
+          (msg->twist.angular.x) / wam_tool_velocity_cmd_.angular_velocity_magnitude;
       wam_tool_velocity_cmd_.angular_velocity_direction[1] =
-          (msg->angular.x) / wam_tool_velocity_cmd_.angular_velocity_magnitude;
+          (msg->twist.angular.x) / wam_tool_velocity_cmd_.angular_velocity_magnitude;
       wam_tool_velocity_cmd_.angular_velocity_direction[2] =
-          (msg->angular.x) / wam_tool_velocity_cmd_.angular_velocity_magnitude;
+          (msg->twist.angular.x) / wam_tool_velocity_cmd_.angular_velocity_magnitude;
     } else {
       wam_tool_velocity_cmd_.angular_velocity_direction[0] = 0;
       wam_tool_velocity_cmd_.angular_velocity_direction[1] = 0;
@@ -104,11 +120,11 @@ void Teach::wamToolVelocityCb(const geometry_msgs::Twist::ConstPtr& msg) {
     }
     if (wam_tool_velocity_cmd_.linear_velocity_magnitude != 0) {
       wam_tool_velocity_cmd_.linear_velocity_direction[0] =
-          (msg->linear.x) / wam_tool_velocity_cmd_.linear_velocity_magnitude;
+          (msg->twist.linear.x) / wam_tool_velocity_cmd_.linear_velocity_magnitude;
       wam_tool_velocity_cmd_.linear_velocity_direction[1] =
-          (msg->linear.y) / wam_tool_velocity_cmd_.linear_velocity_magnitude;
+          (msg->twist.linear.y) / wam_tool_velocity_cmd_.linear_velocity_magnitude;
       wam_tool_velocity_cmd_.linear_velocity_direction[2] =
-          (msg->linear.z) / wam_tool_velocity_cmd_.linear_velocity_magnitude;
+          (msg->twist.linear.z) / wam_tool_velocity_cmd_.linear_velocity_magnitude;
     } else {
       wam_tool_velocity_cmd_.linear_velocity_direction[0] = 0;
       wam_tool_velocity_cmd_.linear_velocity_direction[1] = 0;
@@ -124,7 +140,7 @@ void Teach::startTeaching() {
   wam_bag_.open(bag_name_, rosbag::bagmode::Write);
   teaching_ = true;
   /*Write current_joint_position_ to a random topic. Will be used by the play program to move the WAM to the start position */
-  wam_bag_.write("startJP", ros::Time::now(), current_joint_position_); 
+  wam_bag_.write("startJP", current_joint_position_.header.stamp, current_joint_position_); 
   switch (option_) {
     case 0:
       joint_position_teach_ = true;
@@ -139,16 +155,15 @@ void Teach::startTeaching() {
       joint_velocity_teach_ = true;
       break;
   }
-  wam_srvs::Idle idle_srv_call;
-  idle_srv_call.request.idle = true;
+  std_srvs::Trigger idle_srv_call;
   if (!idle_srv_.call(idle_srv_call)) {
     ROS_ERROR("Could not idle WAM");
     exit(0);
-  } else if (!idle_srv_call.response.response) {
+  } else if (!idle_srv_call.response.success) {
     ROS_ERROR("Could not idle WAM");
     exit(0);
   }
-  ros::Rate loop_rate(250);
+  ros::Rate loop_rate(500);
   while (ros::ok() && teaching_) {
     ros::spinOnce();
     loop_rate.sleep();

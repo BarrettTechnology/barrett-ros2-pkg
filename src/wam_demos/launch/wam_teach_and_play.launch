@@ -1,3 +1,0 @@
-<launch>
-  <node name="wam_teach_and_play" type="wam_teach_and_play" pkg="wam_demos" output="screen"/>
-</launch>

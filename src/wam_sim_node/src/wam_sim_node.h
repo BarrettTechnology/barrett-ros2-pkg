@@ -3,28 +3,27 @@
 
 #include <thread>
 #include <fstream>
+
 #include <tf2_geometry_msgs/tf2_geometry_msgs.h>
+#include <tf2_geometry_msgs/tf2_geometry_msgs.h>
+#include <tf2_ros/transform_listener.h>
+
 #include "sensor_msgs/JointState.h"
 #include "geometry_msgs/PoseStamped.h"
 #include "geometry_msgs/Quaternion.h"
 #include "geometry_msgs/Point.h"
 #include "geometry_msgs/Twist.h"
 #include "trajectory_msgs/JointTrajectory.h"
+#include "std_srvs/Empty.h" //for Random Pose Move service
+#include "std_srvs/SetBool.h" 
+#include "std_srvs/Trigger.h"
 #include "std_msgs/Bool.h"
+
 #include "wam_srvs/JointMove.h"
 #include "wam_srvs/CartPositionMove.h"
-#include "wam_srvs/JointTrajectoryMove.h"
-#include "wam_srvs/Idle.h"
 #include "wam_srvs/CartPoseMove.h"
 #include <moveit/move_group_interface/move_group_interface.h>
-#include "wam_srvs/HoldCartOrientation.h"
-#include "wam_srvs/HoldCartPosition.h"
-#include "wam_srvs/HoldCartPose.h"
 #include "wam_srvs/CartOrientationMove.h"
-#include "wam_srvs/HoldJointPosition.h"
-#include "wam_srvs/GravityCompensate.h"
-#include "wam_srvs/MoveToHome.h"
-#include "wam_srvs/HoldJointPosition.h"
 #include "wam_srvs/VelocityLimit.h"
 //WAM msgs
 #include "wam_msgs/RTJointPositions.h"
@@ -35,16 +34,18 @@
 #include "wam_msgs/RTAngularVelocity.h"
 #include "wam_msgs/RTLinearVelocity.h"
 #include "wam_msgs/RTLinearandAngularVelocity.h"
-#include "std_srvs/Empty.h" //for Random Pose Move service
 
-const double kGoalTolerance = 0.01; //defines goal tolerance for moveit control
+const double kGoalTolerance = 0.1; //defines goal tolerance for moveit control
 double kMaxVelocityScalingFactor = 0.1;  //Set a scaling factor for optionally reducing the maximum joint velocity in moveit
 //Paths for Zero Calibration Configuration files
 const char kZeroCalConfigPath4[] = "/etc/barrett/calibration_data/wam4/zerocal.conf";
 const char kZeroCalConfigPath7[] = "/etc/barrett/calibration_data/wam7w/zerocal.conf";
-double kRtTimeout_s = 0.5; //timeout for realtime messages
-const double kPublishFrequency = 250;
+double kRtTimeout_s = 0.3; //timeout for realtime messages
+const double kPublishFrequency = 50;
 const double kMaxVelocity = 10; //Maximum joint velocity, as specified in srdf files
+std::vector<std::string> kBhandJointNames = {
+    "bhand_j11_joint", "bhand_j12_joint", "bhand_j13_joint", "bhand_j21_joint",
+    "bhand_j22_joint", "bhand_j23_joint", "bhand_j32_joint", "bhand_j33_joint"};
 
 /** Wam_Node class for controls wam_sim.
 */
@@ -55,7 +56,9 @@ class Wam_Node {
   ros::Publisher tool_pose_publisher_;
   ros::Publisher tool_velocity_publisher_;
   ros::Publisher joint_velocity_publisher_;
-  ros::Publisher joint_position_publisher_;
+  ros::Publisher joint_trajectory_publisher_;
+  ros::ServiceClient bhand_open_grasp_client_;
+  ros::ServiceClient bhand_close_spread_client_;
   /*  Publisher for trajectory_status. Trajectory Status is true if Joint Velocity > 0*/
   ros::Publisher trajectory_status_publisher_;
 
@@ -92,44 +95,38 @@ class Wam_Node {
   /** Callback for /wam/idle service. 
    *  Stops any trajectory execution, if active.
    */
-  bool idleCb(wam_srvs::Idle::Request& request, wam_srvs::Idle::Response& response);
-
-  /** Callback for /wam/moveToJointTrajectory service. 
-   *  Sets the target for wam_interface_ to goal trajectory points and executes trajectory.
-   *  Trajectory can be terminated by calling /wam/idle.
-   */
-  bool jointTrajectoryMoveCb(wam_srvs::JointTrajectoryMove::Request& request, wam_srvs::JointTrajectoryMove::Response& response);
+  bool idleCb(std_srvs::Trigger::Request& request, std_srvs::Trigger::Response& response);
 
   /** Callback for /wam/holdCartPosition service. 
    *  Sets the target for wam_interface_ to current cartesian position. Stops any active trajectory.
    */
-  bool holdCartPositionCb(wam_srvs::HoldCartPosition::Request& request, wam_srvs::HoldCartPosition::Response& response);
+  bool holdCartPositionCb(std_srvs::SetBool::Request& request, std_srvs::SetBool::Response& response);
 
   /** Callback for /wam/holdCartPose service. 
    *  Sets the target for wam_interface_ to current cartesian pose. Stops any active trajectory.
    */
-  bool holdCartPoseCb(wam_srvs::HoldCartPose::Request& request, wam_srvs::HoldCartPose::Response& response);
+  bool holdCartPoseCb(std_srvs::SetBool::Request& request, std_srvs::SetBool::Response& response);
 
   /** Callback for /wam/holdJointPosition service. 
    *  Sets the target for wam_interface_ to current joint position. Stops any active trajectory.
    */
-  bool holdJointPositionCb(wam_srvs::HoldJointPosition::Request& request, wam_srvs::HoldJointPosition::Response& response);
+  bool holdJointPositionCb(std_srvs::SetBool::Request& request, std_srvs::SetBool::Response& response);
 
   /** Callback for /wam/holdCartOrientation service. 
    *  Sets the target for wam_interface_ to current cartesian orientation. Stops any active trajectory.
    */
-  bool holdCartOrientationCb(wam_srvs::HoldCartOrientation::Request& request, wam_srvs::HoldCartOrientation::Response& response);
+  bool holdCartOrientationCb(std_srvs::SetBool::Request& request, std_srvs::SetBool::Response& response);
 
   /** Callback for /wam/gravityCompensate service. 
    *  Does nothing, present for compatibility with code written for wam_node.
    */
-  bool gravityCompensateCb(wam_srvs::GravityCompensate::Request& request, wam_srvs::GravityCompensate::Response& response);
+  bool gravityCompensateCb(std_srvs::SetBool::Request& request, std_srvs::SetBool::Response& response);
 
   /** Callback for /wam/moveHome service. 
    *  Sets the target for wam_interface_ to home_jp, and asyncronously executes trajectory.
    *  Trajectory can be terminated by calling /wam/idle.
    */
-  bool moveHomeCb(wam_srvs::MoveToHome::Request& request, wam_srvs::MoveToHome::Response& response);
+  bool moveHomeCb(std_srvs::Trigger::Request& request, std_srvs::Trigger::Response& response);
 
   /** Callback for /wam/setVelocityLimit service. 
    *  Sets joint velocity limit for wam_interface_ to requested value. Max velocity in SRDF files is 10rad/s.
@@ -193,13 +190,21 @@ class Wam_Node {
 
   /**Publishes current Tool Pose, Joint Velocity and Tool Velocity */
   void publishWAM();
-
   /** Constructor for Wam_Node. Moves WAM to Home Joint Positions, since URDF
    * starts with all joint values at 0
    */
-  Wam_Node(moveit::planning_interface::MoveGroupInterface& wam_interface__,
-           ros::Publisher joint_position_publisher__);
+  Wam_Node(
+    moveit::planning_interface::MoveGroupInterface& wam_interface__,
+    ros::Publisher joint_trajectory_publisher__, bool found_hand);
  private:
+ /**Function to convert goal joint state to a trajectory with 2 points containing start and goal joint state for ROS_CONTROL with Gazebo*/
+  trajectory_msgs::JointTrajectory setTrajectoryMsg(std::vector<double> goal_jp, std::vector<double> start_jp, double end_time);
+
+  /**Inverts quaternion and changes the frame of reference of the message
+   * Inverting quaternion is necessary, since the WAM's orientation frames are flipped
+   * Changing the frame of reference is important, since moveit plans wrt World frame, and WAM plans wrt base_link frame*/
+  geometry_msgs::PoseStamped worldToBaseTransform(geometry_msgs::PoseStamped msg, std::string frame1, std::string frame2);
+  geometry_msgs::PoseStamped baseToWorldTransform(geometry_msgs::PoseStamped msg, std::string frame1, std::string frame2);
   /** Parses the Zero Cal config file and returns Joint Positions for Home pose.*/ 
   std::vector<double> parseHomeData();
   /**moveit planning interface for WAM*/
@@ -221,13 +226,16 @@ class Wam_Node {
   bool first_rt_msg_;
   /**True if a trajectory is currently active. */
   bool trajectory_status_;
-
+  bool found_hand_;
   /**Callback for joint Veloity Move Thread, used for Real-Time joint and cartesian velocity commands.
     Updates joint positions based on a goal velocity for a set amount of time.
     rt_goal_velocity_, rt_trajectory_duration_, update_rt_ have to be set before calling.*/
   void jointVelocityThreadCb();
+  void cartVelocityThreadCb();
   /** Goal Velocity to apply to the WAM. */
   std::vector<double> rt_goal_velocity_;
+  /** Goal Twist to apply to the WAM. */
+  std::vector<double> rt_goal_twist_;
   /** Time over which to apply joint velocity. */
   double rt_trajectory_duration_;
   /** Notify if goal velocity has been updated. */
@@ -237,17 +245,41 @@ class Wam_Node {
 template <size_t DOF>
 Wam_Node<DOF>::Wam_Node(
     moveit::planning_interface::MoveGroupInterface& wam_interface__,
-    ros::Publisher joint_position_publisher__)
+    ros::Publisher joint_trajectory_publisher__, bool found_hand)
     : wam_interface_(wam_interface__),
-      joint_position_publisher_(joint_position_publisher__) {
-  wam_interface_.setPoseReferenceFrame("base_link");
+      joint_trajectory_publisher_(joint_trajectory_publisher__), found_hand_(found_hand) {
   wam_interface_.setMaxVelocityScalingFactor(kMaxVelocityScalingFactor);
   wam_interface_.setGoalTolerance(kGoalTolerance);
   wam_interface_.startStateMonitor();
+  wam_interface_.setEndEffectorLink("ee");
+  wam_interface_.setPlanningTime(10);
   first_publish_ = false;
   rt_velocity_status_ = false;
   first_rt_msg_ = true;
   trajectory_status_ = false;
+  previous_tool_rpy_.resize(3);
+  current_tool_rpy_.resize(3);
+  // move hand to close spread at startup
+  if (found_hand_) {
+    ros::NodeHandle n;
+    //Subscribe to open grasp and close spread client. Called before moving WAM home.
+    bhand_open_grasp_client_ = n.serviceClient<std_srvs::Trigger>("/bhand/openGrasp");
+    bhand_close_spread_client_ = n.serviceClient<std_srvs::Trigger>("/bhand/closeSpread");
+    moveit::planning_interface::MoveGroupInterface bhand_interface("barrett_hand");
+    sensor_msgs::JointState bhand_goal_joint_position;
+    bhand_goal_joint_position.position.resize(kBhandJointNames.size());
+    bhand_goal_joint_position.name = kBhandJointNames;
+
+    // bhand_j11_joint set to 3.14 and bhand_j21_joint set to -3.14
+    bhand_goal_joint_position.position[0] = 3.14;
+    bhand_goal_joint_position.position[3] = -3.14;
+    bhand_interface.setStartStateToCurrentState();
+    bhand_interface.setJointValueTarget(bhand_goal_joint_position);
+    ros::AsyncSpinner spinner(2);
+    spinner.start();
+    bhand_interface.move();  // plan and move to target position
+    spinner.stop();
+  }
   current_joint_position_.position.resize(DOF);
   current_joint_position_.velocity.resize(DOF);
   current_joint_position_.name.resize(DOF);
@@ -255,13 +287,89 @@ Wam_Node<DOF>::Wam_Node(
   home_jp_.velocity.resize(DOF);
   home_jp_.effort.resize(DOF);
   home_jp_.name.resize(DOF);
-  home_jp_.header.stamp = ros::Time::now();
+
   for (int i = 0; i < (int)DOF; i++) {
     home_jp_.name.at(i) = "q" + std::to_string(i + 1);
     home_jp_.velocity.at(i) = 0;
     home_jp_.effort.at(i) = 0;
   }
-  joint_position_publisher_.publish(home_jp_);
+  wam_interface_.setJointValueTarget(home_jp_.position);
+  ros::AsyncSpinner spinner(2);
+  spinner.start();
+  wam_interface_.move(); //plan and move to target position
+  if (found_hand_) {
+    std::vector<double> start_jp;
+    start_jp = home_jp_.position;
+    start_jp[3] -=0.35;
+    wam_interface_.setJointValueTarget(start_jp);
+    wam_interface_.move(); //plan and move to target position
+    sensor_msgs::JointState bhand_goal_joint_position;
+    bhand_goal_joint_position.position.resize(kBhandJointNames.size());
+    bhand_goal_joint_position.name = kBhandJointNames;
+    bhand_goal_joint_position.position[0] = 0;
+    bhand_goal_joint_position.position[3] = 0;
+    moveit::planning_interface::MoveGroupInterface bhand_interface("barrett_hand");
+    bhand_interface.setJointValueTarget(bhand_goal_joint_position);
+    bhand_interface.move();  // plan and move to target position
+    spinner.stop();
+  }
+}
+
+template <size_t DOF>
+trajectory_msgs::JointTrajectory Wam_Node<DOF>::setTrajectoryMsg(std::vector<double> goal_jp, std::vector<double> start_jp, double end_time) {
+  trajectory_msgs::JointTrajectory joint_trajectory;
+  joint_trajectory.joint_names.resize(DOF);
+  trajectory_msgs::JointTrajectoryPoint point1, point2;
+  point1.positions.resize(DOF);
+  point2.positions.resize(DOF);
+  for (int i = 0; i < (int)DOF; i++) {
+    joint_trajectory.joint_names[i] = "q" + std::to_string(i+1);
+    point1.positions[i] = start_jp[i];
+    point2.positions[i] = goal_jp[i];
+  }
+  point1.time_from_start = ros::Duration(0);
+  point2.time_from_start = ros::Duration(end_time);
+  joint_trajectory.points.push_back(point1);
+  joint_trajectory.points.push_back(point2);
+  return joint_trajectory;
+}
+
+template <size_t DOF>
+geometry_msgs::PoseStamped Wam_Node<DOF>::worldToBaseTransform(
+    geometry_msgs::PoseStamped msg, std::string frame1, std::string frame2) {
+  /**tf listener and buffer to transform pose message frames*/
+  tf2_ros::Buffer tfBuffer;
+  tf2_ros::TransformListener transform_listener_(tfBuffer);
+  geometry_msgs::TransformStamped base_transform;
+  base_transform = tfBuffer.lookupTransform(frame1, frame2, ros::Time(0),
+                                            ros::Duration(1.0));
+  tf2::doTransform(msg, msg, base_transform);
+  //Invert Quaternion
+  tf2::Quaternion quat, quat_inv;
+  tf2::convert(msg.pose.orientation, quat);
+  quat_inv = quat.inverse();
+  quat_inv.normalize();
+  tf2::convert(quat_inv, msg.pose.orientation);
+  return msg;
+}
+
+template <size_t DOF>
+geometry_msgs::PoseStamped Wam_Node<DOF>::baseToWorldTransform(
+    geometry_msgs::PoseStamped msg, std::string frame1, std::string frame2) {
+  //Invert Quaternion
+  tf2::Quaternion quat, quat_inv;
+  tf2::convert(msg.pose.orientation, quat);
+  quat_inv = quat.inverse();
+  quat_inv.normalize();
+  tf2::convert(quat_inv, msg.pose.orientation);
+  /**tf listener and buffer to transform pose message frames*/
+  tf2_ros::Buffer tfBuffer;
+  tf2_ros::TransformListener transform_listener_(tfBuffer);
+  geometry_msgs::TransformStamped base_transform;
+  base_transform = tfBuffer.lookupTransform(frame1, frame2, ros::Time(0),
+                                            ros::Duration(1.0));
+  tf2::doTransform(msg, msg, base_transform);
+  return msg;
 }
 
 template <size_t DOF>
@@ -284,7 +392,7 @@ std::vector<double> Wam_Node<DOF>::parseHomeData() {
     const char *cur = line.c_str();
     const char *next = cur;
     for (int i = 0; i < (int)DOF; ++i) {
-      home_jp[i] = strtod(cur, (char **)&next);
+      home_jp[i] = strtod(cur, (char **)&next); //convert string to double
       if (cur == next) {
         std::cout << "Error reading zerocal.conf file!" << std::endl;
       } else {
@@ -317,8 +425,7 @@ bool Wam_Node<DOF>::jointMoveCb(wam_srvs::JointMove::Request& request,
   if (success) {
     ROS_INFO_STREAM("Moving WAM to Joint Positions:\n" << request.joint_state);
     //execute plan in a non blocking manner. Allows for stopping trajectory by calling /wam/idle
-    wam_interface_.asyncExecute(wam_plan);
-    ROS_INFO("Plan Executed");
+    wam_interface_.execute(wam_plan);
     response.response = true;
   } else {
     ROS_ERROR_STREAM("Could not move WAM to Joint Positions:\n" << request.joint_state);
@@ -336,14 +443,21 @@ bool Wam_Node<DOF>::cartOrientationCb(wam_srvs::CartOrientationMove::Request& re
   spinner.start();
   wam_interface_.setStartStateToCurrentState();
   wam_interface_.setMaxVelocityScalingFactor(kMaxVelocityScalingFactor);
-  wam_interface_.setOrientationTarget(request.orientation.x,request.orientation.y,request.orientation.z,request.orientation.w);
+  //Invert orientation message and change frame
+  geometry_msgs::PoseStamped goal_pose = current_tool_pose_;
+  goal_pose.pose.orientation = request.orientation;
+  //Convert base_link frame to world frame for Moveit
+  goal_pose = baseToWorldTransform(goal_pose, "world", "base_link");
+  wam_interface_.setApproximateJointValueTarget(goal_pose);
   moveit::planning_interface::MoveGroupInterface::Plan wam_plan;
   bool success = (wam_interface_.plan(wam_plan) ==
                   moveit::planning_interface::MoveItErrorCode::SUCCESS);
   if (success) {
     ROS_INFO_STREAM("Moving WAM to Cartesian Orientation: \n"
                     << request.orientation);
-    wam_interface_.asyncExecute(wam_plan);  //execute plan in a non blocking manner. Allows for stopping trajectory
+    wam_interface_.asyncExecute(
+        wam_plan);  // execute plan in a non blocking manner. Allows for
+                    // stopping trajectory
     response.response = true;
   } else {
     ROS_ERROR("Could not move WAM to Cartesian Orientation");
@@ -361,7 +475,11 @@ bool Wam_Node<DOF>::cartPositionMoveCb(wam_srvs::CartPositionMove::Request& requ
   spinner.start();
   wam_interface_.setStartStateToCurrentState();
   wam_interface_.setMaxVelocityScalingFactor(kMaxVelocityScalingFactor);
-  wam_interface_.setPositionTarget(request.position.x, request.position.y, request.position.z);
+  //Convert position message frame from base_link frame to world frame
+  geometry_msgs::PoseStamped goal_pose = current_tool_pose_;
+  goal_pose.pose.position = request.position;
+  goal_pose = baseToWorldTransform(goal_pose, "world", "base_link");
+  wam_interface_.setApproximateJointValueTarget(goal_pose);
   moveit::planning_interface::MoveGroupInterface::Plan wam_plan;
   bool success = (wam_interface_.plan(wam_plan) ==
                   moveit::planning_interface::MoveItErrorCode::SUCCESS);
@@ -386,7 +504,11 @@ bool Wam_Node<DOF>::cartPoseMoveCb(wam_srvs::CartPoseMove::Request& request,
   spinner.start();
   wam_interface_.setStartStateToCurrentState();
   wam_interface_.setMaxVelocityScalingFactor(kMaxVelocityScalingFactor);
-  wam_interface_.setPoseTarget(request.pose);
+  //Convert frame from base_link to world and invert quaternion
+  geometry_msgs::PoseStamped goal_pose;
+  goal_pose.pose = request.pose;
+  goal_pose = baseToWorldTransform(goal_pose, "world", "base_link");
+  wam_interface_.setApproximateJointValueTarget(goal_pose, "ee");
   moveit::planning_interface::MoveGroupInterface::Plan wam_plan;
   bool success = (wam_interface_.plan(wam_plan) == moveit::planning_interface::MoveItErrorCode::SUCCESS);
   if (success) {
@@ -398,43 +520,6 @@ bool Wam_Node<DOF>::cartPoseMoveCb(wam_srvs::CartPoseMove::Request& request,
     ROS_ERROR("Could not move WAM to Cartesian Pose");
     response.response = false;
   }
-  spinner.stop();
-  return true;
-}
-
-template <size_t DOF>
-bool Wam_Node<DOF>::jointTrajectoryMoveCb(wam_srvs::JointTrajectoryMove::Request& request, wam_srvs::JointTrajectoryMove::Response& response) {
-  wam_interface_.stop();  //stop any active trajectory
-  ros::AsyncSpinner spinner(2);
-  spinner.start();
-  for (int i = 0; i < request.joint_trajectory.points.size(); i++) {
-    if (request.joint_trajectory.points[i].positions.size() != DOF) {
-      ROS_ERROR("Invalid Joint Trajectory command recieved. Joint States != DOF");
-      response.response = false;
-      return false;
-    }
-    wam_interface_.setStartStateToCurrentState();
-    wam_interface_.setMaxVelocityScalingFactor(kMaxVelocityScalingFactor);
-    wam_interface_.setJointValueTarget(request.joint_trajectory.points[i].positions);
-    moveit::planning_interface::MoveGroupInterface::Plan wam_plan;
-    bool success = (wam_interface_.plan(wam_plan) ==
-                    moveit::planning_interface::MoveItErrorCode::SUCCESS);
-    if (success) {
-      ROS_INFO_STREAM("Moving WAM to Joint Position: \n"
-                      << request.joint_trajectory.points[i]);
-      /* Execute plan in a blocking manner. Completes one
-      trajectory point before going to the next */
-      wam_interface_.execute(wam_plan); 
-    } else {
-      ROS_INFO_STREAM("Could not move WAM to Joint Position: \n"
-                      << request.joint_trajectory.points[i]);
-      ROS_ERROR("Aborting Trajectory");
-      response.response = false;
-      spinner.stop();
-      return false;
-    }
-  }
-  response.response = true;
   spinner.stop();
   return true;
 }
@@ -463,30 +548,26 @@ bool Wam_Node<DOF>::randomMoveCb(std_srvs::Empty::Request& request,
 }
 
 template <size_t DOF>
-bool Wam_Node<DOF>::idleCb(wam_srvs::Idle::Request& request,
-                       wam_srvs::Idle::Response& response) {
-  if (request.idle) {
-    ros::AsyncSpinner spinner(2);
-    spinner.start();
-    rt_velocity_status_ = false;
-    wam_interface_.stop(); //stop any trajectory execution, if one is active
-    response.response = true;
-    spinner.stop();
-    return true;
-  }
+bool Wam_Node<DOF>::idleCb(std_srvs::Trigger::Request& request,
+                           std_srvs::Trigger::Response& response) {
+  ros::AsyncSpinner spinner(2);
+  spinner.start();
+  rt_velocity_status_ = false;
+  wam_interface_.stop();  // stop any trajectory execution, if one is active
+  response.success = true;
+  spinner.stop();
+  return true;
 }
 
 template <size_t DOF>
-bool Wam_Node<DOF>::holdCartPositionCb(wam_srvs::HoldCartPosition::Request& request, wam_srvs::HoldCartPosition::Response& response) {
+bool Wam_Node<DOF>::holdCartPositionCb(std_srvs::SetBool::Request& request, std_srvs::SetBool::Response& response) {
   wam_interface_.stop();  //stop any active trajectory
-  if (request.hold) {
+  if (request.data) {
     ros::AsyncSpinner spinner(2);
     spinner.start();
     wam_interface_.setStartStateToCurrentState();
     wam_interface_.setMaxVelocityScalingFactor(kMaxVelocityScalingFactor);
-    wam_interface_.setPositionTarget(current_tool_pose_.pose.position.x,
-                                     current_tool_pose_.pose.position.y,
-                                     current_tool_pose_.pose.position.z);
+    wam_interface_.setJointValueTarget(current_joint_position_);
     moveit::planning_interface::MoveGroupInterface::Plan wam_plan;
     bool success = (wam_interface_.plan(wam_plan) ==
                     moveit::planning_interface::MoveItErrorCode::SUCCESS);
@@ -495,29 +576,29 @@ bool Wam_Node<DOF>::holdCartPositionCb(wam_srvs::HoldCartPosition::Request& requ
       // execute plan in a non blocking manner. Allows for stopping trajectory
       // by calling /wam/idle
       wam_interface_.asyncExecute(wam_plan);
-      response.response = true;
+      response.success = true;
     } else {
       ROS_ERROR("Could not Hold Cartesian Position");
-      response.response = false;
+      response.success = false;
     }
     spinner.stop();
     return true;
   } else {
     ROS_INFO("Releasing Cartesian Position hold");
-    response.response = true;
+    response.success = true;
   }
 }
 
 template <size_t DOF>
-bool Wam_Node<DOF>::holdCartPoseCb(wam_srvs::HoldCartPose::Request& request,
-                                      wam_srvs::HoldCartPose::Response& response) {
+bool Wam_Node<DOF>::holdCartPoseCb(std_srvs::SetBool::Request& request,
+                                      std_srvs::SetBool::Response& response) {
   wam_interface_.stop();  //stop any active trajectory
-  if (request.hold) {
+  if (request.data) {
     ros::AsyncSpinner spinner(2);
     spinner.start();
     wam_interface_.setStartStateToCurrentState();
     wam_interface_.setMaxVelocityScalingFactor(kMaxVelocityScalingFactor);
-    wam_interface_.setPoseTarget(current_tool_pose_);
+    wam_interface_.setJointValueTarget(current_joint_position_);
     moveit::planning_interface::MoveGroupInterface::Plan wam_plan;
     bool success = (wam_interface_.plan(wam_plan) ==
                     moveit::planning_interface::MoveItErrorCode::SUCCESS);
@@ -525,24 +606,24 @@ bool Wam_Node<DOF>::holdCartPoseCb(wam_srvs::HoldCartPose::Request& request,
       ROS_INFO("Holding Cartesian Pose");
       //execute plan in a non blocking manner. Allows for stopping trajectory by calling /wam/idle
       wam_interface_.asyncExecute(wam_plan);
-      response.response = true;
+      response.success = true;
     } else {
       ROS_ERROR("Could not hold Cartesian Pose");
-      response.response = false;
+      response.success = false;
     }
     spinner.stop();
     return true;
   } else {
     ROS_INFO("Releasing Cartesian Pose hold");
-    response.response = true;
+    response.success = true;
   }
 }
 
 template <size_t DOF>
-bool Wam_Node<DOF>::holdJointPositionCb(wam_srvs::HoldJointPosition::Request& request,
-                            wam_srvs::HoldJointPosition::Response& response) {
+bool Wam_Node<DOF>::holdJointPositionCb(std_srvs::SetBool::Request& request,
+                            std_srvs::SetBool::Response& response) {
   wam_interface_.stop();  //stop any active trajectory
-  if (request.hold) {
+  if (request.data) {
     ros::AsyncSpinner spinner(2);
     spinner.start();
     wam_interface_.setStartStateToCurrentState();
@@ -555,25 +636,25 @@ bool Wam_Node<DOF>::holdJointPositionCb(wam_srvs::HoldJointPosition::Request& re
       ROS_INFO("Holding Joint Position");
       //execute plan in a non blocking manner. Allows for stopping trajectory by calling /wam/idle
       wam_interface_.asyncExecute(wam_plan);
-      response.response = true;
+      response.success = true;
     } else {
       ROS_ERROR("Could not hold Joint Position");
-      response.response = false;
+      response.success = false;
     }
     spinner.stop();
     return true;
   } else {
     ROS_INFO("Releasing Joint Position hold");
-    response.response = true;
+    response.success = true;
   }
 }
 
 template <size_t DOF>
 bool Wam_Node<DOF>::holdCartOrientationCb(
-    wam_srvs::HoldCartOrientation::Request& request,
-    wam_srvs::HoldCartOrientation::Response& response) {
+    std_srvs::SetBool::Request& request,
+    std_srvs::SetBool::Response& response) {
   wam_interface_.stop();  //stop any active trajectory
-  if (request.hold) {
+  if (request.data) {
     ros::AsyncSpinner spinner(2);
     spinner.start();
     wam_interface_.setStartStateToCurrentState();
@@ -587,56 +668,62 @@ bool Wam_Node<DOF>::holdCartOrientationCb(
       ROS_INFO("Holding Cartesian Orientation");
       //execute plan in a non blocking manner. Allows for stopping trajectory by calling /wam/idle
       wam_interface_.asyncExecute(wam_plan);
-      response.response = true;
+      response.success = true;
     } else {
       ROS_ERROR("Could not hold Cartesian Orientation");
-      response.response = false;
+      response.success = false;
     }
     spinner.stop();
     return true;
   } else {
     ROS_INFO("Releasing Cartesian Orientation hold");
-    response.response = true;
+    response.success = true;
   }
 }
 
 template <size_t DOF>                              
-bool Wam_Node<DOF>::gravityCompensateCb(wam_srvs::GravityCompensate::Request& request,
-                     wam_srvs::GravityCompensate::Response& response) {
-  if (request.gravity_compensate) {
+bool Wam_Node<DOF>::gravityCompensateCb(std_srvs::SetBool::Request& request,
+                     std_srvs::SetBool::Response& response) {
+  if (request.data) {
     ROS_INFO("Gravity Compensation turned on");
-    response.response = true;
+    response.success = true;
   } else {
     ROS_INFO("Gravity Compensation turned off");
-    response.response = true;
+    response.success = true;
   }
 }
 
-template <size_t DOF>                     
-bool Wam_Node<DOF>::moveHomeCb(wam_srvs::MoveToHome::Request& request,
-                  wam_srvs::MoveToHome::Response& response) {
-  wam_interface_.stop();  //stop any active trajectory
-  if (request.move_home) {
-    ros::AsyncSpinner spinner(2);
-    spinner.start();
-    wam_interface_.setStartStateToCurrentState();
-    wam_interface_.setMaxVelocityScalingFactor(kMaxVelocityScalingFactor);
-    wam_interface_.setJointValueTarget(home_jp_);
-    moveit::planning_interface::MoveGroupInterface::Plan wam_plan;
-    bool success = (wam_interface_.plan(wam_plan) ==
-                    moveit::planning_interface::MoveItErrorCode::SUCCESS);
-    if (success) {
-      ROS_INFO("Moving WAM Home");
-      //execute plan in a non blocking manner. Allows for stopping trajectory by calling /wam/idle
-      wam_interface_.asyncExecute(wam_plan);
-      response.response = true;
-    } else {
-      ROS_ERROR("Could not move WAM Home");
-      response.response = false;
-    }
-    spinner.stop();
-    return true;
+template <size_t DOF>
+bool Wam_Node<DOF>::moveHomeCb(std_srvs::Trigger::Request& request,
+                               std_srvs::Trigger::Response& response) {
+  wam_interface_.stop();  // stop any active trajectory
+  ros::AsyncSpinner spinner(2);
+  spinner.start();
+  wam_interface_.setStartStateToCurrentState();
+  wam_interface_.setMaxVelocityScalingFactor(kMaxVelocityScalingFactor);
+  wam_interface_.setJointValueTarget(home_jp_);
+  moveit::planning_interface::MoveGroupInterface::Plan wam_plan;
+  bool success = (wam_interface_.plan(wam_plan) ==
+                  moveit::planning_interface::MoveItErrorCode::SUCCESS);
+  // Open grasp and close spread before moving WAM home
+  if (found_hand_) {
+    std_srvs::Trigger open_grasp;
+    std_srvs::Trigger close_spread;
+    bhand_open_grasp_client_.call(open_grasp);
+    bhand_close_spread_client_.call(close_spread);
   }
+  if (success) {
+    ROS_INFO("Moving WAM Home");
+    // execute plan in a non blocking manner. Allows for stopping trajectory by
+    // calling /wam/idle
+    wam_interface_.asyncExecute(wam_plan);
+    response.success = true;
+  } else {
+    ROS_ERROR("Could not move WAM Home");
+    response.success = false;
+  }
+  spinner.stop();
+  return true;
 }
 
 template <size_t DOF>
@@ -650,6 +737,7 @@ bool Wam_Node<DOF>::setVelocityLimitCb(wam_srvs::VelocityLimit::Request& request
   kMaxVelocityScalingFactor = (request.velocity_limit)/kMaxVelocity;
   wam_interface_.setMaxVelocityScalingFactor(kMaxVelocityScalingFactor);
   spinner.stop();
+  return true;
 }
 
 /* Returns Tool Velocity.
@@ -681,14 +769,23 @@ sensor_msgs::JointState Wam_Node<DOF>::calcJointVelocity() {
   joint_velocity.velocity.resize(DOF);
   int no_zeros = 0; //check how many joint velocities are 0. If all are 0, then set trajectory_status_ to false.
   for (int i = 0; i < (int)DOF; i++) {
-    joint_velocity.velocity.at(i) =
-        (current_joint_position_.position.at(i) - previous_joint_position_.position.at(i)) /
-        (current_velocity_pub_time_.toSec() - previous_velocity_pub_time_.toSec());
-    /* Check if joint Velocity is greater than limit * 0.1. If true, throw error */
-    if (joint_velocity.velocity.at(i) > ((kMaxVelocityScalingFactor * kMaxVelocity) + 0.1)) {
+    joint_velocity.velocity.at(i) = (current_joint_position_.position.at(i) -
+                                     previous_joint_position_.position.at(i)) /
+                                    (current_velocity_pub_time_.toSec() -
+                                     previous_velocity_pub_time_.toSec());
+    if (isinf(joint_velocity.velocity.at(i)) || isnan(joint_velocity.velocity.at(i))) {
+      joint_velocity.velocity.at(i) = 0;
+    }
+    /* Check if joint Velocity is greater than limit + 0.1. If true, throw error */
+    if (!isinf(joint_velocity.velocity.at(i)) &&
+        !isnan(joint_velocity.velocity.at(i)) && (
+            joint_velocity.velocity.at(i) >
+            ((kMaxVelocityScalingFactor * kMaxVelocity) + 0.4))) {
       ROS_ERROR("Velocity Limit reached");
-    } 
-    if (joint_velocity.velocity.at(i) == 0) {
+    }
+    if (!isinf(joint_velocity.velocity.at(i)) &&
+        !isnan(joint_velocity.velocity.at(i)) &&
+                (joint_velocity.velocity.at(i) == 0)) {
       no_zeros = no_zeros + 1;
     }
   }
@@ -704,147 +801,125 @@ template <size_t DOF>
 void Wam_Node<DOF>::publishWAM() {
   ros::AsyncSpinner spinner(1);
   spinner.start();
-  current_tool_pose_ = wam_interface_.getCurrentPose();
-  tool_pose_publisher_.publish(current_tool_pose_);
-
-  /*start with velocities at 0, and update previous tool and joint positions and publish times.*/
-  if (!first_publish_) {
-    first_publish_ = true;
-    previous_velocity_pub_time_ = ros::Time::now();
-    previous_joint_position_ = current_joint_position_;
-    previous_tool_position_ = current_tool_pose_.pose.position;
-    previous_tool_rpy_ = wam_interface_.getCurrentRPY();
-    sensor_msgs::JointState wam_velocity;
-    wam_velocity.velocity.resize(DOF);
-    for (int i = 0; i < (int)DOF; i++) {
-      wam_velocity.velocity.at(i) = 0;
+  while (ros::ok()) {
+    current_tool_pose_ = worldToBaseTransform(wam_interface_.getCurrentPose(), "base_link", "world");
+   //current_tool_pose_ = wam_interface_.getCurrentPose();
+    tool_pose_publisher_.publish(current_tool_pose_);
+    /*start with velocities at 0, and update previous tool and joint positions
+     * and publish times to calculate velocity at each time step.*/
+    if (!first_publish_) {
+      first_publish_ = true;
+      previous_velocity_pub_time_ = ros::Time::now();
+      previous_joint_position_ = current_joint_position_;
+      previous_tool_position_ = current_tool_pose_.pose.position;
+      //convert quaternion to RPY for Angular Velocity calculations
+      tf2::Quaternion quat;
+      tf2::convert(current_tool_pose_.pose.orientation, quat);
+      tf2::Matrix3x3(quat).getRPY(previous_tool_rpy_[0], previous_tool_rpy_[1], previous_tool_rpy_[2]);
+      sensor_msgs::JointState wam_velocity;
+      wam_velocity.velocity.resize(DOF);
+      for (int i = 0; i < (int)DOF; i++) {
+        wam_velocity.velocity.at(i) = 0;
+      }
+      tool_velocity_.linear.x = 0;
+      tool_velocity_.linear.y = 0;
+      tool_velocity_.linear.z = 0;
+      tool_velocity_.angular.x = 0;
+      tool_velocity_.angular.y = 0;
+      tool_velocity_.angular.z = 0;
+      tool_velocity_publisher_.publish(tool_velocity_);
+    } else {
+      current_velocity_pub_time_ = ros::Time::now();
+      current_tool_position_ = current_tool_pose_.pose.position;
+      //convert quaternion to RPY for Angular Velocity calculations
+      tf2::Quaternion quat;
+      tf2::convert(current_tool_pose_.pose.orientation, quat);
+      tf2::Matrix3x3(quat).getRPY(current_tool_rpy_[0], current_tool_rpy_[1], current_tool_rpy_[2]);
+      tool_velocity_publisher_.publish(calcToolVelocity());
+      joint_velocity_publisher_.publish(calcJointVelocity());
+      previous_velocity_pub_time_ = current_velocity_pub_time_;
+      previous_tool_position_ = current_tool_position_;
+      previous_joint_position_ = current_joint_position_;
+      previous_tool_rpy_ = current_tool_rpy_;
     }
-    tool_velocity_.linear.x = 0;
-    tool_velocity_.linear.y = 0;
-    tool_velocity_.linear.z = 0;
-    tool_velocity_.angular.x = 0;
-    tool_velocity_.angular.y = 0;
-    tool_velocity_.angular.z = 0;
-    tool_velocity_publisher_.publish(tool_velocity_);
-  } else {
-    current_velocity_pub_time_ = ros::Time::now();
-    current_tool_position_ = current_tool_pose_.pose.position;
-    current_tool_rpy_ = wam_interface_.getCurrentRPY();
-    tool_velocity_publisher_.publish(calcToolVelocity());
-    joint_velocity_publisher_.publish(calcJointVelocity());
-    previous_velocity_pub_time_ = current_velocity_pub_time_;
-    previous_tool_position_ = current_tool_position_;
-    previous_joint_position_ = current_joint_position_;
-    previous_tool_rpy_ = current_tool_rpy_;
-    std_msgs::Bool trajectory_status_msg;
-    trajectory_status_msg.data = trajectory_status_;
-    trajectory_status_publisher_.publish(trajectory_status_msg);
   }
   spinner.stop();
 }
 
 template <size_t DOF>
 void Wam_Node<DOF>::currentJointPositionCb(const sensor_msgs::JointState::ConstPtr& msg) {
-    //only BarrettHand being controlled
-    if (msg->name[0].compare("bhand_j11_joint") == 0) {
-      current_joint_position_ = previous_joint_position_;
-    } else {
-      current_joint_position_ = *msg;
+    int index = 0;
+    while (msg->name[index].compare("q1") != 0) { //Remove BarrettHand mesages, if present
+      index = index + 1;
+    }
+    for (int i = 0; i < (int)DOF; i++) {
+      current_joint_position_.position[i] = msg->position[index + i];
     }
 }
 
 template <size_t DOF>
 void Wam_Node<DOF>::rtJointPositionCb(const wam_msgs::RTJointPositions::ConstPtr& msg) {
   sensor_msgs::JointState joint_position_msg;
+  trajectory_msgs::JointTrajectory joint_traj_msg;
+  trajectory_msgs::JointTrajectoryPoint point1, point2;
   if (msg->joint_states.size() != DOF) {
     ROS_ERROR("Invalid number of Joint Positions received. Please enter %lu Joint Positions", DOF);
     return;
   } else {
-    joint_position_msg.position.resize(DOF);
-    joint_position_msg.velocity.resize(DOF);
-    joint_position_msg.effort.resize(DOF);
-    joint_position_msg.name.resize(DOF);
-    joint_position_msg.header.stamp = ros::Time::now();
-    for (int i = 0; i < msg->joint_states.size(); i++){
-      joint_position_msg.name.at(i) = "q" + std::to_string(i+1);
-      joint_position_msg.position.at(i) = msg->joint_states.at(i);
-      joint_position_msg.velocity.at(i) = 0;
-      joint_position_msg.effort.at(i) = 0;
-    }
-    joint_position_publisher_.publish(joint_position_msg);
+    joint_trajectory_publisher_.publish(setTrajectoryMsg(msg->joint_states, current_joint_position_.position, 0.0001));
   } 
 }
 
 template <size_t DOF>
 void Wam_Node<DOF>::rtCartPositionCb(const wam_msgs::RTCartPosition::ConstPtr& msg) {
   wam_state_->setJointGroupPositions("wam", current_joint_position_.position);
-  wam_state_->update(); //update all link transforms
-  geometry_msgs::Pose goal_pose;
-  goal_pose.position = msg->point;
-  goal_pose.orientation = current_tool_pose_.pose.orientation;
-  wam_state_->setFromIK(
-      wam_state_->getJointModelGroup("wam"),
-      goal_pose);
-  sensor_msgs::JointState jp_msg;
-  jp_msg.position.resize(DOF);
-  jp_msg.velocity.resize(DOF);
-  jp_msg.effort.resize(DOF);
-  jp_msg.name.resize(DOF);
-  wam_state_->copyJointGroupPositions("wam", jp_msg.position);
-  for (int i = 0; i < (int)DOF; i++) {
-    jp_msg.name.at(i) = "q" + std::to_string(i + 1);
-    jp_msg.velocity.at(i) = 0;
-    jp_msg.effort.at(i) = 0;
-  }
-  joint_position_publisher_.publish(jp_msg);
+  wam_state_->update();  // update all link transforms
+  geometry_msgs::PoseStamped goal_pose;
+  goal_pose.pose.position = msg->point;
+  goal_pose.pose.orientation = current_tool_pose_.pose.orientation;
+  // Convert frame from base_link to world, and invert quaternion
+  goal_pose = baseToWorldTransform(goal_pose, "world", "base_link");
+  wam_interface_.setApproximateJointValueTarget(goal_pose, "ee");
+  robot_state::RobotState goal_state = wam_interface_.getJointValueTarget();
+  std::vector<double> goal_jp;
+  goal_state.copyJointGroupPositions("wam", goal_jp);
+  joint_trajectory_publisher_.publish(
+      setTrajectoryMsg(goal_jp, current_joint_position_.position, 0.0001));
 }
 
 template <size_t DOF>
-void Wam_Node<DOF>::rtCartOrientationCb(const wam_msgs::RTCartOrientation::ConstPtr& msg) {
+void Wam_Node<DOF>::rtCartOrientationCb(
+    const wam_msgs::RTCartOrientation::ConstPtr& msg) {
   wam_state_->setJointGroupPositions("wam", current_joint_position_.position);
   wam_state_->update(); //update all link transforms
-  geometry_msgs::Pose goal_pose;
-  goal_pose.position = current_tool_pose_.pose.position;
-  goal_pose.orientation = msg->orientation;
-  wam_state_->setFromIK(
-      wam_state_->getJointModelGroup("wam"),
-      goal_pose);
-  sensor_msgs::JointState jp_msg;
-  jp_msg.position.resize(DOF);
-  jp_msg.velocity.resize(DOF);
-  jp_msg.effort.resize(DOF);
-  jp_msg.name.resize(DOF);
-  wam_state_->copyJointGroupPositions("wam", jp_msg.position);
-  for (int i = 0; i < (int)DOF; i++) {
-    jp_msg.name.at(i) = "q" + std::to_string(i + 1);
-    jp_msg.velocity.at(i) = 0;
-    jp_msg.effort.at(i) = 0;
-  }
-  joint_position_publisher_.publish(jp_msg);
+  geometry_msgs::PoseStamped goal_pose;
+  goal_pose.pose.position = current_tool_pose_.pose.position;
+  goal_pose.pose.orientation = msg->orientation;
+  // Convert frame from base_link to world, and invert quaternion
+  goal_pose = baseToWorldTransform(goal_pose, "world", "base_link");
+  wam_interface_.setApproximateJointValueTarget(goal_pose, "ee");
+  robot_state::RobotState goal_state = wam_interface_.getJointValueTarget();
+  std::vector<double> goal_jp;
+  goal_state.copyJointGroupPositions("wam", goal_jp);
+  joint_trajectory_publisher_.publish(
+      setTrajectoryMsg(goal_jp, current_joint_position_.position, 0.0001));
 }
 
 template <size_t DOF>
 void Wam_Node<DOF>::rtCartPoseCb(const wam_msgs::RTCartPose::ConstPtr& msg) {
-  wam_state_->setJointGroupPositions("wam", current_joint_position_.position);
-  wam_state_->update(); //update all link transforms
-  geometry_msgs::Pose goal_pose;
-  goal_pose.position = msg->point;
-  goal_pose.orientation = msg->orientation;
-  wam_state_->setFromIK(
-      wam_state_->getJointModelGroup("wam"),
-      goal_pose);
-  sensor_msgs::JointState jp_msg;
-  jp_msg.position.resize(DOF);
-  jp_msg.velocity.resize(DOF);
-  jp_msg.effort.resize(DOF);
-  jp_msg.name.resize(DOF);
-  wam_state_->copyJointGroupPositions("wam", jp_msg.position);
-  for (int i = 0; i < (int)DOF; i++) {
-    jp_msg.name.at(i) = "q" + std::to_string(i + 1);
-    jp_msg.velocity.at(i) = 0;
-    jp_msg.effort.at(i) = 0;
-  }
-  joint_position_publisher_.publish(jp_msg);
+/*   wam_state_->setJointGroupPositions("wam", current_joint_position_.position);
+  wam_state_->update();  // update all link transforms */
+  geometry_msgs::PoseStamped goal_pose;
+  goal_pose.pose.position = msg->point;
+  goal_pose.pose.orientation = msg->orientation;
+  // Convert frame from base_link to world, and invert quaternion
+  goal_pose = baseToWorldTransform(goal_pose, "world", "base_link");
+  wam_interface_.setApproximateJointValueTarget(goal_pose, "ee");
+  robot_state::RobotState goal_state = wam_interface_.getJointValueTarget();
+  std::vector<double> goal_jp;
+  goal_state.copyJointGroupPositions("wam", goal_jp);
+  joint_trajectory_publisher_.publish(
+      setTrajectoryMsg(goal_jp, current_joint_position_.position, 0.0001));
 }
 
 /** Updates Joint Positions based on Joint Velocity, for kRtTimeout_s time. 
@@ -876,21 +951,7 @@ void Wam_Node<DOF>::jointVelocityThreadCb() {
       goal_jp.position.at(i) = current_joint_position_.position.at(i) + (rt_goal_velocity_.at(i) * rt_trajectory_duration_);
       step_size.push_back((goal_jp.position.at(i) - current_joint_position_.position.at(i)) / no_points);
     }
-    jp_msg = current_joint_position_;
-    while (rt_velocity_status_ && no_points != 0) {
-      if (update_rt_){
-        break;
-      }
-      for (int i = 0; i < (int)DOF; i++) {
-        jp_msg.name.at(i) = "q" + std::to_string(i + 1);
-        jp_msg.velocity.at(i) = 0;
-        jp_msg.effort.at(i) = 0;
-        jp_msg.position.at(i) = jp_msg.position.at(i) + step_size.at(i);
-      }
-      joint_position_publisher_.publish(jp_msg);
-      loop_rate.sleep();
-      no_points = no_points - 1;
-    }
+    joint_trajectory_publisher_.publish(setTrajectoryMsg(goal_jp.position, current_joint_position_.position, kRtTimeout_s));
   }
   first_rt_msg_ = true;
 }
@@ -913,8 +974,48 @@ void Wam_Node<DOF>::rtJointVelocityCb(const wam_msgs::RTJointVelocities::ConstPt
   }
 }
 
+/** Updates Cartesian Poses based on Goal Linear and Angular velocities, for kRtTimeout_s time. 
+ *  Publishes joint positions at kPublishFrequency. 
+ *  no_points = (kPublishFrequency * rt_trajectory_duration_).
+ *  Joint Position messages are published no_points times, or until update_rt_ is set to true.
+ *  goal_pose = current_pose + (rt_goal_velocity_ * rt_trajectory_duration_)
+ *  step_size = (goal_pose - current_pose) / no_points.
+ *  timestep = 1/kPublishFrequency
+ *  At each timestep, current joint position is increased by step_size, and no_points is reduced by 1.
+ */
+template <size_t DOF>
+void Wam_Node<DOF>::cartVelocityThreadCb() {
+  update_rt_ = true;
+  while (update_rt_) {
+    update_rt_ = false; //only executes while loop once, unless user sets update_rt_ to update goal values
+    rt_velocity_status_ = true; //set to false if /wam/idle called
+    std::vector<double> step_size;
+    std::vector<double> goal_rpy;
+    geometry_msgs::PoseStamped goal_pose;
+    //Positions and RPY
+    goal_rpy.resize(3);
+    int no_points = kPublishFrequency * rt_trajectory_duration_;
+    ros::Rate loop_rate(kPublishFrequency);
+    goal_pose.pose.position.x = current_tool_pose_.pose.position.x + (rt_goal_twist_[0] * rt_trajectory_duration_);
+    goal_pose.pose.position.y = current_tool_pose_.pose.position.y + (rt_goal_twist_[1] * rt_trajectory_duration_);
+    goal_pose.pose.position.z = current_tool_pose_.pose.position.z + (rt_goal_twist_[2] * rt_trajectory_duration_);
+    for (int i = 0; i < 3; i++) {
+      goal_rpy.at(i) = current_tool_rpy_.at(i) + (rt_goal_twist_.at(i+3) * rt_trajectory_duration_);
+    }
+    tf2::Quaternion goal_quaternion;
+    goal_quaternion.setRPY( goal_rpy.at(0), goal_rpy.at(1), goal_rpy.at(2));
+    goal_pose.pose.orientation = tf2::toMsg(goal_quaternion);
+    goal_pose = baseToWorldTransform(goal_pose, "world", "base_link");
+    wam_interface_.setApproximateJointValueTarget(goal_pose.pose, "ee");
+    robot_state::RobotState goal_state = wam_interface_.getJointValueTarget();
+    std::vector<double> goal_jp;
+    goal_state.copyJointGroupPositions("wam", goal_jp);
+    joint_trajectory_publisher_.publish(setTrajectoryMsg(goal_jp, current_joint_position_.position, kRtTimeout_s));
+  }
+  first_rt_msg_ = true;
+}
 /** Converts Linear and Angular Velocity to Joint Velocity using a pseudoinverse of current jacobian
- * qdot = pseudoinverse(jacobian) * goal_twist.
+ * qdot = pseudoinverse(jacobian) * rt_goal_twist_.
 */
 template <size_t DOF>
 void Wam_Node<DOF>::rtLinearAngularVelocityCb( 
@@ -922,153 +1023,84 @@ void Wam_Node<DOF>::rtLinearAngularVelocityCb(
   if (first_rt_msg_) {
     first_rt_msg_ = false;
     rt_trajectory_duration_ = kRtTimeout_s;
-    wam_state_->setJointGroupPositions ("wam", current_joint_position_.position);
-    wam_state_->update(); //update all link transforms
-    Eigen::MatrixXd wam_jacobian(6,DOF);
-    wam_jacobian = wam_state_->getJacobian(wam_state_->getJointModelGroup("wam"));
-    Eigen::VectorXd qdot(DOF);
-    Eigen::VectorXd goal_twist(6);
     //convert direction and magnitude to a vector
-    goal_twist(0) = msg->linear_velocity_direction[0] * msg->linear_velocity_magnitude;
-    goal_twist(1) = msg->linear_velocity_direction[1] * msg->linear_velocity_magnitude;
-    goal_twist(2) = msg->linear_velocity_direction[2] * msg->linear_velocity_magnitude;
-    goal_twist(3) = msg->angular_velocity_direction[0] * msg->angular_velocity_magnitude;
-    goal_twist(4) = msg->angular_velocity_direction[1] * msg->angular_velocity_magnitude;
-    goal_twist(5) = msg->angular_velocity_direction[2] * msg->angular_velocity_magnitude;
-    //convert velocity vector to joint velocity
-    Eigen::MatrixXd wam_jacobian_pinv = wam_jacobian.completeOrthogonalDecomposition().pseudoInverse();
-    qdot = wam_jacobian_pinv * goal_twist;
-    for (int i = 0; i < (int)DOF; i++) {
-      rt_goal_velocity_.push_back(qdot(i));
-    }
-    std::thread jointVelocityThread(&Wam_Node::jointVelocityThreadCb,this);
-    jointVelocityThread.detach();
+    rt_goal_twist_.resize(6);
+    rt_goal_twist_[0] = msg->linear_velocity_direction[0] * msg->linear_velocity_magnitude;
+    rt_goal_twist_[1] = msg->linear_velocity_direction[1] * msg->linear_velocity_magnitude;
+    rt_goal_twist_[2] = msg->linear_velocity_direction[2] * msg->linear_velocity_magnitude;
+    rt_goal_twist_[3] = msg->angular_velocity_direction[0] * msg->angular_velocity_magnitude;
+    rt_goal_twist_[4] = msg->angular_velocity_direction[1] * msg->angular_velocity_magnitude;
+    rt_goal_twist_[5] = msg->angular_velocity_direction[2] * msg->angular_velocity_magnitude;
+    std::thread cartVelocityThread(&Wam_Node::cartVelocityThreadCb,this);
+    cartVelocityThread.detach();
   } else {
     update_rt_ = true;
-    wam_state_->setJointGroupPositions ("wam", current_joint_position_.position);
-    wam_state_->update(); //update all link transforms
-    Eigen::MatrixXd wam_jacobian(6,DOF);
-    wam_jacobian = wam_state_->getJacobian(wam_state_->getJointModelGroup("wam"));
-    Eigen::VectorXd qdot(DOF);
-    Eigen::VectorXd goal_twist(6);
     //convert direction and magnitude to a vector
-    goal_twist(0) = msg->linear_velocity_direction[0] * msg->linear_velocity_magnitude;
-    goal_twist(1) = msg->linear_velocity_direction[1] * msg->linear_velocity_magnitude;
-    goal_twist(2) = msg->linear_velocity_direction[2] * msg->linear_velocity_magnitude;
-    goal_twist(3) = msg->angular_velocity_direction[0] * msg->angular_velocity_magnitude;
-    goal_twist(4) = msg->angular_velocity_direction[1] * msg->angular_velocity_magnitude;
-    goal_twist(5) = msg->angular_velocity_direction[2] * msg->angular_velocity_magnitude;
-    //convert velocity vector to joint velocity
-    Eigen::MatrixXd wam_jacobian_pinv = wam_jacobian.completeOrthogonalDecomposition().pseudoInverse();
-    qdot = wam_jacobian_pinv * goal_twist;
-    for (int i = 0; i < (int)DOF; i++) {
-      rt_goal_velocity_.at(i) = qdot(i);
-    }
+    rt_goal_twist_[0] = msg->linear_velocity_direction[0] * msg->linear_velocity_magnitude;
+    rt_goal_twist_[1] = msg->linear_velocity_direction[1] * msg->linear_velocity_magnitude;
+    rt_goal_twist_[2] = msg->linear_velocity_direction[2] * msg->linear_velocity_magnitude;
+    rt_goal_twist_[3] = msg->angular_velocity_direction[0] * msg->angular_velocity_magnitude;
+    rt_goal_twist_[4] = msg->angular_velocity_direction[1] * msg->angular_velocity_magnitude;
+    rt_goal_twist_[5] = msg->angular_velocity_direction[2] * msg->angular_velocity_magnitude;
   }
 }
 
 /** Converts Angular Velocity to Joint Velocity using a pseudoinverse of current jacobian
- * qdot = pseudoinverse(jacobian) * goal_twist.
+ * qdot = pseudoinverse(jacobian) * rt_goal_twist_.
 */
+
 template <size_t DOF>
 void Wam_Node<DOF>::rtAngularVelocityCb(const wam_msgs::RTAngularVelocity::ConstPtr& msg) {
   if (first_rt_msg_) {
     first_rt_msg_ = false;
     rt_trajectory_duration_ = kRtTimeout_s;
-    wam_state_->setJointGroupPositions ("wam", current_joint_position_.position);
-    wam_state_->update(); //update all link transforms
-    Eigen::MatrixXd wam_jacobian(6,DOF);
-    wam_jacobian = wam_state_->getJacobian(wam_state_->getJointModelGroup("wam"));
-    Eigen::VectorXd qdot(DOF);
-    Eigen::VectorXd goal_twist(6);
     //convert direction and magnitude to a vector
-    goal_twist(0) = 0;
-    goal_twist(1) = 0;
-    goal_twist(2) = 0;
-    goal_twist(3) = msg->direction[0] * msg->magnitude;
-    goal_twist(4) = msg->direction[1] * msg->magnitude;
-    goal_twist(5) = msg->direction[2] * msg->magnitude;
-    //convert velocity vector to joint velocity
-    Eigen::MatrixXd wam_jacobian_pinv = wam_jacobian.completeOrthogonalDecomposition().pseudoInverse();
-    qdot = wam_jacobian_pinv * goal_twist;
-    for (int i = 0; i < (int)DOF; i++) {
-      rt_goal_velocity_.push_back(qdot(i));
-    }
-    std::thread jointVelocityThread(&Wam_Node::jointVelocityThreadCb,this);
-    jointVelocityThread.detach();
+    rt_goal_twist_[0] = 0;
+    rt_goal_twist_[1] = 0;
+    rt_goal_twist_[2] = 0;
+    rt_goal_twist_[3] = msg->direction[0] * msg->magnitude;
+    rt_goal_twist_[4] = msg->direction[1] * msg->magnitude;
+    rt_goal_twist_[5] = msg->direction[2] * msg->magnitude;
+    std::thread cartVelocityThread(&Wam_Node::cartVelocityThreadCb,this);
+    cartVelocityThread.detach();
   } else {
     update_rt_ = true;
-    wam_state_->setJointGroupPositions ("wam", current_joint_position_.position);
-    wam_state_->update(); //update all link transforms
-    Eigen::MatrixXd wam_jacobian(6,DOF);
-    wam_jacobian = wam_state_->getJacobian(wam_state_->getJointModelGroup("wam"));
-    Eigen::VectorXd qdot(DOF);
-    Eigen::VectorXd goal_twist(6);
     //convert direction and magnitude to a vector
-    goal_twist(0) = 0;
-    goal_twist(1) = 0;
-    goal_twist(2) = 0;
-    goal_twist(3) = msg->direction[0] * msg->magnitude;
-    goal_twist(4) = msg->direction[1] * msg->magnitude;
-    goal_twist(5) = msg->direction[2] * msg->magnitude;
-    //convert velocity vector to joint velocity
-    Eigen::MatrixXd wam_jacobian_pinv = wam_jacobian.completeOrthogonalDecomposition().pseudoInverse();
-    qdot = wam_jacobian_pinv * goal_twist;
-    for (int i = 0; i < (int)DOF; i++) {
-      rt_goal_velocity_.at(i) = qdot(i);
-    }
+    rt_goal_twist_[0] = 0;
+    rt_goal_twist_[1] = 0;
+    rt_goal_twist_[2] = 0;
+    rt_goal_twist_[3] = msg->direction[0] * msg->magnitude;
+    rt_goal_twist_[4] = msg->direction[1] * msg->magnitude;
+    rt_goal_twist_[5] = msg->direction[2] * msg->magnitude;
   }
 }
 
 /** Converts Linear Velocity to Joint Velocity using a pseudoinverse of current jacobian.
- * qdot = pseudoinverse(jacobian) * goal_twist.
+ * qdot = pseudoinverse(jacobian) * rt_goal_twist_.
 */
 template <size_t DOF>
 void Wam_Node<DOF>::rtLinearVelocityCb(const wam_msgs::RTLinearVelocity::ConstPtr& msg) {
   if (first_rt_msg_) {
     first_rt_msg_ = false;
     rt_trajectory_duration_ = kRtTimeout_s;
-    wam_state_->setJointGroupPositions ("wam", current_joint_position_.position);
-    wam_state_->update(); //update all link transforms 
-    Eigen::MatrixXd wam_jacobian(6,DOF);
-    wam_jacobian = wam_state_->getJacobian(wam_state_->getJointModelGroup("wam"));
-    Eigen::VectorXd qdot(DOF);
-    Eigen::VectorXd goal_twist(6);
     //convert direction and magnitude to a vector
-    goal_twist(0) = msg->direction[0] * msg->magnitude;
-    goal_twist(1) = msg->direction[1] * msg->magnitude;
-    goal_twist(2) = msg->direction[2] * msg->magnitude;
-    goal_twist(3) = 0;
-    goal_twist(4) = 0;
-    goal_twist(5) = 0;
-    //convert velocity vector to joint velocity
-    Eigen::MatrixXd wam_jacobian_pinv = wam_jacobian.completeOrthogonalDecomposition().pseudoInverse();
-    qdot = wam_jacobian_pinv * goal_twist;
-    for (int i = 0; i < (int)DOF; i++) {
-      rt_goal_velocity_.push_back(qdot(i));
-    }
-    std::thread jointVelocityThread(&Wam_Node::jointVelocityThreadCb,this);
-    jointVelocityThread.detach();
+    rt_goal_twist_[0] = msg->direction[0] * msg->magnitude;
+    rt_goal_twist_[1] = msg->direction[1] * msg->magnitude;
+    rt_goal_twist_[2] = msg->direction[2] * msg->magnitude;
+    rt_goal_twist_[3] = 0;
+    rt_goal_twist_[4] = 0;
+    rt_goal_twist_[5] = 0;
+    std::thread cartVelocityThread(&Wam_Node::cartVelocityThreadCb,this);
+    cartVelocityThread.detach();
   } else {
     update_rt_ = true;
-    wam_state_->setJointGroupPositions ("wam", current_joint_position_.position);
-    wam_state_->update(); //update all link transforms
-    Eigen::MatrixXd wam_jacobian(6,DOF);
-    wam_jacobian = wam_state_->getJacobian(wam_state_->getJointModelGroup("wam"));
-    Eigen::VectorXd qdot(DOF);
-    Eigen::VectorXd goal_twist(6);
-    goal_twist(0) = msg->direction[0] * msg->magnitude;
-    goal_twist(1) = msg->direction[1] * msg->magnitude;
-    goal_twist(2) = msg->direction[2] * msg->magnitude;
-    goal_twist(3) = 0;
-    goal_twist(4) = 0;
-    goal_twist(5) = 0;
-    //convert velocity vector to joint velocity
-    Eigen::MatrixXd wam_jacobian_pinv = wam_jacobian.completeOrthogonalDecomposition().pseudoInverse();
-    qdot = wam_jacobian_pinv * goal_twist;
-    for (int i = 0; i < (int)DOF; i++) {
-      rt_goal_velocity_.at(i) = qdot(i);
-    }
+    //convert direction and magnitude to a vector
+    rt_goal_twist_[0] = msg->direction[0] * msg->magnitude;
+    rt_goal_twist_[1] = msg->direction[1] * msg->magnitude;
+    rt_goal_twist_[2] = msg->direction[2] * msg->magnitude;
+    rt_goal_twist_[3] = 0;
+    rt_goal_twist_[4] = 0;
+    rt_goal_twist_[5] = 0;
   }
 }
 #endif //SRC_WAM_MOVEIT_NODE_SRC_WAM_MOVEIT_NODE_

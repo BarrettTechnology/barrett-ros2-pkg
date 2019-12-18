@@ -9,12 +9,12 @@
 #include "std_msgs/Header.h"
 #include "wam_msgs/RTJointPositions.h"
 #include "wam_srvs/JointMove.h"
-#include "wam_srvs/Idle.h"
 #include "geometry_msgs/PoseStamped.h"
-#include "geometry_msgs/Twist.h"
+#include "geometry_msgs/TwistStamped.h"
 #include "wam_msgs/RTLinearandAngularVelocity.h"
 #include "wam_msgs/RTCartPose.h"
 #include "wam_msgs/RTJointVelocities.h"
+#include "std_srvs/Trigger.h"
 #include "teach.h"
 /**Function to parse args 
  * Possible args are:
@@ -126,7 +126,7 @@ void parseArgs(int argc, char** argv, int& option, std::string& ros_bag_name) {
 int main(int argc, char** argv) {
   ros::init(argc, argv, "wam_teach");
   ros::NodeHandle n;
-  ros::Rate loop_rate(250);
+  ros::Rate loop_rate(500);
   mkdir("wam_rosbags", S_IRWXU | S_IRWXG | S_IROTH | S_IXOTH); //make a "wam_rosbags" directory to store rosbags
   std::string ros_bag_name = "wam.bag"; //default bag name
   int option = 0;
@@ -134,15 +134,15 @@ int main(int argc, char** argv) {
   ros_bag_name = "wam_rosbags/" + ros_bag_name;
   Teach teach(
       ros_bag_name,
-      n.serviceClient<wam_srvs::Idle>("/wam/idle"), option);
+      n.serviceClient<std_srvs::Trigger>("/wam/idle"), option);
   ros::Subscriber wam_jp_sub =
-      n.subscribe("/joint_states", 100, &Teach::wamJointPositionCb, &teach);
+      n.subscribe("/joint_states", 1000, &Teach::wamJointPositionCb, &teach);
   ros::Subscriber wam_jv_sub = n.subscribe(
-      "/wam/jointVelocity", 100, &Teach::wamJointVelocityCb, &teach);
+      "/wam/jointVelocity", 1000, &Teach::wamJointVelocityCb, &teach);
   ros::Subscriber wam_tp_sub =
-      n.subscribe("/wam/ToolPose", 100, &Teach::wamToolPoseCb, &teach);
+      n.subscribe("/wam/ToolPose", 1000, &Teach::wamToolPoseCb, &teach);
   ros::Subscriber wam_tv_sub = n.subscribe(
-      "/wam/toolVelocity", 100, &Teach::wamToolVelocityCb, &teach);
+      "/wam/toolVelocity", 1000, &Teach::wamToolVelocityCb, &teach);
   std::string input;
   ROS_INFO("Press any key to start Teaching");
   getline(std::cin, input);

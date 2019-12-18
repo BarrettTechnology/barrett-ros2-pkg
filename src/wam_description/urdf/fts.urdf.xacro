@@ -1,0 +1,46 @@
+<?xml version="1.0"?>
+<robot xmlns:xacro="http://www.ros.org/wiki/xacro" xmlns:controller="http://playerstage.sourceforge.net/gazebo/xmlschema/#controller">
+	<macro name="fts" params="xyz rpy parent_link">
+		<link name="fts_link">
+			<default_inertial xyz="${xyz}" rpy="${rpy}" mass="0.1" />
+			<visual>
+				<origin rpy="${pi/2} 0 0" xyz="0 0 0.01" />
+				<geometry name="link_bhand_ftsensor_visual">
+					<mesh filename="package://wam_description/meshes/ft_sensor.mesh" />
+				</geometry>
+				<base_color />
+			</visual>
+			<collision>
+				<origin rpy="0 0 0" xyz="0 0 0" />
+				<geometry name="link_bhand_ftsensor_collision">
+					<mesh filename="package://wam_description/meshes/ft_sensor.mesh" />
+				</geometry>
+				<contact_coefficients kd="1.0" kp="1000.0" mu="0" />
+			</collision>
+		</link>
+		<joint name="bhand_ftsensor_joint" type="fixed">
+			<parent link="${parent_link}" />
+			<child link="fts_link" />
+			<origin xyz="${xyz}" rpy="${rpy}" />
+		</joint>
+		<gazebo reference="world_fixed_joint">
+			<provideFeedback>
+				true
+			</provideFeedback>
+		</gazebo>
+		<!-- The ft_sensor plugin -->
+		<gazebo>
+			<plugin name="ft_sensor" filename="libgazebo_ros_ft_sensor.so">
+				<updateRate>
+					100.0
+				</updateRate>
+				<topicName>
+					/wam/FTSensor/States
+				</topicName>
+				<jointName>
+					world_fixed_joint
+				</jointName>
+			</plugin>
+		</gazebo>
+	</macro>
+</robot>

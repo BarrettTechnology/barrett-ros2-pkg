@@ -12,16 +12,8 @@ find_package(catkin REQUIRED COMPONENTS
 
 add_service_files(
   FILES
-  GravityCompensate.srv
-  MoveToHome.srv
-  Idle.srv
-  HoldJointPosition.srv
-  HoldCartPose.srv
-  HoldCartPosition.srv
-  HoldCartOrientation.srv
   CartOrientationMove.srv
   CartPoseMove.srv
-  JointTrajectoryMove.srv
   CartPositionMove.srv
   JointMove.srv
   VelocityLimit.srv

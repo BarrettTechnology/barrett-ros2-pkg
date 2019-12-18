@@ -12,14 +12,10 @@ find_package(catkin REQUIRED COMPONENTS
 
 add_service_files(
   FILES
-  CloseGrasp.srv
-  CloseSpread.srv
   FingerPosition.srv
   FingerVelocity.srv
   GraspPosition.srv
   GraspVelocity.srv
-  OpenGrasp.srv
-  OpenSpread.srv
   SpreadPosition.srv
   SpreadVelocity.srv
 )

@@ -5,108 +5,110 @@ template <size_t DOF>
 class WamServices : public rclcpp::Node {
   BARRETT_UNITS_TEMPLATE_TYPEDEFS(DOF);
 public:
-  explicit WamServices(systems::Wam<DOF> &wam, ProductManager &pm)
-      : Node("WamServices"), wam_(wam), pm_(pm) {
+  explicit WamServices(systems::Wam<DOF> &wam, ProductManager &pm, Hand* hand, bool found_hand)
+      : Node("WamServices"), wam_(wam), pm_(pm), hand_(hand), found_hand_(found_hand) {
     auto move_home_cb =
         [this](
             const std::shared_ptr<rmw_request_id_t> request_header,
-            const std::shared_ptr<wam_srvs::srv::MoveToHome::Request> request,
-            std::shared_ptr<wam_srvs::srv::MoveToHome::Response> response) -> void {
+            const std::shared_ptr<std_srvs::srv::Trigger::Request> request,
+            std::shared_ptr<std_srvs::srv::Trigger::Response> response) -> void {
       /*To avoid compiler warning for unused variable*/
-      (void)request_header; 
-      if (request->move_home == true) {
+      (void)request_header;
+      (void)request;
         RCLCPP_INFO(this->get_logger(), "Moving WAM Home");
+        if (found_hand_) {
+          this->hand_->open(Hand::GRASP, true);
+          this->hand_->close(Hand::SPREAD, true);
+        }
         this->wam_.moveHome();
-        response->response = true;
-      }
+        response->success = true;
     };
     auto gravity_compensate_cb =
         [this](const std::shared_ptr<rmw_request_id_t> request_header,
-               const std::shared_ptr<wam_srvs::srv::GravityCompensate::Request>
+               const std::shared_ptr<std_srvs::srv::SetBool::Request>
                    request,
-               std::shared_ptr<wam_srvs::srv::GravityCompensate::Response> response)
+               std::shared_ptr<std_srvs::srv::SetBool::Response> response)
         -> void {
       (void)request_header;
-      if (request->gravity_compensate == true) {
+      if (request->data == true) {
         RCLCPP_INFO(this->get_logger(), "Gravity Compensation turned on");
         this->wam_.gravityCompensate();
-        response->response = true;
+        response->success = true;
       } else {
         RCLCPP_INFO(this->get_logger(), "Gravity Compensation turned off");
         this->wam_.gravityCompensate(false);
-        response->response = true;
+        response->success = true;
       }
     };
     auto idle_cb =
         [this](const std::shared_ptr<rmw_request_id_t> request_header,
-               const std::shared_ptr<wam_srvs::srv::Idle::Request> request,
-               std::shared_ptr<wam_srvs::srv::Idle::Response> response) -> void {
+               const std::shared_ptr<std_srvs::srv::Trigger::Request> request,
+               std::shared_ptr<std_srvs::srv::Trigger::Response> response) -> void {
       (void)request_header;
-      if (request->idle == true) {
+      (void)request;
         RCLCPP_INFO(this->get_logger(), "Idling WAM");
         this->wam_.idle();
-        response->response = true;
-      }
+        response->success = true;
     };
     auto hold_cart_position_cb =
         [this](const std::shared_ptr<rmw_request_id_t> request_header,
-               const std::shared_ptr<wam_srvs::srv::HoldCartPosition::Request> request,
-               std::shared_ptr<wam_srvs::srv::HoldCartPosition::Response> response) -> void {
+               const std::shared_ptr<std_srvs::srv::SetBool::Request> request,
+               std::shared_ptr<std_srvs::srv::SetBool::Response> response) -> void {
       (void)request_header;
-      if (request->hold == true) {
+      if (request->data == true) {
         RCLCPP_INFO(this->get_logger(), "Holding WAM Tool Position");
         this->wam_.moveTo(wam_.getToolPosition(), false);
-        response->response = true;
+        response->success = true;
       } else {
         RCLCPP_INFO(this->get_logger(), "Releasing WAM Tool Position hold");
         this->wam_.idle();
-        response->response = true;
+        response->success = true;
       }
     };
     auto hold_joint_positioin_cb =
         [this](const std::shared_ptr<rmw_request_id_t> request_header,
-               const std::shared_ptr<wam_srvs::srv::HoldJointPosition::Request> request,
-               std::shared_ptr<wam_srvs::srv::HoldJointPosition::Response> response) -> void {
+               const std::shared_ptr<std_srvs::srv::SetBool::Request> request,
+               std::shared_ptr<std_srvs::srv::SetBool::Response> response) -> void {
       (void)request_header;
-      if (request->hold == true) {
+      if (request->data == true) {
         RCLCPP_INFO(this->get_logger(), "Holding WAM Joint Positions");
         this->wam_.moveTo(wam_.getJointPositions(), false);
-        response->response = true;
+        response->success = true;
       } else {
         RCLCPP_INFO(this->get_logger(), "Releasing WAM Joint Positions hold");
         this->wam_.idle();
-        response->response = true;
+        response->success = true;
       }
     };
     auto hold_cart_orientation_ =
         [this](const std::shared_ptr<rmw_request_id_t> request_header,
-               const std::shared_ptr<wam_srvs::srv::HoldCartOrientation::Request> request,
-               std::shared_ptr<wam_srvs::srv::HoldCartOrientation::Response> response) -> void {
+               const std::shared_ptr<std_srvs::srv::SetBool::Request> request,
+               std::shared_ptr<std_srvs::srv::SetBool::Response> response) -> void {
       (void)request_header;
-      if (request->hold == true) {
+      if (request->data == true) {
         RCLCPP_INFO(this->get_logger(), "Holding WAM Tool Orientation");
         this->wam_.moveTo(wam_.getToolOrientation(), false);
-        response->response = true;
+        response->success = true;
       } else {
         RCLCPP_INFO(this->get_logger(), "Releasing WAM Tool Orientation hold");
         this->wam_.idle();
-        response->response = true;
+        response->success = true;
       }
     };
     auto hold_cart_pose_ =
         [this](const std::shared_ptr<rmw_request_id_t> request_header,
-               const std::shared_ptr<wam_srvs::srv::HoldCartPose::Request> request,
-               std::shared_ptr<wam_srvs::srv::HoldCartPose::Response> response)
+               const std::shared_ptr<std_srvs::srv::SetBool::Request> request,
+               std::shared_ptr<std_srvs::srv::SetBool::Response> response)
         -> void {
       (void)request_header;
-      if (request->hold == true) {
+      if (request->data == true) {
         RCLCPP_INFO(this->get_logger(), "Holding WAM Tool Pose");
         this->wam_.moveTo(wam_.getToolPose(), false);
-        response->response = true;
+        response->success = true;
       } else {
         RCLCPP_INFO(this->get_logger(), "Releasing WAM Tool Pose hold");
         this->wam_.idle();
-        response->response = true;
+        response->success = true;
       }
         };
     auto joint_move_cb =
@@ -178,29 +180,6 @@ public:
       this->wam_.moveTo(pose, false);
       response->response = true;
     };
-    auto joint_trajectory_move_cb =
-        [this](const std::shared_ptr<rmw_request_id_t> request_header,
-            const std::shared_ptr<wam_srvs::srv::JointTrajectoryMove::Request> request,
-            std::shared_ptr<wam_srvs::srv::JointTrajectoryMove::Response> response)
-        -> void {
-      RCLCPP_INFO(this->get_logger(),
-                  "Moving WAM to commanded Joint Trajectory");
-      (void)request_header;
-      for (int i = 0; i < (int)request->joint_trajectory.points.size(); i++) {
-        trajectory_msgs::msg::JointTrajectoryPoint traj_point = request->joint_trajectory.points[i];
-        if (traj_point.positions.size() != DOF) {
-          response->response = false; //notify client that trajectory not completed
-          break;
-        } else {
-          jp_type jp;
-          for (int j = 0; j < (int)DOF; j++) {
-            jp(j) = traj_point.positions[j];
-          }
-          this->wam_.moveTo(jp, false);
-        }
-      }
-      response->response = true;
-    };
     auto set_velocity_limit_cb =
         [this](const std::shared_ptr<rmw_request_id_t> request_header,
             const std::shared_ptr<wam_srvs::srv::VelocityLimit::Request> request,
@@ -213,18 +192,18 @@ public:
       (void)response;
     };
     move_to_home_srv_ =
-        create_service<wam_srvs::srv::MoveToHome>("/wam/moveHome", move_home_cb);
-    gravity_comp_srv_ = create_service<wam_srvs::srv::GravityCompensate>(
+        create_service<std_srvs::srv::Trigger>("/wam/moveHome", move_home_cb);
+    gravity_comp_srv_ = create_service<std_srvs::srv::SetBool>(
         "/wam/gravityCompensate", gravity_compensate_cb);
-    idle_srv_ = create_service<wam_srvs::srv::Idle>("/wam/idle", idle_cb);
-    hold_cart_position_srv_ = create_service<wam_srvs::srv::HoldCartPosition>(
+    idle_srv_ = create_service<std_srvs::srv::Trigger>("/wam/idle", idle_cb);
+    hold_cart_position_srv_ = create_service<std_srvs::srv::SetBool>(
         "/wam/holdCartPosition", hold_cart_position_cb);
-    hold_joint_position_srv_ = create_service<wam_srvs::srv::HoldJointPosition>(
+    hold_joint_position_srv_ = create_service<std_srvs::srv::SetBool>(
         "/wam/holdJointPosition", hold_joint_positioin_cb);
     hold_cart_orientation_srv_ =
-        create_service<wam_srvs::srv::HoldCartOrientation>(
+        create_service<std_srvs::srv::SetBool>(
             "/wam/holdCartOrientation", hold_cart_orientation_);
-    hold_cart_pose_srv_ = create_service<wam_srvs::srv::HoldCartPose>(
+    hold_cart_pose_srv_ = create_service<std_srvs::srv::SetBool>(
         "/wam/holdCartPose", hold_cart_pose_);
     joint_move_srv_ = create_service<wam_srvs::srv::JointMove>(
         "/wam/moveToJointPosition", joint_move_cb);
@@ -234,36 +213,33 @@ public:
         "/wam/moveToCartOrientation", cart_orientation_move_cb);
     cart_pose_move_srv_ = create_service<wam_srvs::srv::CartPoseMove>(
         "/wam/moveToCartPose", cart_pose_move_cb);
-    joint_trajectory_move_srv_ =
-        create_service<wam_srvs::srv::JointTrajectoryMove>(
-            "/wam/moveToJointTrajectory", joint_trajectory_move_cb);
     set_velocity_limit_srv_ = create_service<wam_srvs::srv::VelocityLimit>(
         "/wam/setVelocityLimit", set_velocity_limit_cb);
   }
 
  protected:
-  rclcpp::Service<wam_srvs::srv::MoveToHome>::SharedPtr move_to_home_srv_;
-  rclcpp::Service<wam_srvs::srv::GravityCompensate>::SharedPtr
+  rclcpp::Service<std_srvs::srv::Trigger>::SharedPtr move_to_home_srv_;
+  rclcpp::Service<std_srvs::srv::SetBool>::SharedPtr
       gravity_comp_srv_;
-  rclcpp::Service<wam_srvs::srv::Idle>::SharedPtr idle_srv_;
-  rclcpp::Service<wam_srvs::srv::HoldJointPosition>::SharedPtr
+  rclcpp::Service<std_srvs::srv::Trigger>::SharedPtr idle_srv_;
+  rclcpp::Service<std_srvs::srv::SetBool>::SharedPtr
       hold_joint_position_srv_;
-  rclcpp::Service<wam_srvs::srv::HoldCartPosition>::SharedPtr
+  rclcpp::Service<std_srvs::srv::SetBool>::SharedPtr
       hold_cart_position_srv_;
-  rclcpp::Service<wam_srvs::srv::HoldCartOrientation>::SharedPtr
+  rclcpp::Service<std_srvs::srv::SetBool>::SharedPtr
       hold_cart_orientation_srv_;
-  rclcpp::Service<wam_srvs::srv::HoldCartPose>::SharedPtr hold_cart_pose_srv_;
+  rclcpp::Service<std_srvs::srv::SetBool>::SharedPtr hold_cart_pose_srv_;
   rclcpp::Service<wam_srvs::srv::JointMove>::SharedPtr joint_move_srv_;
   rclcpp::Service<wam_srvs::srv::CartPositionMove>::SharedPtr
       cart_position_move_srv_;
   rclcpp::Service<wam_srvs::srv::CartOrientationMove>::SharedPtr
       cart_orientation_move_srv_;
   rclcpp::Service<wam_srvs::srv::CartPoseMove>::SharedPtr cart_pose_move_srv_;
-  rclcpp::Service<wam_srvs::srv::JointTrajectoryMove>::SharedPtr
-      joint_trajectory_move_srv_;
   rclcpp::Service<wam_srvs::srv::VelocityLimit>::SharedPtr
       set_velocity_limit_srv_;
   systems::Wam<DOF> &wam_;
   ProductManager &pm_;
+  Hand *hand_;
+  bool found_hand_;
 };
 #endif // WAM_NODE_SRC_WAM_SERVICES_H_

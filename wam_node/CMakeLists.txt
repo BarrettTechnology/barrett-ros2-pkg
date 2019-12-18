@@ -21,8 +21,9 @@ find_package (sensor_msgs REQUIRED)
 find_package (std_srvs REQUIRED)
 find_package(builtin_interfaces REQUIRED)
 find_package (rclcpp REQUIRED)
-find_package(wam_srvs REQUIRED)
 find_package(wam_msgs REQUIRED)
+find_package(wam_srvs REQUIRED)
+find_package(bhand_msgs REQUIRED)
 find_package(bhand_srvs REQUIRED)
 find_package(geometry_msgs REQUIRED)
 find_package(trajectory_msgs REQUIRED)
@@ -40,10 +41,11 @@ ament_target_dependencies(wam_node
   "sensor_msgs"
   "geometry_msgs"
   "trajectory_msgs"
-  "wam_srvs"
   "Barrett"
   "std_srvs"
   "wam_msgs"
+  "wam_srvs"
+  "bhand_msgs"
   "bhand_srvs"
 )
 
