@@ -193,7 +193,7 @@ class BhandServices : public rclcpp::Node {
     spread_velocity_srv_ = create_service<bhand_srvs::srv::SpreadVelocity>(
         "/bhand/moveToSpreadVelocity", spread_velocity_cb);
     idle_srv_ = create_service<std_srvs::srv::Trigger>(
-        "/bhand/ilde", bhand_idle_cb);
+        "/bhand/idle", bhand_idle_cb);
     open_grasp_srv_ = create_service<std_srvs::srv::Trigger>(
         "/bhand/openGrasp", open_grasp_cb);
     close_grasp_srv_ = create_service<std_srvs::srv::Trigger>(

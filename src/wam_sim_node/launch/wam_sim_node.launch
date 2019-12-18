@@ -18,6 +18,18 @@
     - 'image_transport/theora'
   </rosparam>
 	</group>
+	<group ns="barrett/left/image_raw">
+		  <rosparam param="disable_pub_plugins">
+    - 'image_transport/compressedDepth'
+    - 'image_transport/theora'
+  </rosparam>
+	</group>
+	<group ns="barrett/right/image_raw">
+		  <rosparam param="disable_pub_plugins">
+    - 'image_transport/compressedDepth'
+    - 'image_transport/theora'
+  </rosparam>
+	</group>
 	<group if="$(arg 4dof)">
 		<node pkg="wam_sim_node" type="wam_sim_node" name="wam_sim_node" args="1" output="screen" />
 		<include file="$(find wam_moveit_config)/launch/wam_moveit.launch">
