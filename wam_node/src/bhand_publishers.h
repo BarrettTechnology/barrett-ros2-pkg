@@ -21,9 +21,9 @@ class BhandPublishers : public rclcpp::Node {
       finger_tip_torque_pub_ = this->create_publisher<bhand_msgs::msg::FingerTipTorques>("/bhand/FingertipTorques", 100);
       RCLCPP_INFO(this->get_logger(), "Found FingerTip Torque Sensors");
     }
-    //Publishes sensors states every 2ms
+    //Publishes sensors states every 20ms
     sensor_pub_timer_ = this->create_wall_timer(
-      2ms, std::bind(&BhandPublishers::publishSensors, this));
+      20ms, std::bind(&BhandPublishers::publishSensors, this));
 		//kBhandJointNames defined in wam_publishers.h
     bhand_joint_position_msg_.position.resize(kBhandJointNames.size());
     bhand_joint_position_msg_.name = kBhandJointNames;
