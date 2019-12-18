@@ -133,12 +133,12 @@ source ~/barrett-ros2-pkg/sourceROS1.sh
 ```
 Launch the simulation: 
 ```sh
-ros2 launch wam_sim wam_sim.launch.py bhand:=<true> fts:=<true/false>
+ros2 launch wam_sim wam_sim.launch.py bhand:=true fts:=<true/false>
 ```
 **Note: The simulation will not work with `wam_node` running. If you wish to run `wam_node` and visualize it in simulation, run the empty simulation:**
 ```sh
 source ~/barrett-ros2-pkg/source.sh
-ros2 launch wam_sim wam_empty_sim.launch.py bhand:=<true/false> fts:=<true/false>
+ros2 launch wam_sim wam_empty_sim.launch.py bhand:=true fts:=<true/false>
 ```
 Once the empty simulation launches, in the RVIZ window select File->Open Config and navigate to ~/barrett-ros2-pkg/wam_sim/config/, and choose bhand_config.rviz.
 
