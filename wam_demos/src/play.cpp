@@ -16,7 +16,7 @@
 #include "wam_srvs/srv/joint_move.hpp"
 #include "std_srvs/srv/trigger.hpp"
 #include "sensor_msgs/msg/joint_state.hpp"
-
+//TODO(ar): Add play jointVelocities, tool pose and tool velocity playback
 const double kRateLimits = 100;
 std::string file_name = "test.csv";
 void playJointPositions() {

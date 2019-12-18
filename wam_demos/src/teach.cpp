@@ -14,7 +14,8 @@
 #include "wam_srvs/srv/joint_move.hpp"
 #include "std_srvs/srv/trigger.hpp"
 #include "sensor_msgs/msg/joint_state.hpp"
-
+//TODO(ar): Add wamJointVelocityCb, identical to wamJointPositionCb, 
+//just need to change msg->position to msg->velocity and create a new subscriber for velocity
 class Teach : public rclcpp::Node
 {
 public:
