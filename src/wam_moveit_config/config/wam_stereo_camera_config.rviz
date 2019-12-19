@@ -184,11 +184,11 @@ Visualization Manager:
     - Alpha: 0.5
       Buffer Length: 1
       Class: rviz/Range
-      Color: 255; 255; 255
+      Color: 150; 50; 255
       Enabled: true
       Name: Range
       Queue Size: 100
-      Topic: /barrett/palm/ir_range
+      Topic: /perception_palm/ir/range
       Unreliable: false
       Value: true
   Enabled: true

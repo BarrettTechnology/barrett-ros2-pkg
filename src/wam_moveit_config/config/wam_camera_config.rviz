@@ -177,7 +177,7 @@ Visualization Manager:
       Enabled: true
       Name: Range
       Queue Size: 100
-      Topic: /barrett/palm/ir_range
+      Topic: /perception_palm/ir/range
       Unreliable: false
       Value: true
   Enabled: true
@@ -208,7 +208,7 @@ Visualization Manager:
   Views:
     Current:
       Class: rviz/Orbit
-      Distance: 4.370412349700928
+      Distance: 4.184316158294678
       Enable Stereo Rendering:
         Stereo Eye Separation: 0.05999999865889549
         Stereo Focal Distance: 1
@@ -223,10 +223,10 @@ Visualization Manager:
       Invert Z Axis: false
       Name: Current View
       Near Clip Distance: 0.009999999776482582
-      Pitch: 0.09539847820997238
+      Pitch: 0.23539847135543823
       Target Frame: <Fixed Frame>
       Value: Orbit (rviz)
-      Yaw: 5.933581352233887
+      Yaw: 4.263576507568359
     Saved: ~
 Window Geometry:
   Displays:
