@@ -1,26 +1,26 @@
 <launch>
-	<!-- disable compressed depth plugin for image transport -->
-	<group ns="barrett/image_raw">
+	<!-- disable compressed depth plugin for image transport needed to disable errors for ROS1 bridge -->
+	<group ns="perception_palm/image_raw">
 	<rosparam param="disable_pub_plugins">
     - 'image_transport/compressedDepth'
     - 'image_transport/theora'
   </rosparam>
 	</group>
-		<!-- disable compressed depth plugin for image transport -->
-	<group ns="barrett/right/image_raw">
+		<!-- disable compressed depth plugin for image transport needed to disable errors for ROS1 bridge -->
+	<group ns="perception_palm/right/image_raw">
 	<rosparam param="disable_pub_plugins">
     - 'image_transport/compressedDepth'
     - 'image_transport/theora'
   </rosparam>
 	</group>
-		<!-- disable compressed depth plugin for image transport -->
-	<group ns="barrett/left/image_raw">
+		<!-- disable compressed depth plugin for image transport needed to disable errors for ROS1 bridge -->
+	<group ns="perception_palm/left/image_raw">
 	<rosparam param="disable_pub_plugins">
     - 'image_transport/compressedDepth'
     - 'image_transport/theora'
   </rosparam>
 	</group>
-	<group ns="barrett">
+	<group ns="perception_palm">
 		<arg name="mono_camera" default="true" />
 		<group unless="$(arg mono_camera)">
 			<node pkg="uvc_camera" type="uvc_stereo_node" name="uvc_camera_stereo">
