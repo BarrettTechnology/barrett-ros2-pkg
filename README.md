@@ -22,7 +22,11 @@
 	- [Running WAM Demos](#running-wam-demos)
 		- [Teach and Play](#teach-and-play)
 	- [Subscribed Topics](#subscribed-topics)
+	    - [WAM Subscribed Topics](#wam-subscribed-topics)
 	- [Published Topics](#published-topics)
+	    - [WAM Published Topics](#wam-published-topics)
+        - [BarrettHand Published Topics](#barretthand-published-topics)
+        - [Perception Palm Published Topics](#perception-palm-published-topics)
 	- [Services](#services)
 		- [WAM Services](#wam-services)
 		- [BarrettHand Services](#barretthand-services)
@@ -359,9 +363,10 @@ rosrun wam_demos play <bag-name>
 ## Subscribed Topics:
 To check all the available Topics, run either ```wam_node``` or ```wam_sim``` as described above, and run ```ros2 topic list```
 
+### Wam Subscribed Topics:
 * **`/wam/RTJointPositionCMD`** **Type**: [*wam_msgs/RTJointPositions*](wam_msgs/msg/RTJointPositions.msg)
 
-    Topic to command continuous joint positions to the WAM. 
+    Topic to command continuous joint positions to the WAM.
 * **`/wam/RTLinearandAngularVelocityCMD`** **Type**: [*wam_msgs/RTLinearandAngularVelocity*](wam_msgs/msg/RTLinearandAngularVelocity.msg)
 
     Topic to command continuous linear and angular velocities to the end-effector of the WAM. 
@@ -384,9 +389,11 @@ To check all the available Topics, run either ```wam_node``` or ```wam_sim``` as
 
     Topic to command continuous joint velocities to the WAM.
 
-## Published Topics:
+## Published Topics
+
 To check all the available Topics, run either ```wam_node``` or ```wam_sim``` as described above, and run ```ros2 topic list```
 
+### WAM Published Topics:
 * **`/wam/ToolPose`** **Type**: [*geometry_msgs/PoseStamped*](http://docs.ros.org/melodic/api/geometry_msgs/html/msg/PoseStamped.html)
 
     Current end-effector pose of the WAM 
@@ -402,12 +409,15 @@ To check all the available Topics, run either ```wam_node``` or ```wam_sim``` as
 * **`/wam/FTS/States`** **Type**: [*geometry_msgs/Wrench*](https://docs.ros.org/api/geometry_msgs/html/msg/Wrench.html)
 
     Data from the Force/Torque sensor
+### BarrettHand Published Topics:
 * **`/bhand/TactileStates`** **Type**: [*bhand_msgs/TactileStateArray*](bhand_msgs/msg/TactileStateArray.msg)
 
     Data from BarrettHand Tactile Sensors.
 * **`/bhand/FingertipTorques`** **Type**: [*bhand_msgs/FingerTipTorques*](bhand_msgs/msg/FingerTipTorques.msg)
 
     Data from BarrettHand FingerTip Torque sensors.
+
+### Perception Palm Published Topics:
 * **`/barrett/palm/ir/range`** **Type**: [*sensor_msgs/Range*](http://docs.ros.org/melodic/api/sensor_msgs/html/msg/Range.html)
 
     Data from the perception palm IR sensors. Range value goes goes from 0.025m and 0.5m.
@@ -420,6 +430,7 @@ To check all the available Topics, run either ```wam_node``` or ```wam_sim``` as
 * **`/barrett/image_raw`** **Type**: [*sensor_msgs/Image*](http://docs.ros.org/melodic/api/sensor_msgs/html/msg/Range.html)
 
     **Only available with mono configuration of pereption palm:** Image data from the perception palm camera. Resolution of the image is 1600 x 1200 at 30FPS.
+    
 ## Services
 
 ### Wam Services:
