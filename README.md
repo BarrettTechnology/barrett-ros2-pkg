@@ -418,7 +418,7 @@ To check all the available Topics, run either ```wam_node``` or ```wam_sim``` as
     Data from BarrettHand FingerTip Torque sensors.
 
 ### Perception Palm Published Topics:
-* **`/barrett/palm/ir/range`** **Type**: [*sensor_msgs/Range*](http://docs.ros.org/melodic/api/sensor_msgs/html/msg/Range.html)
+* **`/perception_palm/ir/range`** **Type**: [*sensor_msgs/Range*](http://docs.ros.org/melodic/api/sensor_msgs/html/msg/Range.html)
 
     Data from the perception palm IR sensors. Range value goes goes from 0.025m and 0.5m.
 * **`/perception_palm/left/image_raw`** **Type**: [*sensor_msgs/Image*](http://docs.ros.org/melodic/api/sensor_msgs/html/msg/Image.html)
