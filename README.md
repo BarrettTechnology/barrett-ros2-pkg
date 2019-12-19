@@ -25,10 +25,12 @@
 	    - [WAM Subscribed Topics](#wam-subscribed-topics)
 	- [Published Topics](#published-topics)
 	    - [WAM Published Topics](#wam-published-topics)
+	    - [FTS Published Topics](#fts-published-topics)
         - [BarrettHand Published Topics](#barretthand-published-topics)
         - [Perception Palm Published Topics](#perception-palm-published-topics)
 	- [Services](#services)
 		- [WAM Services](#wam-services)
+		- [FTS Services](#fts-services)
 		- [BarrettHand Services](#barretthand-services)
 		- [Perception Palm Services](#perception-palm-services)
     - [Directory Structure](#directory-structure)
@@ -203,7 +205,7 @@ Once the empty simulation launches, in the RVIZ window select File->Open Config 
 
 ## Running WAM Node
 **Note: The WAM Node requires a new terminal with ROS2 sourced first, and then ROS1. This is a requirement to run the ```ros1_bridge```.**
-Source ROS1 and ROS2 in a new terminal and launch ```wam_node``` **with the WAM Arm or BarrettHand connected via the CAN bus**:
+Source ROS1 and ROS2 in a new terminal and launch ```wam_node``` **with the WAM Arm ,BarrettHand or Force/Torque Sensor connected via the CAN bus**:
 ```sh
 source ~/barrett-ros2-pkg/source.sh
 source ~/barrett-ros2-pkg/sourceROS1.sh
@@ -409,9 +411,12 @@ To check all the available Topics, run either ```wam_node``` or ```wam_sim``` as
 * **`/wam/toolVelocity`** **Type**: [*geometry_msgs/Twist*](https://docs.ros.org/api/geometry_msgs/html/msg/Twist.html)
 
     Current tool velocity of the WAM.
-* **`/wam/FTS/States`** **Type**: [*geometry_msgs/Wrench*](https://docs.ros.org/api/geometry_msgs/html/msg/Wrench.html)
 
-    Data from the Force/Torque sensor
+### FTS Published Topics:
+* **`/FTS/States`** **Type**: [*geometry_msgs/Wrench*](https://docs.ros.org/api/geometry_msgs/html/msg/Wrench.html)
+
+    Data from the Force/Torque sensor.
+    
 ### BarrettHand Published Topics:
 * **`/bhand/TactileStates`** **Type**: [*bhand_msgs/TactileStateArray*](bhand_msgs/msg/TactileStateArray.msg)
 
@@ -586,7 +591,13 @@ To check all the available services, run either ```wam_node``` or ```wam_sim``` 
     	  z: 0.0
     	  w: 0.0" 
     ```
+### FTS Services:
+**`/FTS/Tare`** **Type**: [*std_srvs/Trigger*](http://docs.ros.org/melodic/api/std_srvs/html/srv/Trigger.html)
 
+    Service to tare the Force/Torque Sensor.<br/>
+    **Service call for ROS2:** `ros2 service call /FTS/Tare std_srvs/srv/Trigger `<br/>
+    **Service call for ROS1:** `rosservice call /FTS/Tare`
+    
 ### BarrettHand Services:
 * **`/bhand/idle`** **Type**: [*std_srvs/Trigger*](http://docs.ros.org/melodic/api/std_srvs/html/srv/Trigger.html)
 
