@@ -418,16 +418,16 @@ To check all the available Topics, run either ```wam_node``` or ```wam_sim``` as
     Data from BarrettHand FingerTip Torque sensors.
 
 ### Perception Palm Published Topics:
-* **`/barrett/palm/ir/range`** **Type**: [*sensor_msgs/Range*](http://docs.ros.org/melodic/api/sensor_msgs/html/msg/Range.html)
+* **`/perception_palm/ir/range`** **Type**: [*sensor_msgs/Range*](http://docs.ros.org/melodic/api/sensor_msgs/html/msg/Range.html)
 
     Data from the perception palm IR sensors. Range value goes goes from 0.025m and 0.5m.
-* **`/barrett/left/image_raw`** **Type**: [*sensor_msgs/Image*](http://docs.ros.org/melodic/api/sensor_msgs/html/msg/Image.html)
+* **`/perception_palm/left/image_raw`** **Type**: [*sensor_msgs/Image*](http://docs.ros.org/melodic/api/sensor_msgs/html/msg/Image.html)
 
     **Only available with stereo configuration of pereption palm:** Image data from the perception palm left camera. This image is flipped 180 degrees and has a red filter on it. Resolution of the image is 320 x 240 at 30FPS.
-* **`/barrett/right/image_raw`** **Type**: [*sensor_msgs/Image*](http://docs.ros.org/melodic/api/sensor_msgs/html/msg/Range.html)
+* **`/perception_palm/right/image_raw`** **Type**: [*sensor_msgs/Image*](http://docs.ros.org/melodic/api/sensor_msgs/html/msg/Range.html)
 
     **Only available with stereo configuration of pereption palm:** Image data from the perception palm right camera. Resolution of the image is 320 x 240 at 30FPS.
-* **`/barrett/image_raw`** **Type**: [*sensor_msgs/Image*](http://docs.ros.org/melodic/api/sensor_msgs/html/msg/Range.html)
+* **`/perception_palm/image_raw`** **Type**: [*sensor_msgs/Image*](http://docs.ros.org/melodic/api/sensor_msgs/html/msg/Range.html)
 
     **Only available with mono configuration of pereption palm:** Image data from the perception palm camera. Resolution of the image is 1600 x 1200 at 30FPS.
     
