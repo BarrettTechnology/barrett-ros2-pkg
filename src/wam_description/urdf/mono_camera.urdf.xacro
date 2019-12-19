@@ -71,7 +71,7 @@
                         50.0
                     </updateRate>
                     <cameraName>
-                        barrett
+                        perception_palm
                     </cameraName>
                     <imageTopicName>
                         image_raw
