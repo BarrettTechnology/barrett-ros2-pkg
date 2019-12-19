@@ -875,6 +875,7 @@ To check all the available services, run either ```wam_node``` or ```wam_sim``` 
                                                 for Bhand services
     │   │   ├── custom_systems.h                #Defines custom Libbarrett 
                                                 systems required for wam_node
+    │   │   ├── fts_node.h                      #Contains Publishers and Services for the FTS                                               
     │   │   ├── wam_node.cpp                    #Launches any configuration for 
                                                 publishers, subscribers and service 
                                                 servers depending on configuration 
