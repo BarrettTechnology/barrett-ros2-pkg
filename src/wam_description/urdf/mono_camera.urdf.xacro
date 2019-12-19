@@ -147,7 +147,7 @@
                         50
                     </updateRate>
                     <topicName>
-                        barrett/palm/ir_range
+                        perception_palm/ir/range
                     </topicName>
                     <frameName>
                         ir_link

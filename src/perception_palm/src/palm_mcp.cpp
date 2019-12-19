@@ -27,7 +27,7 @@
 
 const string LED_CONTROL_SRV = "palm/set_led_on";
 const string LASER_CONTROL_SRV = "palm/set_laser_on";
-const string IR_TOPIC = "palm/ir/range";
+const string IR_TOPIC = "ir/range";
 const string FIXED_FRAME_TOPIC = "fixed_frame";
 
 bool ppalm_ros_wrapper::led_control(std_srvs::SetBool::Request &req, std_srvs::SetBool::Response &res){
