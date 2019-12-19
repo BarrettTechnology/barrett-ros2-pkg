@@ -40,8 +40,11 @@
 ## Overview
 
 This repository includes the following components:
-- wam_sim - a WAM simulation
-- TBD
+- `wam_sim` - a WAM simulation. 
+- `wam_node` - A ROS2 wrapper for Libbarrett used to control the WAM, BarrettHand and Force/Torque Sensor hardware
+- `perception_palm` - A ROS1 driver for Barrett's Perception Palm. This library is a ROS wrapper written above the open source C/C++ library for Microchip's USB-to-SPI protocol coverter.
+- `wam_demos` - A demos package that works with both `wam_node` and `wam_sim`. Currently contains a teach and play demo using rosbags (ROS1 `wam_deoms`) or CSV files (ROS2 `wam_demos`) to record and play back trajectories.
+- `bhand_msgs`, `bhand_srvs`, `wam_msgs`, `wam_srvs` - Packages that contain message and service files to interface with the WAM and BarrettHand.
 
 **Note:** The WAM, Force/Torque Sensor and BarrettHand Hardware are controlled natively using ROS2, but a ROS2-ROS1 bridge allows control with ROS1. The WAM simulation and Perception Palm hardware are natively controlled using ROS1, but a ROS1-ROS2 bridge allows control with ROS2.  
 
@@ -216,7 +219,7 @@ ros2 launch wam_node wam_node.launch.py
 ```
 gedit ~/barrett-ros2-pkg/src/perception_palm/launch/perception_palm.launch
 ```
-Ensure that the launch file targets the correct devices. By default, the two cameras are `/dev/video0` and `/dev/video1`. However, if you have other cameras on your system, this may be different. List the video devices with
+Ensure that the launch file targets the correct devices. By default, the two cameras are `/dev/video0` and `/dev/video2`. However, if you have other cameras on your system, this may be different. List the video devices with
     ```
     ls /dev/video*
     ```
@@ -225,7 +228,7 @@ Ensure that the launch file targets the correct devices. By default, the two cam
      sudo apt install guvcview
     guvcview -d /dev/video0
     ```
-Check if running the command above with `dev/video0` and/or `dev/video1` shows output from the camera. If you need to change the default device(s), edit the lines in the launch file that look like this:
+Check if running the command above with `dev/video0` and/or `dev/video2` shows output from the camera. If you need to change the default device(s), edit the lines in the launch file that look like this:
     ```
     <param name="device" type="string" value="/dev/video0" />
     ```
@@ -246,7 +249,7 @@ sudo modprobe uvcvideo quirks=128
 
 Two cameras can be used simultaneously at a maximum resolution of 320 x 240 and a single camera can be used at a maximum resolution of 1600 x 1200. For information on maximum camera resolutions, refer to the spec sheet.
 
-The camera with the red filter is physically installed with 180 degrees shift. So, in this configuration the camera with red filter is rotated by 180 degrees. Make sure that the appropriate camera (left/right) is shifted while configuring based on the corresponding device ennumerations (/dev/video0 or /dev/video1). The necessary changes can be made in the launch/perception_palm.launch file.
+The camera with the red filter is physically installed with 180 degrees shift. So, in this configuration the camera with red filter is rotated by 180 degrees. Make sure that the appropriate camera (left/right) is shifted while configuring based on the corresponding device ennumerations (/dev/video0 or /dev/video2). The necessary changes can be made in the launch/perception_palm.launch file.
 
 ### Calibration
 
@@ -475,7 +478,7 @@ To check all the available services, run either ```wam_node``` or ```wam_sim``` 
     **Service call for ROS1:** `rosservice call /wam/gravityCompensate "data: true"`
 * **`/wam/setVelocityLimit`** **Type**: [*wam_srvs/VelocityLimit*](wam_srvs/srv/VelocityLimit.srv)
 
-    Service to set a joint velocity limit for the WAM. Default value: 1rad/s.<br/>
+    Service to set a joint velocity limit for the **safety system** of the WAM. Default value: 1rad/s.<br/>
     **Service call for ROS2:** `ros2 service call /wam/setVelocityLimit wam_srvs/srv/VelocityLimit "velocity_limit: 1" `<br/>
     **Service call for ROS1:** `rosservice call /wam/setVelocityLimit "velocity_limit: 1"`
 * **`/wam/moveToRandomJointPosition`** **Type**: [*std_srvs/Empty*](http://docs.ros.org/melodic/api/std_srvs/html/srv/Empty.html)
