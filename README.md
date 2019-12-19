@@ -9,10 +9,16 @@
 	- [Overview](#overview)
 	- [Pre-Requisites](#pre-requisites)
 	- [Installation](#installation)
+	- [Networking](#networking)
 	- [Running WAM Simulation](#running-wam-simulation)
 	- [Running standalone BarrettHand Simulation](#running-standalone-barretthand-simulation)
 	- [Running WAM Node](#running-wam-node)
 	- [Running Perception Palm](#running-perception-palm)
+	    - [Set up Cameras](#set-up-cameras)
+	    - [Calibration](#calibration)
+	    - [Running the demo](#running-the-demo)
+	    - [Accessing the sensors](#accessing-the-sensors)
+	    - [Troubleshooting](#troubleshooting)
 	- [Running WAM Demos](#running-wam-demos)
 		- [Teach and Play](#teach-and-play)
 	- [Subscribed Topics](#subscribed-topics)
@@ -107,6 +113,43 @@ Source the `ros1_bridge` before running any of the launch files, or add it to `b
 echo 'source ~/ros1-bridge-ws/install/local_setup.bash' >> ~/.bashrc
 exec "$BASH"
 ```
+
+### Networking
+
+This is required if you use run the ROS nodes across multiple computers. The below instructions are to setup the perception palm on the XWAM and to control it from a remote host.
+
+In the host computer, open a new terminal and ssh into the XWAM
+```
+ssh summit@*xwam's ip address*
+```
+Enter the XWAM's password and open the hosts file
+```
+sudo vi /etc/hosts
+```
+Add the IP address of the remote host machine to the list and name it
+```
+*remote host's ip address* *remote host's name*
+```
+Save and exit it. Set the XWAM to be the ROS MASTER
+```
+export ROS_MASTER_URI=http://*XWAM's ip address*:11311
+```
+Open a new terminal and edit the host file in the host machine as above
+```
+sudo vi /etc/hosts
+```
+In the host machine, name the IP address of the xwam
+```
+*xwam's ip address* summit
+```
+Save and exit it. Update the ROS_MASTER as the XWAM in the host machine
+```
+export ROS_MASTER_URI=http://*XWAM's ip address*:11311
+```
+
+P.S: The ROS_MASTER_URI variable would be active as long as the terminal is open. If the terminal is closed and restarted, the ROS_MASTER_URI needs to be updated.
+For more information on ROS network configuration refer to [ROS documentation](http://wiki.ros.org/ROS/NetworkSetup).
+
 ## Running WAM Simulation
 **Note: The simulation requires a new terminal with ROS2 sourced first, and then ROS1. This is a requirement to run the ```ros1_bridge```.**
 
@@ -285,41 +328,6 @@ rostopic echo barrett/palm/ir/range
 By default, the two camera feeds are published at the rate of 30 fps with a resolution of 320x240 px. They are published to the topics, barrett/palm/left/image_raw and barrett/palm/right/image_Raw.<br />
 While using the monocular camera mode, the images are published at the rate of 30 fps with a resolution of 1600 x 1200 to the topic barrett/palm/image_raw.<br />
 
-### Networking
-
-This is required if you use run the ROS nodes across multiple computers. The below instructions are to setup the perception palm on the XWAM and to control it from a remote host.
-
-In the host computer, open a new terminal and ssh into the XWAM
-```
-ssh summit@*xwam's ip address*
-```
-Enter the XWAM's password and open the hosts file
-```
-sudo vi /etc/hosts
-```
-Add the IP address of the remote host machine to the list and name it
-```
-*remote host's ip address* *remote host's name*
-```
-Save and exit it. Set the XWAM to be the ROS MASTER
-```
-export ROS_MASTER_URI=http://*XWAM's ip address*:11311
-```
-Open a new terminal and edit the host file in the host machine as above
-```
-sudo vi /etc/hosts
-```
-In the host machine, name the IP address of the xwam
-```
-*xwam's ip address* summit
-```
-Save and exit it. Update the ROS_MASTER as the XWAM in the host machine
-```
-export ROS_MASTER_URI=http://*XWAM's ip address*:11311
-```
-
-P.S: The ROS_MASTER_URI variable would be active as long as the terminal is open. If the terminal is closed and restarted, the ROS_MASTER_URI needs to be updated.
-For more information on ROS network configuration refer to [ROS documentation](http://wiki.ros.org/ROS/NetworkSetup).
 
 ### Troubleshooting
 
