@@ -418,7 +418,7 @@ To check all the available Topics, run either ```wam_node``` or ```wam_sim``` as
     Data from the Force/Torque sensor.
     
 ### BarrettHand Published Topics:
-* **`/bhand/TactileStates`** **Type**: [*bhand_msgs/TactileStateArray*](bhand_msgs/msg/TactileStateArray.msg)
+* **`/bhand/TactileStates`** **Type**: [*bhand_msgs/TactileStateArray*](bhand_msgs/msg/TactileStateArray.msg) and [*bhand_msgs/TactileState*](bhand_msgs/msg/TactileState.msg)
 
     Data from BarrettHand Tactile Sensors.
 * **`/bhand/FingertipTorques`** **Type**: [*bhand_msgs/FingerTipTorques*](bhand_msgs/msg/FingerTipTorques.msg)
