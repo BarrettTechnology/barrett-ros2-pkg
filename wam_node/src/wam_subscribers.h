@@ -162,7 +162,7 @@ void WamSubscribers<DOF>::rtJointPositionCb(
     const wam_msgs::msg::RTJointPositions::SharedPtr msg) {
   if (msg->joint_states.size() != DOF) {
     RCLCPP_ERROR(this->get_logger(),
-                 "Invalid Joint Position Command received. Please enter %d "
+                 "Invalid Joint Position Command received. Please enter %ld "
                  "Joint Positions and Rate Limits",
                  DOF);
     return;
@@ -466,7 +466,7 @@ void WamSubscribers<DOF>::rtJointVelocityCb(
     const wam_msgs::msg::RTJointVelocities::SharedPtr msg) {
   //If velocity control is activated, update values.
   if (msg->velocities.size() != DOF) {
-    RCLCPP_ERROR(this->get_logger(), "Invalid Joint Velocity command. Please enter %d velocities", DOF);
+    RCLCPP_ERROR(this->get_logger(), "Invalid Joint Velocity command. Please enter %ld velocities", DOF);
     return;
   }
   if (!rt_joint_velocity_status_) {
