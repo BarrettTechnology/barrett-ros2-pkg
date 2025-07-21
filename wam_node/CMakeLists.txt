@@ -17,16 +17,18 @@ endif()
 
 # find dependencies
 find_package(ament_cmake REQUIRED)
-find_package (sensor_msgs REQUIRED)
-find_package (std_srvs REQUIRED)
+find_package(sensor_msgs REQUIRED)
+find_package(std_srvs REQUIRED)
 find_package(builtin_interfaces REQUIRED)
-find_package (rclcpp REQUIRED)
+find_package(rclcpp REQUIRED)
 find_package(wam_msgs REQUIRED)
 find_package(wam_srvs REQUIRED)
 find_package(bhand_msgs REQUIRED)
 find_package(bhand_srvs REQUIRED)
 find_package(geometry_msgs REQUIRED)
 find_package(trajectory_msgs REQUIRED)
+find_package(tf2 REQUIRED)
+find_package(tf2_ros REQUIRED)
 
 find_package(Barrett REQUIRED)
 include_directories(${BARRETT_INCLUDE_DIRS})
@@ -47,6 +49,8 @@ ament_target_dependencies(wam_node
   "wam_srvs"
   "bhand_msgs"
   "bhand_srvs"
+  "tf2"
+  "tf2_ros"
 )
 
 target_link_libraries(wam_node ${BARRETT_LIBRARIES})
