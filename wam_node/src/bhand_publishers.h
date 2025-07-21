@@ -80,7 +80,7 @@ void BhandPublishers::publishSensors() {
     tactile_state_array_.tactile_states.resize(tactile_pucks.size());
     for (unsigned i = 0; i < tactile_pucks.size(); i++) {
       bhand_msgs::msg::TactileState msg;
-      TactilePuck::v_type pressures(tactile_pucks[i]->getFullData());
+      TactilePuck::v_type pressures(tactile_pucks[i]->getTactileData());
       for (int j = 0; j < pressures.size(); j++) {
         int value = (int)(pressures[j]*256.0)/102;
         msg.tactile_state[j] = pressures[j];

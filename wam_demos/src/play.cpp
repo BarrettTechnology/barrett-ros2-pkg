@@ -61,7 +61,7 @@ void playJointPositions() {
   // Call Service
    auto result_future = jp_move_client->async_send_request(joint_move_request);
   if (rclcpp::spin_until_future_complete(node, result_future) !=
-      rclcpp::executor::FutureReturnCode::SUCCESS) {
+      rclcpp::FutureReturnCode::SUCCESS) {
     RCLCPP_ERROR(node->get_logger(), "Could not move WAM to start Pose");
     return;
   }
@@ -74,7 +74,7 @@ void playJointPositions() {
   std::this_thread::sleep_for(std::chrono::seconds(2));
   RCLCPP_INFO(node->get_logger(), "moved WAM to start pose");
 
-  bool first_check = true;
+  //bool first_check = true;
   //Create Publisher to publish messages
   auto rt_joint_position_pub_ = node->create_publisher<wam_msgs::msg::RTJointPositions>("/wam/RTJointPositionCMD", 100);
   //Play back trajectory
