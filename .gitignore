@@ -6,3 +6,4 @@ install/
 log/
 wam_rosbags/
 .catkin_workspace
+__pycache__/

@@ -11,6 +11,9 @@
   <exec_depend>rclcpp</exec_depend>
   <depend>tf2</depend>
   <depend>tf2_ros</depend>
+  <!-- Perception Palm launch files (perception_palm_mono/stereo.launch.py) -->
+  <exec_depend>usb_cam</exec_depend>
+  <exec_depend>rviz2</exec_depend>
   <export>
     <build_type>ament_cmake</build_type>
   </export>

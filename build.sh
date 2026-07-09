@@ -1,5 +1,4 @@
 #!/bin/bash
-source /opt/ros/humble/setup.bash
 
 cd wam_srvs
 colcon build
